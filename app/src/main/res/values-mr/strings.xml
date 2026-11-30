@@ -19,4 +19,7 @@
     <string name="share_text_move_up">वर हलवा</string>
     <string name="share_text_move_down">खाली हलवा</string>
     <string name="licenses">परवाने</string>
+    <string name="default_home_title">%1$s हे तुमचे डीफॉल्ट होम ॲप म्हणून सेट करायचे आहे का?</string>
+    <string name="default_home_set">डीफॉल्ट म्हणून सेट करा</string>
+    <string name="default_home_try">फक्त वापरून पहा</string>
 </resources>

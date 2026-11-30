@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Помери нагоре</string>
     <string name="share_text_move_down">Помери надоле</string>
     <string name="licenses">Лиценце</string>
+    <string name="default_home_title">Желите ли да подесите %1$s као подразумевану апликацију почетног екрана?</string>
+    <string name="default_home_set">Подеси</string>
+    <string name="default_home_try">Само пробај</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Siirrä ylös</string>
     <string name="share_text_move_down">Siirrä alas</string>
     <string name="licenses">Lisenssit</string>
+    <string name="default_home_title">Asetetaanko %1$s oletusaloitusnäyttösovellukseksi?</string>
+    <string name="default_home_set">Aseta oletukseksi</string>
+    <string name="default_home_try">Kokeile vain</string>
 </resources>

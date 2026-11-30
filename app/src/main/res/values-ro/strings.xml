@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Mută în sus</string>
     <string name="share_text_move_down">Mută în jos</string>
     <string name="licenses">Licențe</string>
+    <string name="default_home_title">Setezi %1$s ca aplicație prestabilită de ecran de pornire?</string>
+    <string name="default_home_set">Setează</string>
+    <string name="default_home_try">Doar încerc</string>
 </resources>

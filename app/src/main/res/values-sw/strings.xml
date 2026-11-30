@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Sogeza juu</string>
     <string name="share_text_move_down">Sogeza chini</string>
     <string name="licenses">Leseni</string>
+    <string name="default_home_title">Ungependa kuweka %1$s iwe programu yako chaguomsingi ya skrini ya kwanza?</string>
+    <string name="default_home_set">Weka iwe chaguomsingi</string>
+    <string name="default_home_try">Jaribu tu</string>
 </resources>

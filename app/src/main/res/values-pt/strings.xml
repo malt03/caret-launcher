@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Mover para cima</string>
     <string name="share_text_move_down">Mover para baixo</string>
     <string name="licenses">Licenças</string>
+    <string name="default_home_title">Definir o %1$s como seu app de início padrão?</string>
+    <string name="default_home_set">Definir como padrão</string>
+    <string name="default_home_try">Só testar</string>
 </resources>

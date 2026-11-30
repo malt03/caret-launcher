@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ਉੱਪਰ ਲਿਜਾਓ</string>
     <string name="share_text_move_down">ਹੇਠਾਂ ਲਿਜਾਓ</string>
     <string name="licenses">ਲਾਇਸੰਸ</string>
+    <string name="default_home_title">ਕੀ %1$s ਨੂੰ ਆਪਣੀ ਪੂਰਵ-ਨਿਰਧਾਰਤ ਹੋਮ ਐਪ ਵਜੋਂ ਸੈੱਟ ਕਰਨਾ ਹੈ?</string>
+    <string name="default_home_set">ਸੈੱਟ ਕਰੋ</string>
+    <string name="default_home_try">ਬੱਸ ਅਜ਼ਮਾ ਕੇ ਦੇਖੋ</string>
 </resources>

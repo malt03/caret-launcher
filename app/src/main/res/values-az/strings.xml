@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Yuxarı köçürün</string>
     <string name="share_text_move_down">Aşağı köçürün</string>
     <string name="licenses">Lisenziyalar</string>
+    <string name="default_home_title">%1$s defolt əsas səhifə tətbiqi kimi ayarlansın?</string>
+    <string name="default_home_set">Ayarlayın</string>
+    <string name="default_home_try">Sadəcə sınayın</string>
 </resources>

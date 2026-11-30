@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Дээш зөөх</string>
     <string name="share_text_move_down">Доош зөөх</string>
     <string name="licenses">Лиценз</string>
+    <string name="default_home_title">%1$s-г өгөгдмөл нүүр апп болгох уу?</string>
+    <string name="default_home_set">Тохируулах</string>
+    <string name="default_home_try">Зөвхөн турших</string>
 </resources>

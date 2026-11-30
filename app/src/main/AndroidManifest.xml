@@ -68,6 +68,19 @@
                 android:value="${applicationId}.grid_control" />
         </activity>
 
+        <!-- docs/spec.md 1.5: the app's icon in other launchers, which opens the home screen as an
+             app (and asks to make it the default home app). LauncherAppFilter leaves it out of this
+             launcher's own lists. -->
+        <activity-alias
+            android:name=".ui.LauncherIcon"
+            android:exported="true"
+            android:targetActivity=".ui.LauncherActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Launcher3's AndroidManifest-common.xml: the confirmation of the shortcuts and widgets
              other apps pin to the home screen (LauncherApps.PinItemRequest). -->
         <activity android:name="com.android.launcher3.dragndrop.AddItemActivity"

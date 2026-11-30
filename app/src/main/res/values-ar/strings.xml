@@ -19,4 +19,7 @@
     <string name="share_text_move_up">نقل لأعلى</string>
     <string name="share_text_move_down">نقل لأسفل</string>
     <string name="licenses">التراخيص</string>
+    <string name="default_home_title">هل تريد ضبط %1$s كتطبيق الشاشة الرئيسية التلقائي؟</string>
+    <string name="default_home_set">ضبط كتطبيق تلقائي</string>
+    <string name="default_home_try">تجربة فقط</string>
 </resources>

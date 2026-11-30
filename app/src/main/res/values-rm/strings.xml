@@ -18,4 +18,7 @@
     <string name="share_text_move_up">Spustar ensi</string>
     <string name="share_text_move_down">Spustar engiu</string>
     <string name="licenses">Licenzas</string>
+    <string name="default_home_title">Definir %1$s sco app da partenza standard?</string>
+    <string name="default_home_set">Definir sco standard</string>
+    <string name="default_home_try">Mo empruvar</string>
 </resources>

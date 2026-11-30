@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ወደ ላይ ውሰድ</string>
     <string name="share_text_move_down">ወደ ታች ውሰድ</string>
     <string name="licenses">ፈቃዶች</string>
+    <string name="default_home_title">%1$s የእርስዎ ነባሪ የመነሻ መተግበሪያ ይሁን?</string>
+    <string name="default_home_set">እንደ ነባሪ አቀናብር</string>
+    <string name="default_home_try">ለመሞከር ብቻ</string>
 </resources>

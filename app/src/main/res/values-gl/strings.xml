@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Subir</string>
     <string name="share_text_move_down">Baixar</string>
     <string name="licenses">Licenzas</string>
+    <string name="default_home_title">Queres establecer %1$s como aplicación de inicio predeterminada?</string>
+    <string name="default_home_set">Establecer</string>
+    <string name="default_home_try">Só probar</string>
 </resources>

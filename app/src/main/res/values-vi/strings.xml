@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Di chuyển lên</string>
     <string name="share_text_move_down">Di chuyển xuống</string>
     <string name="licenses">Giấy phép</string>
+    <string name="default_home_title">Đặt %1$s làm ứng dụng màn hình chính mặc định?</string>
+    <string name="default_home_set">Đặt làm mặc định</string>
+    <string name="default_home_try">Chỉ dùng thử</string>
 </resources>

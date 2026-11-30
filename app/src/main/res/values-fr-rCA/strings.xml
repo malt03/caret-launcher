@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Déplacer vers le haut</string>
     <string name="share_text_move_down">Déplacer vers le bas</string>
     <string name="licenses">Licences</string>
+    <string name="default_home_title">Définir %1$s comme application d\'accueil par défaut?</string>
+    <string name="default_home_set">Définir par défaut</string>
+    <string name="default_home_try">Juste essayer</string>
 </resources>

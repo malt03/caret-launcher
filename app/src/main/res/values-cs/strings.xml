@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Přesunout nahoru</string>
     <string name="share_text_move_down">Přesunout dolů</string>
     <string name="licenses">Licence</string>
+    <string name="default_home_title">Nastavit %1$s jako výchozí domovskou aplikaci?</string>
+    <string name="default_home_set">Nastavit</string>
+    <string name="default_home_try">Jen vyzkoušet</string>
 </resources>

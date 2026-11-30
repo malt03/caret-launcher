@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Premakni navzgor</string>
     <string name="share_text_move_down">Premakni navzdol</string>
     <string name="licenses">Licence</string>
+    <string name="default_home_title">Želite %1$s nastaviti kot privzeto aplikacijo za začetni zaslon?</string>
+    <string name="default_home_set">Nastavi kot privzeto</string>
+    <string name="default_home_try">Samo preizkusi</string>
 </resources>

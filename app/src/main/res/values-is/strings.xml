@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Færa upp</string>
     <string name="share_text_move_down">Færa niður</string>
     <string name="licenses">Leyfi</string>
+    <string name="default_home_title">Viltu stilla %1$s sem sjálfgefið heimaforrit?</string>
+    <string name="default_home_set">Stilla sem sjálfgefið</string>
+    <string name="default_home_try">Bara prófa</string>
 </resources>

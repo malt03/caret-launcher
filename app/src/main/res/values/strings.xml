@@ -24,4 +24,9 @@
     <string name="share_text_move_down">Move down</string>
     <!-- The licenses (docs/spec.md 8): the row of the app's settings screen and the title of its page. -->
     <string name="licenses">Licenses</string>
+    <!-- docs/spec.md 1.5: the dialog shown when the app is opened from its icon while it is not
+         the default home app. -->
+    <string name="default_home_title">Make %1$s your default home app?</string>
+    <string name="default_home_set">Set as default</string>
+    <string name="default_home_try">Just try it</string>
 </resources>

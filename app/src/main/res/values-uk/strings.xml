@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Перемістити вгору</string>
     <string name="share_text_move_down">Перемістити вниз</string>
     <string name="licenses">Ліцензії</string>
+    <string name="default_home_title">Зробити %1$s головним додатком за умовчанням?</string>
+    <string name="default_home_set">Налаштувати</string>
+    <string name="default_home_try">Лише спробувати</string>
 </resources>

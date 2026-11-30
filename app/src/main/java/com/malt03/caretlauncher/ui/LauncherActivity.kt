@@ -2,6 +2,7 @@ package com.malt03.caretlauncher.ui
 
 import android.app.Activity
 import android.app.ActivityOptions
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.Configuration
 import android.content.pm.LauncherApps
@@ -134,6 +135,19 @@ class LauncherActivity :
      * which is made from the grid of the display the activity was created on.
      */
     private val isTwoPanels: Boolean get() = home.activityContext.deviceProfile.deviceProperties.isTwoPanels
+
+    /**
+     * docs/spec.md 1.5: opened from the app icon while not the default home app; the dialog shows
+     * once the activity resumes.
+     */
+    private var asksDefaultHome = false
+    private var defaultHomeDialog: AlertDialog? = null
+
+    /**
+     * docs/spec.md 1.5: "Set as default" was chosen and the system's request is open over the home
+     * screen (a translucent activity), until its result comes back.
+     */
+    private var isRequestingHomeRole = false
 
     /** True between launching an app and coming back; keyboard changes are expected then. */
     private var isLaunching = false
@@ -270,6 +284,8 @@ class LauncherActivity :
         // Launcher.onCreate: the widget picker's add (WidgetPickerAddItemListener) waits for it.
         // CaretLauncher: no saved state for an internal state to restore.
         Launcher.ACTIVITY_TRACKER.handleCreate(home.launcher)
+        // docs/spec.md 1.5; not again when the activity is created again (a new grid).
+        if (savedInstanceState == null) noteDefaultHomeAsk(intent)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -286,6 +302,7 @@ class LauncherActivity :
         app.appRepository.removeListener(appsListener)
         app.shareTargets.removeListener(shareTargetsListener)
         shareTextDialog?.dismiss()
+        defaultHomeDialog?.dismiss()
         appsStore.removeUpdateListener(appsStoreListener)
         home.destroy()
         super.onDestroy()
@@ -294,6 +311,7 @@ class LauncherActivity :
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        noteDefaultHomeAsk(intent)
         // Launcher.onNewIntent: an intent that something waits for (the widget picker's add) is
         // handled instead of going home.
         val internalStateHandled = Launcher.ACTIVITY_TRACKER.handleNewIntent(home.launcher)
@@ -306,7 +324,32 @@ class LauncherActivity :
         clearQuery()
         // docs/spec.md 6.6: the home button closes the all apps list.
         closeAllApps(animate = false)
+        // An intent while the activity is in front: no onResume follows.
+        if (isResumedState) showDefaultHomeDialogIfAsked()
         focusSearch()
+    }
+
+    /** docs/spec.md 1.5: [intent] is the app icon's, and this app is not the default home app. */
+    private fun noteDefaultHomeAsk(intent: Intent?) {
+        if (DefaultHomeDialog.isFromIcon(intent) && !DefaultHomeDialog.isDefaultHome(this)) asksDefaultHome = true
+    }
+
+    /**
+     * docs/spec.md 1.5: the dialog takes no text, so the keyboard goes down behind it, as with the
+     * "Share text" dialog; it comes back with the field once the dialog is closed.
+     */
+    private fun showDefaultHomeDialogIfAsked() {
+        if (!asksDefaultHome) return
+        asksDefaultHome = false
+        // Still open from the last time the icon was tapped.
+        if (defaultHomeDialog != null) return
+        root.requestFocus()
+        WindowCompat.getInsetsController(window, root).hide(WindowInsets.Type.ime())
+        defaultHomeDialog = DefaultHomeDialog.show(this, onRequest = { isRequestingHomeRole = true }) { requested ->
+            defaultHomeDialog = null
+            // The system's request covers the home screen; onResume gives the focus back after it.
+            if (!requested) focusSearch()
+        }
     }
 
     override fun onResume() {
@@ -316,6 +359,7 @@ class LauncherActivity :
         home.onResume()
         // docs/spec.md 2.7: an app may have changed what it takes while the launcher was hidden.
         refreshShareButtons()
+        showDefaultHomeDialogIfAsked()
         focusSearch()
     }
 
@@ -338,6 +382,11 @@ class LauncherActivity :
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == DefaultHomeDialog.REQUEST_HOME_ROLE) {
+            isRequestingHomeRole = false
+            DefaultHomeDialog.onRoleResult(this, resultCode)
+            return
+        }
         // Launcher.onActivityResult: the widget and shortcut add flow (docs/spec.md 5.2).
         home.onActivityResult(requestCode, resultCode, data)
     }
@@ -366,7 +415,8 @@ class LauncherActivity :
 
     private fun focusSearch() {
         // docs/spec.md 6.4: with the all apps list open, the field has no focus or keyboard.
-        if (isEditMode || allAppsTransition.isAllAppsShown()) return
+        // docs/spec.md 1.5: nor while the default home dialog or the system's request is open.
+        if (isEditMode || allAppsTransition.isAllAppsShown() || defaultHomeDialog != null || isRequestingHomeRole) return
         val editText = root.searchBar.editText
         editText.requestFocus()
         WindowCompat.getInsetsController(window, editText).show(WindowInsets.Type.ime())

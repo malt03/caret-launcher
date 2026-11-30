@@ -20,4 +20,7 @@
     <string name="share_text_move_up">上移</string>
     <string name="share_text_move_down">下移</string>
     <string name="licenses">许可证</string>
+    <string name="default_home_title">要将 %1$s设为默认主屏幕应用吗？</string>
+    <string name="default_home_set">设为默认</string>
+    <string name="default_home_try">仅试用</string>
 </resources>

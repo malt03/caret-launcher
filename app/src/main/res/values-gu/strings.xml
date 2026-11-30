@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ઉપર ખસેડો</string>
     <string name="share_text_move_down">નીચે ખસેડો</string>
     <string name="licenses">લાઇસન્સ</string>
+    <string name="default_home_title">%1$sને તમારી ડિફૉલ્ટ હોમ ઍપ તરીકે સેટ કરીએ?</string>
+    <string name="default_home_set">ડિફૉલ્ટ તરીકે સેટ કરો</string>
+    <string name="default_home_try">ફક્ત અજમાવો</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Alih ke atas</string>
     <string name="share_text_move_down">Alih ke bawah</string>
     <string name="licenses">Lesen</string>
+    <string name="default_home_title">Jadikan %1$s apl skrin utama lalai anda?</string>
+    <string name="default_home_set">Tetapkan lalai</string>
+    <string name="default_home_try">Cuba sahaja</string>
 </resources>

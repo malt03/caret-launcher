@@ -19,4 +19,7 @@
     <string name="share_text_move_up">माथि सार्नुहोस्</string>
     <string name="share_text_move_down">तल सार्नुहोस्</string>
     <string name="licenses">इजाजतपत्रहरू</string>
+    <string name="default_home_title">%1$s लाई आफ्नो डिफल्ट होम एप बनाउने हो?</string>
+    <string name="default_home_set">डिफल्ट बनाउनुहोस्</string>
+    <string name="default_home_try">चलाएर हेर्नुहोस्</string>
 </resources>

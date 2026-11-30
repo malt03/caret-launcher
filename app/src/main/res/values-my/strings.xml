@@ -19,4 +19,7 @@
     <string name="share_text_move_up">အပေါ်သို့ ရွှေ့ရန်</string>
     <string name="share_text_move_down">အောက်သို့ ရွှေ့ရန်</string>
     <string name="licenses">လိုင်စင်များ</string>
+    <string name="default_home_title">%1$s ကို မူရင်း ပင်မအက်ပ်အဖြစ် သတ်မှတ်မလား။</string>
+    <string name="default_home_set">မူရင်းအဖြစ် သတ်မှတ်ရန်</string>
+    <string name="default_home_try">စမ်းသုံးရုံသာ</string>
 </resources>

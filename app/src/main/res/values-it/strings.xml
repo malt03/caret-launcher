@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Sposta su</string>
     <string name="share_text_move_down">Sposta giù</string>
     <string name="licenses">Licenze</string>
+    <string name="default_home_title">Impostare %1$s come app Home predefinita?</string>
+    <string name="default_home_set">Imposta</string>
+    <string name="default_home_try">Solo per provare</string>
 </resources>

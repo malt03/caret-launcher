@@ -19,4 +19,7 @@
     <string name="share_text_move_up">انتقال به بالا</string>
     <string name="share_text_move_down">انتقال به پایین</string>
     <string name="licenses">مجوزها</string>
+    <string name="default_home_title">‏%1$s به‌عنوان برنامه صفحه اصلی پیش‌فرض تنظیم شود؟</string>
+    <string name="default_home_set">تنظیم</string>
+    <string name="default_home_try">فقط امتحان کردن</string>
 </resources>

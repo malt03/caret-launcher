@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Premjesti gore</string>
     <string name="share_text_move_down">Premjesti dolje</string>
     <string name="licenses">Licence</string>
+    <string name="default_home_title">Želite li postaviti %1$s kao zadanu početnu aplikaciju?</string>
+    <string name="default_home_set">Postavi kao zadano</string>
+    <string name="default_home_try">Samo isprobaj</string>
 </resources>

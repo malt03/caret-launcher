@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Yukarı taşı</string>
     <string name="share_text_move_down">Aşağı taşı</string>
     <string name="licenses">Lisanslar</string>
+    <string name="default_home_title">%1$s, varsayılan ana ekran uygulamanız olsun mu?</string>
+    <string name="default_home_set">Varsayılan yap</string>
+    <string name="default_home_try">Sadece dene</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ওপৰলৈ নিয়ক</string>
     <string name="share_text_move_down">তললৈ নিয়ক</string>
     <string name="licenses">অনুজ্ঞাপত্ৰসমূহ</string>
+    <string name="default_home_title">%1$sক আপোনাৰ ডিফ’ল্ট গৃহ এপ্ হিচাপে ছেট কৰিবনে?</string>
+    <string name="default_home_set">ডিফ’ল্ট হিচাপে ছেট কৰক</string>
+    <string name="default_home_try">চেষ্টা কৰি চাওক</string>
 </resources>

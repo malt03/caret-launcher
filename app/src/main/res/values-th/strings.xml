@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ย้ายขึ้น</string>
     <string name="share_text_move_down">ย้ายลง</string>
     <string name="licenses">ใบอนุญาต</string>
+    <string name="default_home_title">ตั้งให้ %1$s เป็นแอปหน้าแรกเริ่มต้นไหม</string>
+    <string name="default_home_set">ตั้งเป็นค่าเริ่มต้น</string>
+    <string name="default_home_try">แค่ลองใช้</string>
 </resources>

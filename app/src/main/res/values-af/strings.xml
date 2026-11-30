@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Skuif op</string>
     <string name="share_text_move_down">Skuif af</string>
     <string name="licenses">Lisensies</string>
+    <string name="default_home_title">Stel %1$s as jou verstektuisprogram?</string>
+    <string name="default_home_set">Stel as verstek</string>
+    <string name="default_home_try">Probeer net</string>
 </resources>

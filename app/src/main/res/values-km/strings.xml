@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ផ្លាស់ទីឡើងលើ</string>
     <string name="share_text_move_down">ផ្លាស់ទីចុះក្រោម</string>
     <string name="licenses">អាជ្ញាប័ណ្ណ</string>
+    <string name="default_home_title">កំណត់ %1$s ជាកម្មវិធីទំព័រដើមលំនាំដើមរបស់អ្នកឬ?</string>
+    <string name="default_home_set">កំណត់ជាលំនាំដើម</string>
+    <string name="default_home_try">សាកល្បងសិន</string>
 </resources>

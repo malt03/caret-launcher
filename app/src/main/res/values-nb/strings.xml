@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Flytt opp</string>
     <string name="share_text_move_down">Flytt ned</string>
     <string name="licenses">Lisenser</string>
+    <string name="default_home_title">Vil du angi %1$s som standard startsideapp?</string>
+    <string name="default_home_set">Angi som standard</string>
+    <string name="default_home_try">Bare prøv</string>
 </resources>

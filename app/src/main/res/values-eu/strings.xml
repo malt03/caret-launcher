@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Eraman gora</string>
     <string name="share_text_move_down">Eraman behera</string>
     <string name="licenses">Lizentziak</string>
+    <string name="default_home_title">%1$s ezarri nahi duzu hasierako pantailako aplikazio lehenetsi gisa?</string>
+    <string name="default_home_set">Ezarri lehenetsi gisa</string>
+    <string name="default_home_try">Probatu soilik</string>
 </resources>

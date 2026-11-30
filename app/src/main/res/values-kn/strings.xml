@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ಮೇಲಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="share_text_move_down">ಕೆಳಕ್ಕೆ ಸರಿಸಿ</string>
     <string name="licenses">ಪರವಾನಗಿಗಳು</string>
+    <string name="default_home_title">%1$s ಅನ್ನು ನಿಮ್ಮ ಡೀಫಾಲ್ಟ್ ಹೋಮ್ ಆ್ಯಪ್ ಆಗಿ ಸೆಟ್ ಮಾಡಬೇಕೇ?</string>
+    <string name="default_home_set">ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸೆಟ್ ಮಾಡಿ</string>
+    <string name="default_home_try">ಪ್ರಯತ್ನಿಸಿ ನೋಡಿ</string>
 </resources>

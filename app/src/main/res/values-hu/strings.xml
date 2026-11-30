@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Mozgatás felfelé</string>
     <string name="share_text_move_down">Mozgatás lefelé</string>
     <string name="licenses">Licencek</string>
+    <string name="default_home_title">Beállítja a %1$s alkalmazást alapértelmezett kezdőalkalmazásként?</string>
+    <string name="default_home_set">Beállítás</string>
+    <string name="default_home_try">Csak kipróbálom</string>
 </resources>

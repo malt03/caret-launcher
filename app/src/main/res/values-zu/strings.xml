@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Hambisa phezulu</string>
     <string name="share_text_move_down">Hambisa phansi</string>
     <string name="licenses">Amalayisense</string>
+    <string name="default_home_title">Setha i-%1$s njengohlelo lwakho lokusebenza lwasekhaya oluzenzakalelayo?</string>
+    <string name="default_home_set">Setha</string>
+    <string name="default_home_try">Zama nje</string>
 </resources>

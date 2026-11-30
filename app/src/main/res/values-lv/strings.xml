@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Pārvietot augšup</string>
     <string name="share_text_move_down">Pārvietot lejup</string>
     <string name="licenses">Licences</string>
+    <string name="default_home_title">Vai iestatīt %1$s kā noklusējuma sākuma lietotni?</string>
+    <string name="default_home_set">Iestatīt</string>
+    <string name="default_home_try">Tikai izmēģināt</string>
 </resources>

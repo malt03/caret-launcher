@@ -19,4 +19,7 @@
     <string name="share_text_move_up">উপরে সরান</string>
     <string name="share_text_move_down">নিচে সরান</string>
     <string name="licenses">লাইসেন্স</string>
+    <string name="default_home_title">%1$s-কে আপনার ডিফল্ট হোম অ্যাপ হিসেবে সেট করবেন?</string>
+    <string name="default_home_set">সেট করুন</string>
+    <string name="default_home_try">শুধু ট্রাই করুন</string>
 </resources>

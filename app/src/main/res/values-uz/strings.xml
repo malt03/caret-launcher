@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Tepaga surish</string>
     <string name="share_text_move_down">Pastga surish</string>
     <string name="licenses">Litsenziyalar</string>
+    <string name="default_home_title">%1$s birlamchi bosh ekran ilovasi sifatida tayinlansinmi?</string>
+    <string name="default_home_set">Tayinlash</string>
+    <string name="default_home_try">Sinab koʻrish</string>
 </resources>

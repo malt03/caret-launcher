@@ -19,4 +19,7 @@
     <string name="share_text_move_up">மேலே நகர்த்து</string>
     <string name="share_text_move_down">கீழே நகர்த்து</string>
     <string name="licenses">உரிமங்கள்</string>
+    <string name="default_home_title">%1$s ஐ இயல்பு முகப்பு ஆப்ஸாக அமைக்கவா?</string>
+    <string name="default_home_set">இயல்பாக அமை</string>
+    <string name="default_home_try">முயன்று பார்</string>
 </resources>

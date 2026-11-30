@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Mou cap amunt</string>
     <string name="share_text_move_down">Mou cap avall</string>
     <string name="licenses">Llicències</string>
+    <string name="default_home_title">Vols definir %1$s com a aplicació d\'inici predeterminada?</string>
+    <string name="default_home_set">Defineix</string>
+    <string name="default_home_try">Només provar-la</string>
 </resources>

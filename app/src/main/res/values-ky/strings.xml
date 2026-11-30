@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Жогору жылдыруу</string>
     <string name="share_text_move_down">Төмөн жылдыруу</string>
     <string name="licenses">Лицензиялар</string>
+    <string name="default_home_title">%1$s демейки башкы бет колдонмоңуз болсунбу?</string>
+    <string name="default_home_set">Демейки кылуу</string>
+    <string name="default_home_try">Сынап гана көрүү</string>
 </resources>

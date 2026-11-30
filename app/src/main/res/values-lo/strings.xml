@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ຍ້າຍຂຶ້ນ</string>
     <string name="share_text_move_down">ຍ້າຍລົງ</string>
     <string name="licenses">ໃບອະນຸຍາດ</string>
+    <string name="default_home_title">ຕັ້ງ %1$s ເປັນແອັບໜ້າຫຼັກເລີ່ມຕົ້ນຂອງທ່ານບໍ?</string>
+    <string name="default_home_set">ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ</string>
+    <string name="default_home_try">ພຽງແຕ່ລອງໃຊ້</string>
 </resources>

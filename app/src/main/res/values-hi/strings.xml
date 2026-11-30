@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ऊपर ले जाएं</string>
     <string name="share_text_move_down">नीचे ले जाएं</string>
     <string name="licenses">लाइसेंस</string>
+    <string name="default_home_title">%1$s को अपने डिफ़ॉल्ट होम ऐप्लिकेशन के तौर पर सेट करें?</string>
+    <string name="default_home_set">सेट करें</string>
+    <string name="default_home_try">सिर्फ़ आज़माएं</string>
 </resources>

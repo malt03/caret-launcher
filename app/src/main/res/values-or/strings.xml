@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ଉପରକୁ ମୁଭ କରନ୍ତୁ</string>
     <string name="share_text_move_down">ତଳକୁ ମୁଭ କରନ୍ତୁ</string>
     <string name="licenses">ଲାଇସେନ୍ସଗୁଡ଼ିକ</string>
+    <string name="default_home_title">%1$sକୁ ଆପଣଙ୍କ ଡିଫଲ୍ଟ ହୋମ ଆପ ଭାବେ ସେଟ କରିବେ?</string>
+    <string name="default_home_set">ସେଟ କରନ୍ତୁ</string>
+    <string name="default_home_try">ଚେଷ୍ଟା କରି ଦେଖନ୍ତୁ</string>
 </resources>

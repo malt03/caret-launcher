@@ -19,4 +19,7 @@
     <string name="share_text_move_up">위로 이동</string>
     <string name="share_text_move_down">아래로 이동</string>
     <string name="licenses">라이선스</string>
+    <string name="default_home_title">%1$s를 기본 홈 앱으로 설정하시겠습니까?</string>
+    <string name="default_home_set">기본으로 설정</string>
+    <string name="default_home_try">사용해 보기</string>
 </resources>

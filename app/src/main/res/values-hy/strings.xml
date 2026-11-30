@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Տեղափոխել վեր</string>
     <string name="share_text_move_down">Տեղափոխել վար</string>
     <string name="licenses">Լիցենզիաներ</string>
+    <string name="default_home_title">Սահմանե՞լ %1$s-ը որպես գլխավոր էկրանի կանխադրված հավելված</string>
+    <string name="default_home_set">Սահմանել</string>
+    <string name="default_home_try">Պարզապես փորձել</string>
 </resources>

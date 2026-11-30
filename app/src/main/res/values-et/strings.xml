@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Teisalda üles</string>
     <string name="share_text_move_down">Teisalda alla</string>
     <string name="licenses">Litsentsid</string>
+    <string name="default_home_title">Kas määrata %1$s vaikimisi avakuva rakenduseks?</string>
+    <string name="default_home_set">Määra vaikeseadeks</string>
+    <string name="default_home_try">Ainult proovin</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Ilipat pataas</string>
     <string name="share_text_move_down">Ilipat pababa</string>
     <string name="licenses">Mga Lisensya</string>
+    <string name="default_home_title">Itakda ang %1$s bilang iyong default na home app?</string>
+    <string name="default_home_set">Itakda bilang default</string>
+    <string name="default_home_try">Subukan lang</string>
 </resources>

@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Posunúť nahor</string>
     <string name="share_text_move_down">Posunúť nadol</string>
     <string name="licenses">Licencie</string>
+    <string name="default_home_title">Nastaviť %1$s ako predvolenú aplikáciu domovskej obrazovky?</string>
+    <string name="default_home_set">Nastaviť</string>
+    <string name="default_home_try">Len vyskúšať</string>
 </resources>

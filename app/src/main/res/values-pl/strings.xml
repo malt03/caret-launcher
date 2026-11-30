@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Przesuń w górę</string>
     <string name="share_text_move_down">Przesuń w dół</string>
     <string name="licenses">Licencje</string>
+    <string name="default_home_title">Ustawić %1$s jako domyślną aplikację ekranu głównego?</string>
+    <string name="default_home_set">Ustaw</string>
+    <string name="default_home_try">Tylko wypróbuj</string>
 </resources>

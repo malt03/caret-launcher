@@ -19,4 +19,7 @@
     <string name="share_text_move_up">ඉහළට ගෙන යන්න</string>
     <string name="share_text_move_down">පහළට ගෙන යන්න</string>
     <string name="licenses">බලපත්‍ර</string>
+    <string name="default_home_title">%1$s ඔබේ පෙරනිමි මුල් පිටු යෙදුම ලෙස සකසන්නද?</string>
+    <string name="default_home_set">පෙරනිමි ලෙස සකසන්න</string>
+    <string name="default_home_try">අත්හදා බලන්න</string>
 </resources>

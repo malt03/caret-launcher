@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Zhvendos lart</string>
     <string name="share_text_move_down">Zhvendos poshtë</string>
     <string name="licenses">Licencat</string>
+    <string name="default_home_title">Të caktohet %1$s si aplikacioni yt bazë i parazgjedhur?</string>
+    <string name="default_home_set">Cakto si të parazgjedhur</string>
+    <string name="default_home_try">Thjesht provoje</string>
 </resources>

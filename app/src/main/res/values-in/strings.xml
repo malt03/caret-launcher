@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Pindahkan ke atas</string>
     <string name="share_text_move_down">Pindahkan ke bawah</string>
     <string name="licenses">Lisensi</string>
+    <string name="default_home_title">Setel %1$s sebagai aplikasi layar utama default?</string>
+    <string name="default_home_set">Setel sebagai default</string>
+    <string name="default_home_try">Coba saja</string>
 </resources>

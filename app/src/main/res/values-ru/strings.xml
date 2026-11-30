@@ -19,4 +19,7 @@
     <string name="share_text_move_up">Переместить вверх</string>
     <string name="share_text_move_down">Переместить вниз</string>
     <string name="licenses">Лицензии</string>
+    <string name="default_home_title">Сделать %1$s главным экраном по умолчанию?</string>
+    <string name="default_home_set">Сделать</string>
+    <string name="default_home_try">Просто попробовать</string>
 </resources>
