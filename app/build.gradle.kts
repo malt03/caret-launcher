@@ -22,7 +22,7 @@ plugins {
  * 1000000, so it goes on from there.
  */
 val appVersionName = "1.0.0"
-val appVersionCode = 1000001
+val appVersionCode = 1000002
 
 /**
  * The release signing key: the upload key of Google Play App Signing, kept outside the repository.
