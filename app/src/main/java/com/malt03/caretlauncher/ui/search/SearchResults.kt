@@ -20,7 +20,7 @@ import com.android.launcher3.views.ActivityContext
 import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.data.AppKey
 import com.malt03.caretlauncher.data.SearchStore
-import com.malt03.caretlauncher.search.Normalizer
+import com.malt03.caretlauncher.search.SearchText
 import com.malt03.caretlauncher.search.Ranker
 import com.malt03.caretlauncher.search.SearchCandidate
 import com.malt03.caretlauncher.ui.NoPressDelayRecyclerView
@@ -109,6 +109,9 @@ class SearchResults(
      * Ranks [apps] (the all apps list's AppInfos) for [query] (normalized and not empty) and shows
      * them (AlphabeticalAppsList.setSearchResults).
      */
+    /** The app names' and search strings' [SearchText]s, which do not change between keystrokes. */
+    private val searchTexts = HashMap<String, SearchText>()
+
     fun show(query: String, apps: Array<AppInfo>) {
         val userCache = UserCache.INSTANCE.get(view.context)
         val serials = HashMap<UserHandle, Long>()
@@ -120,10 +123,10 @@ class SearchResults(
                 item = app,
                 key = key,
                 label = label,
-                normalizedTargets = (listOf(label) + searchStore.termsOf(key)).map(Normalizer::normalize),
+                targets = (listOf(label) + searchStore.termsOf(key)).map { searchTexts.getOrPut(it) { SearchText.of(it) } },
             )
         }
-        val ranked = Ranker.rank(query, candidates) { key -> searchStore.scoreOf(query, key) }
+        val ranked = Ranker.rank(SearchText.of(query), candidates) { key -> searchStore.scoreOf(query, key) }
         appsList.setSearchResults(ArrayList(ranked.map { AdapterItem.asApp(it.item) }))
         view.scrollToPosition(0)
         view.visibility = View.VISIBLE

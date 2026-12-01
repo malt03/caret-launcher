@@ -81,23 +81,33 @@ The app has an icon in other launchers' app lists (an `activity-alias` with `MAI
 
 ### 2.2 Normalization
 
-Both the query and the strings to match against get the same normalization before they are compared.
+Both the query and the strings to match against get the same normalization, and then they are compared letter by letter (`search/SearchText.kt`). Which characters users of each app language expect to be the same was asked of every language; see [research/search-equivalents](../research/search-equivalents/README.md).
 
-1. NFKC normalization (full-width letters and digits become half-width, half-width kana become full-width)
-2. Lowercasing
-3. Katakana to hiragana (subtract 0x60 from `ァ`(U+30A1) to `ヶ`(U+30F6))
+1. Apostrophe variants (’ ‘ ʼ ʻ ` ´ and the Hebrew geresh) become `'`
+2. NFKC normalization (full-width letters and digits become half-width, half-width kana become full-width)
+3. Lowercasing (`Locale.ROOT`)
+4. Katakana to hiragana (subtract 0x60 from `ァ`(U+30A1) to `ヶ`(U+30F6))
+5. Zero-width characters (U+200B, U+200C, U+200D, U+2060, U+FEFF), direction marks and the Arabic tatweel are removed; U+2010, U+2011 and the Hebrew maqaf become `-`; every script's decimal digits become ASCII digits
+6. Per-language tables fold forms of one letter into one, on both sides: Greek final sigma, Hebrew final forms, Romanian s and t with a cedilla, `ß` to `ss`, `œ` to `oe`, Russian `ё` to `е`, Arabic forms of alef, yeh, kaf and heh, Assamese ৰ, Bengali khanda ta, Gujarati candra vowels, Marathi ॲ, Gurmukhi vowel letters, Malayalam chillus and au, Tamil ௌ/ஔ written with ள and ஶ, Lao subscript lo, Burmese stacked consonants, Armenian եւ, Amharic letters of the same sound, and 臺 to 台
+7. The text is split into letters. A letter keeps the marks the query may leave out:
+   - the marks that Unicode's canonical decomposition splits off a letter (accents, voiced kana marks, the nukta, some Hebrew points), the nukta of the other Indic scripts, the Arabic harakat and all Hebrew points. A precomposed character is split only when its decomposition starts with a letter, so vowel signs that decompose into two vowel signs (Bengali ো, Kannada ೋ and so on) stay whole
+   - the Greek tonos and the dot that lowercasing gives `İ` are left out on both sides
+   - a few letters that do not decompose are their base letter with a mark of their own, so they are found from the letter typed in their place: `ł` from `l`, `đ` and `ð` from `d`, `ı` from `i`, `ə` from `e`, `ø` from `o`, `ڤ` from `ف`, `ґ` from `г`, the Kazakh and Kyrgyz letters ә ғ қ ң ө ұ ү һ from the Russian ones, and small kana from full-size ones
+8. Hangul is split into the keys that type it (2-beolsik: a final consonant is the next syllable's initial, compound vowels and finals are two keys), so a syllable being typed is a prefix of the name
 
-With this, an app name or search keyword in katakana also matches when typed in hiragana. The readings of kanji are not obtained automatically, so the user covers them by registering hiragana search keywords.
+A query's letter matches a letter with the same base whose marks include the query's: one way, at any position (`は` finds `ば`, `e` finds `é`, `はあ` finds `ばあ`; `ば` does not find `は`). The name's apostrophes and hyphens may be left out of the query (`mpesa` finds `M-PESA`). An app name or search keyword in katakana matches when typed in hiragana. The readings of kanji are not obtained automatically, so the user covers them by registering hiragana search keywords.
+
+Not handled: transliteration between scripts (a Latin query for a Cyrillic name), Simplified and Traditional Chinese, pinyin, the Vietnamese tone mark's position, a marked query finding an unmarked name, ignoring spaces, and spellings of one letter as two (`dj` for `đ`, `ae` for `ä`).
 
 ### 2.3 Sort order
 
-For a query `q` (already normalized), the strongest match type among an app's strings to match against is that app's match type.
+For a query `q`, the strongest match type among an app's strings to match against is that app's match type. The matching is that of [2.2](#22-normalization).
 
 | Match type | Condition |
 |---|---|
-| Exact match | string == `q` |
-| Prefix match | string starts with `q` |
-| Substring match | string contains `q` |
+| Exact match | the string is `q`, with nothing left out (no mark, apostrophe or hyphen) |
+| Prefix match | the string starts with `q` |
+| Substring match | the string contains `q`, starting at a letter (for Hangul, at a syllable) |
 
 Results are sorted in the following priority (groups).
 

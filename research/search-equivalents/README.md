@@ -147,6 +147,12 @@ Some answers want an accented query to find an unaccented name, against the one-
 | [zh-rTW](zh-rTW.md) | 台/臺 | variant forms, Simplified/Traditional | no effect |
 | [zu](zu.md) | – | hyphens | fine |
 
+## Decisions (2026-12-01)
+
+- Adopted: the narrower decomposition rule above, the invisible characters, apostrophe and hyphen handling, native digits, and the "must" patterns that a character table can do (class A), including Hangul compared by its keys. docs/spec.md 2.2 lists them.
+- After the test review ([review.md](review.md), [reviews/](reviews/)): the dot of `İ` is left out on both sides (az), every Hebrew point is matched one way (iw), the nukta of every Indic script (gu, kn), direction marks and the tatweel are removed (ar, iw, fa), and the small tables that work as tables were added (ru ё, bn ৎ, ml ൌ, ta ௌ/ஶ, ar ڤ, uk ґ, fr œ, hy եւ, da/nb ø, is ð, ur ۃ, fa ۀ).
+- Not adopted: Kazakh "и" finding "і" (a letter of its own in Ukrainian and Belarusian; a missing match is better than a wrong one), Serbian "dj" for "đ" (later), and everything that needs more than a table (transliteration, Simplified/Traditional Chinese, pinyin, Vietnamese tone position, the reverse direction, ignoring spaces).
+
 ## Other notes from the answers
 
 - Lowercasing with `Locale.ROOT` turns "İ" into "i" + U+0307, so today "iş" does not find "İşCep" (tr, az). The planned decomposition fixes this, provided U+0307 is loosened.

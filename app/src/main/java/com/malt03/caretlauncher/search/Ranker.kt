@@ -2,12 +2,12 @@ package com.malt03.caretlauncher.search
 
 import com.android.launcher3.util.LabelComparator
 
-/** Something that can be searched: the app label plus the user's search strings, all normalized. */
+/** Something that can be searched: the app label plus the user's search strings. */
 data class SearchCandidate<T>(
     val item: T,
     val key: String,
     val label: String,
-    val normalizedTargets: List<String>,
+    val targets: List<SearchText>,
 )
 
 /** Ranks candidates for a query (docs/spec.md 2.3). */
@@ -22,24 +22,23 @@ object Ranker {
     private val labelComparator: Comparator<String> = LabelComparator()
 
     /**
-     * @param normalizedQuery the query after [Normalizer.normalize]
-     * @param scoreOf the learning score for (normalizedQuery, candidate key); 0 when none
+     * @param query the query
+     * @param scoreOf the learning score for (the query, candidate key); 0 when none
      */
     fun <T> rank(
-        normalizedQuery: String,
+        query: SearchText,
         candidates: List<SearchCandidate<T>>,
         scoreOf: (String) -> Double,
     ): List<SearchCandidate<T>> {
-        if (normalizedQuery.isEmpty()) return emptyList()
+        if (query.isEmpty) return emptyList()
         data class Scored<T>(val candidate: SearchCandidate<T>, val group: Group, val score: Double)
 
         val scored = candidates.mapNotNull { candidate ->
-            val targets = candidate.normalizedTargets
-            val matchGroup = when {
-                targets.any { it == normalizedQuery } -> Group.EXACT
-                targets.any { it.startsWith(normalizedQuery) } -> Group.PREFIX
-                targets.any { it.contains(normalizedQuery) } -> Group.PARTIAL
-                else -> null
+            val matchGroup = when (candidate.targets.mapNotNull { it.match(query) }.minOrNull()) {
+                SearchText.Match.EXACT -> Group.EXACT
+                SearchText.Match.PREFIX -> Group.PREFIX
+                SearchText.Match.PARTIAL -> Group.PARTIAL
+                null -> null
             }
             val score = scoreOf(candidate.key)
             val group = when {

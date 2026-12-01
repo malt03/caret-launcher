@@ -9,11 +9,11 @@ class RankerTest {
         item = label,
         key = label,
         label = label,
-        normalizedTargets = (listOf(label) + terms).map(Normalizer::normalize),
+        targets = (listOf(label) + terms).map(SearchText::of),
     )
 
     private fun rank(query: String, candidates: List<SearchCandidate<String>>, scores: Map<String, Double> = emptyMap()) =
-        Ranker.rank(Normalizer.normalize(query), candidates) { scores[it] ?: 0.0 }.map { it.item }
+        Ranker.rank(SearchText.of(query), candidates) { scores[it] ?: 0.0 }.map { it.item }
 
     @Test
     fun emptyQueryReturnsNothing() {
@@ -75,6 +75,26 @@ class RankerTest {
     @Test
     fun registeredHiraganaMatchesKanjiApp() {
         assertEquals(listOf("設定"), rank("せってい", listOf(candidate("設定", "せってい"), candidate("カメラ"))))
+    }
+
+    /** docs/spec.md 2.2: a letter without its voiced mark or accent finds the letter with it. */
+    @Test
+    fun aQueryWithoutMarksFindsTheLettersWithThem() {
+        assertEquals(listOf("バス"), rank("はす", listOf(candidate("バス"), candidate("カメラ"))))
+        assertEquals(listOf("Résumé"), rank("resume", listOf(candidate("Résumé"))))
+    }
+
+    @Test
+    fun aQueryWithMarksDoesNotFindTheLettersWithout() {
+        assertEquals(emptyList<String>(), rank("ばす", listOf(candidate("ハス"))))
+    }
+
+    /** A match with a mark left out is a prefix match, after the exact one. */
+    @Test
+    fun aMatchWithAMarkLeftOutIsNotExact() {
+        assertEquals(listOf("は", "ぱ"), rank("は", listOf(candidate("ぱ"), candidate("は"))))
+        // Not exact, so a learned app comes before it.
+        assertEquals(listOf("Gmail", "ぱ"), rank("は", listOf(candidate("ぱ"), candidate("Gmail")), mapOf("Gmail" to 1.0)))
     }
 
     @Test
