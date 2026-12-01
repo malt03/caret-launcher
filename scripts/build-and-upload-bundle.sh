@@ -13,7 +13,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-read -r -p "Service account key (JSON): " key_file
+read -r -p "Service account key (JSON) [~/malt03-c54907ea14e3.json]: " key_file
+key_file="${key_file:-$HOME/malt03-c54907ea14e3.json}"
 key_file="${key_file/#\~/$HOME}"
 if [[ ! -f "$key_file" ]]; then
   echo "No such file: $key_file" >&2

@@ -18,7 +18,8 @@ for arg in "$@"; do
   esac
 done
 
-read -r -p "Keystore file: " store_file
+read -r -p "Keystore file [~/upload-keystore.jks]: " store_file
+store_file="${store_file:-$HOME/upload-keystore.jks}"
 store_file="${store_file/#\~/$HOME}"
 if [[ ! -f "$store_file" ]]; then
   echo "No such file: $store_file" >&2
