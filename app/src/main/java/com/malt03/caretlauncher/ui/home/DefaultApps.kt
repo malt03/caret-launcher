@@ -1,5 +1,6 @@
 package com.malt03.caretlauncher.ui.home
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -10,22 +11,26 @@ import android.content.pm.ResolveInfo
 import android.os.Process
 import android.provider.MediaStore
 import android.provider.Settings
+import com.malt03.caretlauncher.data.ShareTargetStore
 
 /**
- * The app the home screen starts with (docs/spec.md 5.1): the first role of [ROLES] that the device
- * has an app for, found by its intent as Launcher3's default workspace finds its apps
- * (AutoInstallsLayout.ResolveParser), since no app is on every device. Settings is the last, which
- * the CDD requires.
+ * What a new install starts with, found by the roles' intents as Launcher3's default workspace finds
+ * its apps (AutoInstallsLayout.ResolveParser), since no app is on every device: the app on the home
+ * screen (docs/spec.md 5.1) and the share button (docs/spec.md 2.7).
  */
-internal object DefaultHomeApp {
+internal object DefaultApps {
+    private val BROWSER = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
+
+    /** The home screen's app: the first role the device has an app for. Settings, which the CDD requires, is the last. */
     private val ROLES = listOf(
-        Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER),
+        BROWSER,
         Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA),
         Intent(Intent.ACTION_DIAL),
         Intent(Settings.ACTION_SETTINGS),
     )
 
-    fun find(context: Context): LauncherActivityInfo? {
+    /** The app the home screen starts with: the launcher activity of the first role's app. */
+    fun findHomeApp(context: Context): LauncherActivityInfo? {
         val pm = context.packageManager
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         for (role in ROLES) {
@@ -35,6 +40,18 @@ internal object DefaultHomeApp {
             launcherApps.getActivityList(packageName, Process.myUserHandle()).firstOrNull()?.let { return it }
         }
         return null
+    }
+
+    /**
+     * The share button a new install starts with: the default browser's first activity that takes
+     * shared text (ShareTargetStore.sendIntent), or null when it takes none.
+     */
+    fun findShareTarget(context: Context): ComponentName? {
+        val pm = context.packageManager
+        val browser = defaultPackage(pm, BROWSER)?.takeIf { it != context.packageName } ?: return null
+        return pm.queryIntentActivities(ShareTargetStore.sendIntent().setPackage(browser), PackageManager.MATCH_DEFAULT_ONLY)
+            .firstOrNull { it.activityInfo.exported }
+            ?.activityInfo?.let { ComponentName(it.packageName, it.name) }
     }
 
     /**

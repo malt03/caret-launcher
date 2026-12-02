@@ -19,6 +19,7 @@ import com.android.launcher3.provider.LauncherDbUtils.itemIdMatch
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.IntSet
 import com.malt03.caretlauncher.data.LauncherDatabase
+import com.malt03.caretlauncher.data.ShareTargetStore
 import com.malt03.caretlauncher.ui.GridSpec
 
 /**
@@ -30,6 +31,7 @@ import com.malt03.caretlauncher.ui.GridSpec
 internal class HomeLoaderHooks(
     private val context: Context,
     private val database: LauncherDatabase,
+    private val shareTargets: ShareTargetStore,
 ) : LoaderTask.Hooks {
 
     override fun migrateGridIfNeeded(dbController: ModelDbController) {
@@ -65,12 +67,13 @@ internal class HomeLoaderHooks(
 
     /**
      * DefaultLayoutParser (AutoInstallsLayout) in place of Launcher3's default workspace: one app at
-     * the top left, so that it is seen that apps can be placed (docs/spec.md 5.1). Once, after the
-     * database was created empty; the app the user removes does not come back.
+     * the top left, so that it is seen that apps can be placed (docs/spec.md 5.1), and the default
+     * browser's share button (docs/spec.md 2.7). Once, after the database was created empty (a new
+     * install); what the user removes does not come back.
      */
     override fun loadDefaultLayoutIfNecessary(dbController: ModelDbController) {
         if (!database.isDefaultLayoutPending) return
-        DefaultHomeApp.find(context)?.let { app ->
+        DefaultApps.findHomeApp(context)?.let { app ->
             // AutoInstallsLayout.addShortcut: the app's main intent on the first cell.
             val intent = Intent.makeMainActivity(app.componentName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
@@ -89,6 +92,8 @@ internal class HomeLoaderHooks(
             }
             dbController.insert(values)
         }
+        // ShareTargetStore's listeners update the search field on the main thread.
+        DefaultApps.findShareTarget(context)?.let { target -> MAIN_EXECUTOR.execute { shareTargets.add(target) } }
         database.clearDefaultLayoutPending()
     }
 
