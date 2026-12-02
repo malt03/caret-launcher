@@ -8,12 +8,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.provider.Settings
+import androidx.core.content.edit
 import com.malt03.caretlauncher.R
 
 /**
  * docs/spec.md 1.5: opened from its icon in another launcher while it is not the default home app,
- * the home screen asks to become it. "Set as default" asks the system for the home role; "Just try
- * it" closes the dialog. The framework's dialog, as SearchTermsDialog's.
+ * the home screen asks to become it, at the opens [asksOn] picks. "Set as default" asks the system
+ * for the home role; "Just try it" closes the dialog. The framework's dialog, as SearchTermsDialog's.
  */
 object DefaultHomeDialog {
     /** LauncherActivity's request code for the home role, apart from Launcher3's (LauncherConstants). */
@@ -26,6 +27,29 @@ object DefaultHomeDialog {
     private const val AUTO_DENIED_MS = 500L
 
     private var requestedAt = 0L
+
+    private const val PREFS = "default_home_dialog"
+    private const val KEY_ICON_OPENS = "icon_opens"
+
+    /**
+     * Whether the [open]-th icon open (counted from 1) asks: the 1st, 3rd, 7th, 15th and so on
+     * (2^k - 1), so that the opens between two asks double.
+     */
+    fun asksOn(open: Int): Boolean = open >= 1 && open and (open + 1) == 0
+
+    /** Counts an icon open while the app is not the default home app; whether this one asks. */
+    fun countIconOpen(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val open = prefs.getInt(KEY_ICON_OPENS, 0) + 1
+        prefs.edit { putInt(KEY_ICON_OPENS, open) }
+        return asksOn(open)
+    }
+
+    /** While the app is the default home app, the count starts over: leaving it asks at the next open. */
+    fun resetIconOpens(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.contains(KEY_ICON_OPENS)) prefs.edit { remove(KEY_ICON_OPENS) }
+    }
 
     /** The intent is the app icon's (the activity-alias's MAIN and LAUNCHER). */
     fun isFromIcon(intent: Intent?): Boolean =

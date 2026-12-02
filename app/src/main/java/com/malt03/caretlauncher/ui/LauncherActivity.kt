@@ -329,9 +329,13 @@ class LauncherActivity :
         focusSearch()
     }
 
-    /** docs/spec.md 1.5: [intent] is the app icon's, and this app is not the default home app. */
+    /** docs/spec.md 1.5: an icon open while this app is not the default home app, at the opens that ask. */
     private fun noteDefaultHomeAsk(intent: Intent?) {
-        if (DefaultHomeDialog.isFromIcon(intent) && !DefaultHomeDialog.isDefaultHome(this)) asksDefaultHome = true
+        if (DefaultHomeDialog.isDefaultHome(this)) {
+            DefaultHomeDialog.resetIconOpens(this)
+            return
+        }
+        if (DefaultHomeDialog.isFromIcon(intent) && DefaultHomeDialog.countIconOpen(this)) asksDefaultHome = true
     }
 
     /**
