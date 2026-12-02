@@ -3,10 +3,13 @@ package com.malt03.caretlauncher.ui.home
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.os.Process
 import android.util.Log
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites
+import com.android.launcher3.WorkspaceLayoutManager
 import com.android.launcher3.model.LoaderTask
 import com.android.launcher3.model.ModelDbController
 import com.android.launcher3.model.data.ItemInfo
@@ -15,14 +18,19 @@ import com.android.launcher3.provider.LauncherDbUtils.asSequence
 import com.android.launcher3.provider.LauncherDbUtils.itemIdMatch
 import com.android.launcher3.util.Executors.MAIN_EXECUTOR
 import com.android.launcher3.util.IntSet
+import com.malt03.caretlauncher.data.LauncherDatabase
 import com.malt03.caretlauncher.ui.GridSpec
 
 /**
  * What the home screen does in Launcher3's place while LoaderTask loads the model, on the model
- * thread: the grid migration in the one database (ModelDbController.attemptMigrateDb), and the
- * ghost widgets of the app's widget host (ModelDbController.removeGhostWidgets).
+ * thread: the grid migration in the one database (ModelDbController.attemptMigrateDb), the default
+ * layout (ModelDbController.loadDefaultFavoritesIfNecessary), and the ghost widgets of the app's
+ * widget host (ModelDbController.removeGhostWidgets).
  */
-internal class HomeLoaderHooks(private val context: Context) : LoaderTask.Hooks {
+internal class HomeLoaderHooks(
+    private val context: Context,
+    private val database: LauncherDatabase,
+) : LoaderTask.Hooks {
 
     override fun migrateGridIfNeeded(dbController: ModelDbController) {
         // LoaderCursor.checkItemPlacement reads the grid from InvariantDeviceProfile, which the
@@ -53,6 +61,35 @@ internal class HomeLoaderHooks(private val context: Context) : LoaderTask.Hooks 
             }
             t.commit()
         }
+    }
+
+    /**
+     * DefaultLayoutParser (AutoInstallsLayout) in place of Launcher3's default workspace: one app at
+     * the top left, so that it is seen that apps can be placed (docs/spec.md 5.1). Once, after the
+     * database was created empty; the app the user removes does not come back.
+     */
+    override fun loadDefaultLayoutIfNecessary(dbController: ModelDbController) {
+        if (!database.isDefaultLayoutPending) return
+        DefaultHomeApp.find(context)?.let { app ->
+            // AutoInstallsLayout.addShortcut: the app's main intent on the first cell.
+            val intent = Intent.makeMainActivity(app.componentName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            val values = ContentValues().apply {
+                put(Favorites._ID, dbController.generateNewItemId())
+                put(Favorites.TITLE, app.label.toString())
+                put(Favorites.INTENT, intent.toUri(0))
+                put(Favorites.ITEM_TYPE, Favorites.ITEM_TYPE_APPLICATION)
+                put(Favorites.CONTAINER, Favorites.CONTAINER_DESKTOP)
+                put(Favorites.SCREEN, WorkspaceLayoutManager.FIRST_SCREEN_ID)
+                put(Favorites.CELLX, 0)
+                put(Favorites.CELLY, 0)
+                put(Favorites.SPANX, 1)
+                put(Favorites.SPANY, 1)
+                put(Favorites.PROFILE_ID, dbController.getSerialNumberForUser(Process.myUserHandle()))
+            }
+            dbController.insert(values)
+        }
+        database.clearDefaultLayoutPending()
     }
 
     override fun removeGhostWidgets(validWidgets: IntSet) {

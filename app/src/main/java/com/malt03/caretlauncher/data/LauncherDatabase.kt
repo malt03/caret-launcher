@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.os.Process
 import android.os.UserManager
+import androidx.core.content.edit
 import com.android.launcher3.LauncherSettings.Favorites
 import com.malt03.caretlauncher.search.LearningRecord
 
@@ -27,6 +28,8 @@ class LauncherDatabase(private val context: Context, name: String? = NAME) :
                 "score REAL NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (query, app_key))"
         )
         Favorites.addTableToDb(db, myUserSerial(), false /* optional */)
+        // LauncherPrefs.EMPTY_DATABASE_CREATED: the home screen gets its default layout once.
+        prefs.edit { putBoolean(defaultLayoutKey, true) }
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
@@ -34,6 +37,16 @@ class LauncherDatabase(private val context: Context, name: String? = NAME) :
     /** DatabaseHelper.getDefaultUserSerial */
     private fun myUserSerial(): Long =
         context.getSystemService(UserManager::class.java).getSerialNumberForUser(Process.myUserHandle())
+
+    // ---- default layout ----
+
+    private val prefs get() = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    private val defaultLayoutKey get() = "$KEY_DEFAULT_LAYOUT_PENDING:$databaseName"
+
+    /** The database was created empty and the default layout is not placed yet (docs/spec.md 5.1). */
+    val isDefaultLayoutPending: Boolean get() = prefs.getBoolean(defaultLayoutKey, false)
+
+    fun clearDefaultLayoutPending() = prefs.edit { remove(defaultLayoutKey) }
 
     // ---- search terms ----
 
@@ -101,6 +114,8 @@ class LauncherDatabase(private val context: Context, name: String? = NAME) :
     companion object {
         private const val NAME = "launcher.db"
         private const val VERSION = 3
+        private const val PREFS = "launcher_database"
+        private const val KEY_DEFAULT_LAYOUT_PENDING = "default_layout_pending"
     }
 }
 

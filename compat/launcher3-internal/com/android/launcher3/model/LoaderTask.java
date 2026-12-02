@@ -278,7 +278,12 @@ public class LoaderTask implements Runnable {
             FileLog.e(TAG, "Failed to migrate grid", e);
         }
 
-        // CaretLauncher: no default layout (loadDefaultFavoritesIfNecessary).
+        try {
+            // CaretLauncher: the app's default layout (ModelDbController.loadDefaultFavoritesIfNecessary).
+            mHooks.loadDefaultLayoutIfNecessary(dbController);
+        } catch (Exception e) {
+            FileLog.e(TAG, "Failed to load the default layout", e);
+        }
 
         synchronized (mBgDataModel) {
             mBgDataModel.clear();
@@ -505,6 +510,12 @@ public class LoaderTask implements Runnable {
          * one database.
          */
         void migrateGridIfNeeded(ModelDbController dbController);
+
+        /**
+         * ModelDbController.loadDefaultFavoritesIfNecessary: places the app's default layout once,
+         * after the database was created empty.
+         */
+        void loadDefaultLayoutIfNecessary(ModelDbController dbController);
 
         /**
          * ModelDbController.removeGhostWidgets: removes the widgets of the app's widget host that

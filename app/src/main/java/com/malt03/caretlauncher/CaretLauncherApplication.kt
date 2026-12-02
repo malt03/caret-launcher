@@ -79,7 +79,7 @@ class CaretLauncherApplication : Application() {
         val iconCache = iconLoader.iconCache
         val allAppsList = AllAppsList(iconCache, LauncherAppFilter(this))
         val bgDataModel = BgDataModel()
-        val hooks = HomeLoaderHooks(this)
+        val hooks = HomeLoaderHooks(this, database)
         model = LauncherModel(
             this, iconCache, allAppsList, bgDataModel,
             { name, binder ->
