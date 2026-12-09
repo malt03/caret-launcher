@@ -11,6 +11,7 @@ import android.text.TextWatcher
 import android.text.method.TextKeyListener
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -137,7 +138,11 @@ class SearchBarView(context: Context) : FrameLayout(context) {
                 setBackgroundResource(ripple)
                 contentDescription = target.description
                 // No tooltip: the long press opens "Share text".
-                setOnClickListener { if (canShare) onShare?.invoke(target, it) }
+                setOnClickListener {
+                    if (!canShare) return@setOnClickListener
+                    it.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                    onShare?.invoke(target, it)
+                }
                 setOnLongClickListener {
                     onEditShareTargets?.invoke()
                     true
