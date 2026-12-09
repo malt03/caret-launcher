@@ -621,9 +621,20 @@ class LauncherActivity :
 
     private fun currentQuery(): String = root.searchBar.query
 
-    /** docs/spec.md 2.5: the results replace the home screen while there is a query. */
+    /** The normalized query the results were last made for. */
+    private var shownQuery = ""
+
+    /**
+     * docs/spec.md 2.5: the results replace the home screen while there is a query. When the
+     * normalized query changes, from wherever it changed, the long-press menu closes. Edit mode
+     * clears the query as a drag starts (SPRING_LOADED); the drag already took the menu down.
+     */
     private fun refreshResults() {
         val query = Normalizer.normalize(currentQuery())
+        if (query != shownQuery) {
+            shownQuery = query
+            if (stateManager.state != SPRING_LOADED) home.closeLongPressMenu()
+        }
         if (isTwoPanels) {
             // docs/spec.md 5.5: the results replace the all apps list on the left panel, and the
             // home screen stays on the right.

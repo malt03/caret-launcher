@@ -408,6 +408,16 @@ class HomeController(
         )
     }
 
+    /**
+     * docs/spec.md 2.5: the search filter changed, so the long-press menu would point at whatever
+     * now sits under it. The menu closes, and a long press still held (the drag's pre-drag, which
+     * the menu belongs to) is cancelled with it.
+     */
+    fun closeLongPressMenu() {
+        dragController.cancelDrag()
+        AbstractFloatingView.closeOpenViews(activityContext, true, AbstractFloatingView.TYPE_ACTION_POPUP)
+    }
+
     /** Closes the long-press menu and other floating views (Launcher.onNewIntent and onStop). */
     fun closeFloatingViews(animate: Boolean) {
         AbstractFloatingView.closeAllOpenViews(activityContext, animate)

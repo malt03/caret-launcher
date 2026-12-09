@@ -135,6 +135,7 @@ Within groups 3 and 4, results are sorted by app name. App name order is Launche
   - The number of columns is the same as the home screen grid ([5.1](#51-grid))
   - The home screen layout does not show app names, but search results do
 - Results are aligned to the bottom, with the first result in the position closest to the search field (the left end of the bottom row). The second and later results go to the right, and when a row fills up they continue in the row above
+- When the search query changes after normalization ([2.2](#22-normalization)), including going from empty to non-empty and back, an open long-press menu closes, because the item it points at may have moved or left the results. A long press still being held is cancelled with it. The check is made where the results are refreshed, not on text input, so every way the query changes is covered. A change that normalizes to the same query does not close the menu. When edit mode clears the query as a drag starts, the drag has already closed the menu. App updates that reorder the results without changing the query leave the menu to the rule for app updates in [5.2](#52-what-can-be-placed)
 
 ### 2.6 Keyboard focus
 
