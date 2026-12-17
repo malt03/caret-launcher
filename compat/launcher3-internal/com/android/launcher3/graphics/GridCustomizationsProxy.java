@@ -62,9 +62,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  *     /get_preview: Open a file stream for the grid preview
  *
- * CaretLauncher: no grid options (/list_options, /default_grid) and no hidden labels (the home
- * screen's icons never have labels); the icon shape and themed icons are the app's settings
- * ({@link Delegate}), and the preview is the app's home screen
+ * CaretLauncher: no grid options (/list_options, /default_grid); the icon shape, themed icons and
+ * hidden labels are the app's settings ({@link Delegate}), and the preview is the app's home screen
  * ({@link Delegate#newPreviewRenderer}).
  */
 public class GridCustomizationsProxy {
@@ -92,6 +91,12 @@ public class GridCustomizationsProxy {
     private static final String GET_ICON_THEMED = "/get_icon_themed";
     private static final String SET_ICON_THEMED = "/set_icon_themed";
     public static final String ICON_THEMED = "/icon_themed";
+
+    private static final String GET_WORKSPACE_ITEMS_LABEL_HIDDEN =
+            "/get_workspace_items_label_hidden";
+    private static final String SET_WORKSPACE_ITEMS_LABEL_HIDDEN =
+            "/set_workspace_items_label_hidden";
+    public static final String WORKSPACE_ITEMS_LABEL_HIDDEN = "/workspace_items_label_hidden";
 
     public static final String BOOLEAN_VALUE = "boolean_value";
 
@@ -176,8 +181,16 @@ public class GridCustomizationsProxy {
                 Log.d(TAG, "query: path=" + path + ", isMonoThemeEnabled=" + monoThemeEnabled);
                 return cursor;
             }
-            // CaretLauncher: the home screen's icons have no labels to hide
-            // (WORKSPACE_ITEMS_LABEL_HIDDEN).
+            case GET_WORKSPACE_ITEMS_LABEL_HIDDEN:
+            case WORKSPACE_ITEMS_LABEL_HIDDEN:
+                // CaretLauncher: offered whatever com.android.systemui.shared.Flags
+                // .workspaceItemsLabelHidden says (disabled in the cp1a release config of
+                // android-17.0.0_r1, enabled from cp2a).
+                MatrixCursor cursor = new MatrixCursor(new String[]{BOOLEAN_VALUE});
+                // CaretLauncher: the app's setting (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN).
+                boolean isWorkspaceItemsLabelHidden = mDelegate.isWorkspaceItemsLabelHidden();
+                cursor.newRow().add(BOOLEAN_VALUE, isWorkspaceItemsLabelHidden ? 1 : 0);
+                return cursor;
             default: {
                 Log.d(TAG, "query: path=" + path + " not found, returning null.");
                 return null;
@@ -213,7 +226,11 @@ public class GridCustomizationsProxy {
                 mDelegate.setIconThemed(values.getAsBoolean(BOOLEAN_VALUE));
                 return UPDATE_SETTING_SUCCESS;
             }
-            // CaretLauncher: no labels to hide (SET_WORKSPACE_ITEMS_LABEL_HIDDEN).
+            case SET_WORKSPACE_ITEMS_LABEL_HIDDEN: {
+                // CaretLauncher: the app's setting (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN).
+                mDelegate.setWorkspaceItemsLabelHidden(values.getAsBoolean(BOOLEAN_VALUE));
+                return UPDATE_SETTING_SUCCESS;
+            }
             default:
                 return UPDATE_SETTING_FAILURE;
         }
@@ -323,10 +340,28 @@ public class GridCustomizationsProxy {
         void setIconThemed(boolean themed);
 
         /**
+         * Whether the home screen's items hide their names
+         * (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN).
+         */
+        boolean isWorkspaceItemsLabelHidden();
+
+        /** Hides the home screen's items' names or not. */
+        void setWorkspaceItemsLabelHidden(boolean hidden);
+
+        /**
+         * Calls the listener on the main thread when the names are hidden or shown
+         * (InvariantDeviceProfile.addOnChangeListener, which the preview follows).
+         */
+        void addWorkspaceItemsLabelHiddenListener(Runnable listener);
+
+        void removeWorkspaceItemsLabelHiddenListener(Runnable listener);
+
+        /**
          * The renderer of the home screen's preview (LauncherPreviewRenderer's constructor), made
-         * on the main thread in the preview's context.
+         * on the main thread in the preview's context, with the names hidden or not
+         * (PreviewContext's WORKSPACE_ITEMS_LABEL_HIDDEN).
          */
         LauncherPreviewRenderer newPreviewRenderer(Context context, int workspaceScreenId,
-                LauncherModel model, int themeRes);
+                LauncherModel model, int themeRes, boolean workspaceItemsLabelHidden);
     }
 }

@@ -67,6 +67,7 @@ public class PreviewSurfaceRenderer {
     public static final String KEY_VIEW_WIDTH = "width";
     public static final String KEY_VIEW_HEIGHT = "height";
     public static final String KEY_DISPLAY_ID = "display_id";
+    private static final String KEY_WORKSPACE_ITEMS_LABELS_HIDDEN = "workspace_items_label_hidden";
     public static final String KEY_COLORS = "wallpaper_colors";
     public static final String KEY_DARK_MODE = "use_dark_mode";
     public static final String KEY_BITMAP_GENERATION_DELAY_MS = "bitmap_delay_ms";
@@ -95,6 +96,15 @@ public class PreviewSurfaceRenderer {
     private final RunnableList mLifeCycleTracker;
     private final SurfaceControlViewHost mSurfaceControlViewHost;
 
+    // CaretLauncher: the app's setting instead of the preview context's preferences; a change
+    // makes the preview again, as InvariantDeviceProfile's change listener does.
+    private boolean mWorkspaceItemsLabelHidden;
+    private final Runnable mOnWorkspaceItemsLabelHiddenChangeListener = () -> {
+        mWorkspaceItemsLabelHidden =
+                getCustomizationDelegate().getDelegate().isWorkspaceItemsLabelHidden();
+        recreatePreviewRenderer();
+    };
+
     private LauncherPreviewRenderer mCurrentRenderer;
 
     @Nullable private SurfaceControlViewHost.SurfacePackage mSurfacePackage;
@@ -119,6 +129,10 @@ public class PreviewSurfaceRenderer {
         Display display = context.getSystemService(DisplayManager.class)
                 .getDisplay(mDisplayId);
         mWorkspacePageId = bundle.getInt(KEY_WORKSPACE_PAGE_ID, FIRST_SCREEN_ID);
+        // CaretLauncher: without the key, the app's setting (hidden by default) instead of false.
+        mWorkspaceItemsLabelHidden = bundle.containsKey(KEY_WORKSPACE_ITEMS_LABELS_HIDDEN)
+                ? bundle.getBoolean(KEY_WORKSPACE_ITEMS_LABELS_HIDDEN)
+                : customizationDelegate.getDelegate().isWorkspaceItemsLabelHidden();
         if (display == null) {
             throw new IllegalArgumentException("Display ID does not match any displays.");
         }
@@ -143,7 +157,10 @@ public class PreviewSurfaceRenderer {
             mSurfaceControlViewHost.setView(mViewRoot, mWidth, mHeight);
             if (!skipAnimations) mViewRoot.setAlpha(0);
 
-            // CaretLauncher: no grid options to follow (InvariantDeviceProfile's change listener).
+            // CaretLauncher: no grid options to follow (InvariantDeviceProfile's change listener),
+            // only the hidden names.
+            mCustomizationDelegate.getDelegate().addWorkspaceItemsLabelHiddenListener(
+                    mOnWorkspaceItemsLabelHiddenChangeListener);
             recreatePreviewRenderer();
         }).get();
     }
@@ -168,6 +185,8 @@ public class PreviewSurfaceRenderer {
         }
         mSurfaceControlViewHost.release();
         MAIN_EXECUTOR.execute(() -> {
+            mCustomizationDelegate.getDelegate().removeWorkspaceItemsLabelHiddenListener(
+                    mOnWorkspaceItemsLabelHiddenChangeListener);
             if (mCurrentRenderer != null) {
                 mCurrentRenderer.onViewDestroyed();
             }
@@ -257,7 +276,8 @@ public class PreviewSurfaceRenderer {
         // CaretLauncher: the app's renderer, with the app's model (PreviewAppComponent.getModel).
         LauncherPreviewRenderer renderer = mCustomizationDelegate.getDelegate().newPreviewRenderer(
                 context, mWorkspacePageId,
-                LauncherAppState.getInstance(mContext).getModel(), themeRes);
+                LauncherAppState.getInstance(mContext).getModel(), themeRes,
+                mWorkspaceItemsLabelHidden);
         renderer.hideBottomRow(mHideQsb);
 
         CompletableFuture<Void> renderTask = renderer.initialRender

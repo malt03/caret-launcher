@@ -24,6 +24,11 @@
     <color name="folder_background_dark">#1F2020</color>
     <color name="folder_preview_light">#7FCFFF</color>
     <color name="folder_preview_dark">#1E1F20</color>
+    <!-- attrs.xml, colors.xml and dimens.xml: the labels of the apps in an open folder -->
+    <attr name="folderTextColor" format="color" />
+    <color name="folder_text_color_light">#1F1F1F</color>
+    <color name="folder_text_color_dark">#E3E3E3</color>
+    <dimen name="folder_cell_y_padding">6dp</dimen>
     <integer name="config_materialFolderExpandDuration">200</integer>
     <dimen name="bg_round_rect_radius">8dp</dimen>
     <!-- dragndrop (util/ViewEx.kt also reads this id) -->

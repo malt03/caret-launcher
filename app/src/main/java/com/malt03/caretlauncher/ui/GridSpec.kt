@@ -3,14 +3,17 @@ package com.malt03.caretlauncher.ui
 import android.content.Context
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
+import android.util.TypedValue
 import android.view.Display
 import android.view.WindowManager
 import com.android.launcher3.InvariantDeviceProfile
+import com.android.launcher3.Utilities
 import com.android.launcher3.deviceprofile.parser.DeviceTypedMap.INDEX_DEFAULT
 import com.android.launcher3.display.LauncherDisplayInfo
 import com.android.launcher3.testing.shared.ResourceUtils
 import com.android.launcher3.util.WindowBounds
 import com.android.launcher3.util.window.WindowManagerProxy
+import com.malt03.caretlauncher.CaretLauncherApplication
 import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.ui.home.GridSizeMigration
 import kotlin.math.max
@@ -37,7 +40,8 @@ data class GridSpec(
     /**
      * The home page's rows (InvariantDeviceProfile.numRows). CaretLauncher: as many as fit in the
      * page above the search field (Launcher3 takes numRows from the display option and fits the
-     * cells, which here would be too tall without labels).
+     * cells, which here would be too tall without labels, the default). The names, when shown, do
+     * not change them.
      */
     val rows: Int,
     val iconSizePx: Int,
@@ -49,8 +53,21 @@ data class GridSpec(
     val folderRows: Int,
     /** The home grid's padding on each side. */
     val homePaddingPx: Int,
-    /** The smallest home cell height: the icon with its padding (the cells have no labels). */
+    /**
+     * The smallest home cell height: the icon with its padding. The rows are counted with it,
+     * whether the items show their names or not.
+     */
     val homeMinCellHeightPx: Int,
+    /**
+     * WorkspaceProfile.isItemsLabelHidden: the home screen's items (and the apps in its folders)
+     * hide their names ([com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting]), or the names do
+     * not fit in [homeMinCellHeightPx].
+     */
+    val isItemsLabelHidden: Boolean,
+    /** WorkspaceProfile.iconTextSizePx: the home items' names (0 when hidden). */
+    val homeIconTextSizePx: Int,
+    /** WorkspaceProfile.iconDrawablePaddingPx: between a home icon and its name (0 when hidden). */
+    val homeIconDrawablePaddingPx: Int,
     /**
      * The home cells in the smallest window the displays have (the size the grid is chosen for),
      * as HomeScrollView measures them there: the cell size of DeviceProfile before the grid is
@@ -69,7 +86,11 @@ data class GridSpec(
     val isLargeScreen: Boolean,
 ) {
     companion object {
-        fun from(context: Context): GridSpec {
+        /**
+         * [itemsLabelHidden] is the preview's (the "Wallpaper & style" app's request); otherwise
+         * the setting is read.
+         */
+        fun from(context: Context, itemsLabelHidden: Boolean? = null): GridSpec {
             val metrics = context.resources.displayMetrics
             // DisplayInfoContainer.getNewInfo: the display info of a window context, with the
             // estimated bounds of the internal displays.
@@ -99,6 +120,10 @@ data class GridSpec(
                 res.getDimensionPixelSize(R.dimen.search_bar_margin_vertical) * 2
             val page = minHeightPx - bar - paddingPx * 2
             val rows = max(page / minCellHeightPx, 1)
+            val labels = labels(
+                context, iconSizePx, idp.iconTextSize[INDEX_DEFAULT], minCellHeightPx,
+                itemsLabelHidden ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden,
+            )
             return GridSpec(
                 columns = idp.numColumns,
                 rows = rows,
@@ -109,12 +134,44 @@ data class GridSpec(
                 folderRows = idp.numFolderRows[INDEX_DEFAULT],
                 homePaddingPx = paddingPx,
                 homeMinCellHeightPx = minCellHeightPx,
+                isItemsLabelHidden = labels == null,
+                homeIconTextSizePx = labels?.textSizePx ?: 0,
+                homeIconDrawablePaddingPx = labels?.drawablePaddingPx ?: 0,
                 homeCellWidthPx = (minWidthPx - paddingPx * 2) / idp.numColumns,
                 homeCellHeightPx = max(page / rows, minCellHeightPx),
                 isTwoPanels = isLargeScreen && isMultiDisplay,
                 isLargeScreen = isLargeScreen,
             )
         }
+
+        private class Labels(val textSizePx: Int, val drawablePaddingPx: Int)
+
+        /**
+         * WorkspaceProfileNonResponsiveFactory: the names' text size and their space below the
+         * icon (CellStyleDefault's iconDrawablePadding, normalized), or null when they are hidden.
+         * CaretLauncher: the rows do not depend on the names, so they must fit in the smallest
+         * cell; as CellContentDimensions.resizeToFitCellHeight, the space below the icon is made
+         * smaller first, and if they still do not fit (a large font size) they are hidden, as
+         * hideWorkspaceLabelsIfNotEnoughSpace does.
+         */
+        private fun labels(context: Context, iconSizePx: Int, textSizeSp: Float, cellHeightPx: Int, hidden: Boolean): Labels? {
+            if (hidden) return null
+            val metrics = context.resources.displayMetrics
+            val textSizePx = ResourceUtils.roundPxValueFromFloat(
+                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSizeSp, metrics),
+            )
+            var drawablePaddingPx = Utilities.getNormalizedIconDrawablePadding(
+                iconSizePx, ResourceUtils.pxFromDp(CELL_ICON_DRAWABLE_PADDING_DP, metrics),
+            )
+            val textHeightPx = Utilities.calculateTextHeight(textSizePx.toFloat())
+            val overflowPx = iconSizePx + drawablePaddingPx + textHeightPx - cellHeightPx
+            if (overflowPx > 0) drawablePaddingPx = max(0, drawablePaddingPx - overflowPx)
+            if (iconSizePx + drawablePaddingPx + textHeightPx > cellHeightPx) return null
+            return Labels(textSizePx, drawablePaddingPx)
+        }
+
+        /** Launcher3 CellStyleDefault: iconDrawablePadding. */
+        private const val CELL_ICON_DRAWABLE_PADDING_DP = 7f
 
         /**
          * DisplayControllerImpl: a window context of the context's display, as the app's context

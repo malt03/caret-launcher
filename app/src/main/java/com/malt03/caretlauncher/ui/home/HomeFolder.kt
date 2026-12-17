@@ -77,8 +77,11 @@ class HomeFolder(
     override fun focusSearch(focused: View?, direction: Int): View? =
         FocusFinder.getInstance().findNextFocus(this, focused, direction)
 
-    /** R.layout.folder_application: an icon without a label, focusable like Launcher3's icons. */
-    override fun inflateIcon(): BubbleTextView = AppIconView(context, iconSizePx).apply {
+    /**
+     * R.layout.folder_application: an icon, with its name unless the names are hidden, focusable
+     * like Launcher3's icons.
+     */
+    override fun inflateIcon(): BubbleTextView = AppIconView(context, iconSizePx, BubbleTextView.DISPLAY_FOLDER).apply {
         isFocusable = true
         defaultFocusHighlightEnabled = false
     }

@@ -15,8 +15,8 @@ import kotlin.math.min
 
 /**
  * The home layout (docs/spec.md 5.1): the home screen's one page, a [CellLayout] with the
- * Launcher3 column count, the display's rows ([GridSpec.rows]) and icons without labels, in a
- * vertical scroll container. CaretLauncher: Launcher3's workspace pages page horizontally; this
+ * Launcher3 column count and the display's rows ([GridSpec.rows]), in a vertical scroll
+ * container. CaretLauncher: Launcher3's workspace pages page horizontally; this
  * page scrolls vertically while the keyboard covers part of it.
  *
  * Like Launcher3's workspace page, the page fills the space above the hotseat (the search field)

@@ -29,6 +29,7 @@ import com.malt03.caretlauncher.icons.IconSettings
 import com.malt03.caretlauncher.provider.HomeCustomizations
 import com.malt03.caretlauncher.ui.home.HomeGridInitializer
 import com.malt03.caretlauncher.ui.home.HomeLoaderHooks
+import com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -53,13 +54,17 @@ class CaretLauncherApplication : Application() {
     lateinit var iconLoader: AppIconLoader
         private set
 
+    /** Whether the home screen's items hide their names (Launcher3's WORKSPACE_ITEMS_LABEL_HIDDEN). */
+    lateinit var workspaceLabels: WorkspaceLabelSetting
+        private set
+
     /**
      * GridCustomizationsProxy (a Dagger singleton in Launcher3): the "Wallpaper & style" app's
      * icon settings and home screen preview (docs/spec.md 7.3), which CustomizationProvider hands
      * the requests to.
      */
     val customizationsProxy: GridCustomizationsProxy by lazy {
-        GridCustomizationsProxy(this, HomeCustomizations(iconSettings))
+        GridCustomizationsProxy(this, HomeCustomizations(iconSettings, workspaceLabels))
     }
 
     // LauncherModel.forceReload is marked @VisibleForTesting upstream, where ModelInitializer calls
@@ -72,6 +77,7 @@ class CaretLauncherApplication : Application() {
         ioExecutor.execute { searchStore.loadBlocking() }
         shareTargets = ShareTargetStore(this)
         iconSettings = IconSettings(this)
+        workspaceLabels = WorkspaceLabelSetting(this)
         iconLoader = AppIconLoader(this, iconSettings)
         appRepository = AppRepository()
         // LauncherModel (Dagger in Launcher3): the all apps list leaves the launcher itself out,

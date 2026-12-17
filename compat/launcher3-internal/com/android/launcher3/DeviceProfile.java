@@ -161,16 +161,23 @@ public class DeviceProfile {
     /** Stand-in for DeviceProfile's workspace values. */
     public static class WorkspaceProfile {
         private final int mIconSizePx;
+        private final int mIconTextSizePx;
+        private final int mIconDrawablePaddingPx;
+        private final boolean mIsItemsLabelHidden;
         private final boolean mIconCenterVertically;
 
         private final int mGridVisualizationPaddingX;
         private final int mGridVisualizationPaddingY;
         private final float mWorkspaceContentScale;
 
-        public WorkspaceProfile(int iconSizePx, boolean iconCenterVertically,
+        public WorkspaceProfile(int iconSizePx, int iconTextSizePx, int iconDrawablePaddingPx,
+                boolean isItemsLabelHidden, boolean iconCenterVertically,
                 int gridVisualizationPaddingX, int gridVisualizationPaddingY,
                 float workspaceContentScale) {
             mIconSizePx = iconSizePx;
+            mIconTextSizePx = iconTextSizePx;
+            mIconDrawablePaddingPx = iconDrawablePaddingPx;
+            mIsItemsLabelHidden = isItemsLabelHidden;
             mIconCenterVertically = iconCenterVertically;
             mGridVisualizationPaddingX = gridVisualizationPaddingX;
             mGridVisualizationPaddingY = gridVisualizationPaddingY;
@@ -201,6 +208,29 @@ public class DeviceProfile {
 
         public boolean getIconCenterVertically() {
             return mIconCenterVertically;
+        }
+
+        /** The size of the items' names (0 when they are hidden). */
+        public int getIconTextSizePx() {
+            return mIconTextSizePx;
+        }
+
+        /** The space between an item's icon and its name (0 when the names are hidden). */
+        public int getIconDrawablePaddingPx() {
+            return mIconDrawablePaddingPx;
+        }
+
+        /** WORKSPACE_ITEMS_LABEL_HIDDEN, or the names do not fit in the cells. */
+        public boolean isItemsLabelHidden() {
+            return mIsItemsLabelHidden;
+        }
+
+        /**
+         * WorkspaceProfile.maxIconTextLineCount: the lines of an item's name (0 when they are
+         * hidden).
+         */
+        public int getMaxIconTextLineCount() {
+            return mIsItemsLabelHidden ? 0 : 1;
         }
 
         /** CaretLauncher: the home grid's cells have no space between them. */
@@ -316,12 +346,19 @@ public class DeviceProfile {
         private final int mNumColumns;
         private final int mNumRows;
         private final int mChildIconSizePx;
+        private final int mChildTextSizePx;
+        private final int mChildDrawablePaddingPx;
+        private final int mMaxChildTextLineCount;
         private final int mCellWidthPx;
         private final int mCellHeightPx;
 
         public FolderProfile(int folderIconSizePx, int folderIconOffsetYPx, int numColumns, int numRows,
-                int childIconSizePx, int cellWidthPx, int cellHeightPx) {
+                int childIconSizePx, int childTextSizePx, int childDrawablePaddingPx,
+                int maxChildTextLineCount, int cellWidthPx, int cellHeightPx) {
             mChildIconSizePx = childIconSizePx;
+            mChildTextSizePx = childTextSizePx;
+            mChildDrawablePaddingPx = childDrawablePaddingPx;
+            mMaxChildTextLineCount = maxChildTextLineCount;
             mCellWidthPx = cellWidthPx;
             mCellHeightPx = cellHeightPx;
             mFolderIconSizePx = folderIconSizePx;
@@ -349,6 +386,24 @@ public class DeviceProfile {
         /** The size of the app icons in an open folder. */
         public int getChildIconSizePx() {
             return mChildIconSizePx;
+        }
+
+        /** The size of the names of the apps in an open folder. */
+        public int getChildTextSizePx() {
+            return mChildTextSizePx;
+        }
+
+        /** The space between an app's icon and its name in an open folder. */
+        public int getChildDrawablePaddingPx() {
+            return mChildDrawablePaddingPx;
+        }
+
+        /**
+         * The lines of an app's name in an open folder. CaretLauncher: 0 when the home screen's
+         * names are hidden.
+         */
+        public int getMaxChildTextLineCount() {
+            return mMaxChildTextLineCount;
         }
 
         /** The size of a cell in an open folder. */

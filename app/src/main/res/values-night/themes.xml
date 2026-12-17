@@ -15,6 +15,7 @@
         <!-- Launcher3 res/values/styles.xml (android-17.0.0_r1), dark theme -->
         <item name="folderPreviewColor">@color/folder_preview_dark</item>
         <item name="folderBackgroundColor">@color/folder_background_dark</item>
+        <item name="folderTextColor">@color/folder_text_color_dark</item>
         <item name="folderIconBorderColor">?android:attr/colorPrimary</item>
         <item name="notificationDotColor">@color/notification_dot_color_dark</item>
         <!-- LauncherTheme.Dark: the folder's page indicator and its arrows -->

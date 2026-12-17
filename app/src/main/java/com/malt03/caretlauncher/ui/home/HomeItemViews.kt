@@ -2,12 +2,16 @@ package com.malt03.caretlauncher.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.View
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.WorkspaceItemInfo
+import com.android.launcher3.util.Themes
 import com.android.launcher3.views.ActivityContext
 
 /**
@@ -22,30 +26,77 @@ fun View.setFocusableAsLauncher3Icon(focusListener: View.OnFocusChangeListener) 
 }
 
 /**
- * An app icon: icon only, no label (docs/spec.md 5.2). Launcher3's BubbleTextView draws the icon,
+ * An app icon on the home screen ([DISPLAY_WORKSPACE]) or in an open folder ([DISPLAY_FOLDER]):
+ * Launcher3's BubbleTextView draws the icon, with the app's name below it unless the names are
+ * hidden (docs/spec.md 5.1; the device profile's maxIconTextLineCount / maxChildTextLineCount),
  * centered vertically in the cell (DeviceProfile's iconCenterVertically), and passes the pressed
  * state to it, so iconloaderlib's FastBitmapDrawable plays Launcher3's click feedback.
  */
 @SuppressLint("ViewConstructor")
-class AppIconView(context: Context, iconSizePx: Int) : BubbleTextView(context, iconSizePx) {
+class AppIconView(context: Context, iconSizePx: Int, display: Int = DISPLAY_WORKSPACE) :
+    BubbleTextView(context, iconSizePx, display) {
+    private val maxTextLineCount: Int
+
     init {
         setCenterVertically(true)
+        // BubbleTextView's constructor: the text size and the space below the icon of the device
+        // profile.
+        val deviceProfile = ActivityContext.lookupContext(context).deviceProfile
+        if (display == DISPLAY_FOLDER) {
+            val folderProfile = deviceProfile.folderProfile
+            maxTextLineCount = folderProfile.maxChildTextLineCount
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, folderProfile.childTextSizePx.toFloat())
+            compoundDrawablePadding = folderProfile.childDrawablePaddingPx
+        } else {
+            val workspaceProfile = deviceProfile.workspaceProfile
+            maxTextLineCount = workspaceProfile.maxIconTextLineCount
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, workspaceProfile.iconTextSizePx.toFloat())
+            compoundDrawablePadding = workspaceProfile.iconDrawablePaddingPx
+        }
+        if (maxTextLineCount > 0) {
+            // BaseIcon: one line, centered.
+            gravity = Gravity.CENTER_HORIZONTAL
+            setLines(1)
+            ellipsize = TextUtils.TruncateAt.END
+            if (display == DISPLAY_FOLDER) {
+                // folder_application.xml
+                setTextColor(Themes.getAttrColor(context, com.android.launcher3.R.attr.folderTextColor))
+                includeFontPadding = false
+            } else {
+                // BaseIcon.Workspace.Shadows, over the wallpaper as the search results' names
+                // (ResultIconView).
+                setTextColor(Themes.getAttrColor(context, com.android.launcher3.R.attr.workspaceTextColor))
+                setShadowLayer(
+                    SHADOW_RADIUS, 0f, 0f,
+                    Themes.getAttrColor(context, com.android.launcher3.R.attr.workspaceShadowColor),
+                )
+            }
+        }
     }
 
-    /** No label (docs/spec.md 5.2), so only the icon is centered. */
-    override fun getCellSpecMaxTextLineCount(): Int = 0
+    /** No line for a name when the names are hidden, so only the icon is centered. */
+    override fun getCellSpecMaxTextLineCount(): Int = maxTextLineCount
 
     /**
-     * BubbleTextView.applyLabel without the text (docs/spec.md 5.2): only the description, which
-     * says "Disabled" for a disabled item as Launcher3's does.
+     * BubbleTextView.applyLabel; without the text when the names are hidden: only the description,
+     * which says "Disabled" for a disabled item as Launcher3's does.
      */
     override fun applyLabel(info: ItemInfo) {
+        if (maxTextLineCount > 0) {
+            super.applyLabel(info)
+            return
+        }
         val description = info.contentDescription ?: info.title ?: return
         contentDescription = if (info.isDisabled) {
             context.getString(com.android.launcher3.R.string.disabled_app_label, description)
         } else {
             description
         }
+    }
+
+    private companion object {
+        /** BaseIcon.Workspace.Shadows: android:shadowRadius. */
+        const val SHADOW_RADIUS = 2f
     }
 }
 

@@ -254,8 +254,9 @@ public class PendingItemDragHelper extends DragPreviewProvider {
             dragRegion = new Rect();
             dragRegion.left = (mEstimatedCellSize[0] - iconSize) / 2;
             dragRegion.right = dragRegion.left + iconSize;
-            // CaretLauncher: the home grid's icons have no labels, so they are centered.
-            dragRegion.top = (mEstimatedCellSize[1] - iconSize) / 2;
+            dragRegion.top = (mEstimatedCellSize[1]
+                    - iconSize - dp.getWorkspaceProfile().getIconTextSizePx()
+                    - dp.getWorkspaceProfile().getIconDrawablePaddingPx()) / 2;
             dragRegion.bottom = dragRegion.top + iconSize;
             draggableView = DraggableView.ofType(DraggableView.DRAGGABLE_ICON);
         }

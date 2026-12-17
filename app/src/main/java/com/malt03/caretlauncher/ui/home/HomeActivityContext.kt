@@ -18,6 +18,7 @@ import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherModel
 import com.android.launcher3.PendingAddItemInfo
 import com.android.launcher3.ShortcutAndWidgetContainer
+import com.android.launcher3.Utilities
 import com.android.launcher3.dagger.ActivityComponent
 import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.deviceprofile.DropTargetProfile
@@ -55,6 +56,7 @@ import com.android.launcher3.LauncherState
 import com.android.launcher3.statemanager.StateManager
 import com.android.launcher3.statemanager.StateManager.StateHandler
 import com.android.launcher3.states.StateAnimationConfig
+import kotlin.math.max
 
 /**
  * Launcher of the home screen, which is also the ActivityContext of the copied code as in
@@ -227,19 +229,45 @@ internal class HomeActivityContext(private val home: HomeController) :
  * and the device's properties.
  */
 internal fun newDeviceProfile(context: Context, gridSpec: GridSpec): DeviceProfile {
+    val res = context.resources
     /** The open folder's cells: the icon with Launcher3's folder cell padding around it. */
-    val folderCellSizePx = gridSpec.iconSizePx + (24 * context.resources.displayMetrics.density).toInt()
+    val folderCellWidthPx = gridSpec.iconSizePx + (24 * res.displayMetrics.density).toInt()
+    // FolderProfile.createFolderProfileNonScalable: with names, the cells are as tall as the icon,
+    // its name and folder_cell_y_padding above and below, and the name is spaced from the icon by
+    // getNormalizedFolderChildDrawablePaddingPx. CaretLauncher: the names follow the home screen's
+    // (no names and square cells when they are hidden), and the cells keep their width.
+    val folderChildTextHeightPx =
+        if (gridSpec.isItemsLabelHidden) 0 else Utilities.calculateTextHeight(gridSpec.homeIconTextSizePx.toFloat())
+    val folderCellHeightPx = if (gridSpec.isItemsLabelHidden) {
+        folderCellWidthPx
+    } else {
+        gridSpec.iconSizePx + 2 * res.getDimensionPixelSize(com.android.launcher3.R.dimen.folder_cell_y_padding) +
+            folderChildTextHeightPx
+    }
+    val folderChildDrawablePaddingPx = if (gridSpec.isItemsLabelHidden) {
+        0
+    } else {
+        max(
+            0,
+            (folderCellHeightPx - gridSpec.iconSizePx - folderChildTextHeightPx) / 3 -
+                (gridSpec.iconSizePx - Utilities.getIconVisibleSizePx(gridSpec.iconSizePx)) / 2,
+        )
+    }
     return DeviceProfile(
         DeviceProfile.FolderProfile(
             gridSpec.iconSizePx, 0, gridSpec.folderColumns, gridSpec.folderRows, gridSpec.iconSizePx,
-            folderCellSizePx, folderCellSizePx,
+            gridSpec.homeIconTextSizePx, folderChildDrawablePaddingPx,
+            if (gridSpec.isItemsLabelHidden) 0 else 1,
+            folderCellWidthPx, folderCellHeightPx,
         ),
-        // No labels (docs/spec.md 5.2): the icons are centered in their cells.
+        // The icons, and their names below them unless hidden (docs/spec.md 5.1), are centered in
+        // their cells.
         DeviceProfile.WorkspaceProfile(
-            gridSpec.iconSizePx, /* iconCenterVertically= */ true,
-            context.resources.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_horizontal_cell_spacing),
-            context.resources.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_vertical_cell_spacing),
-            context.resources.getFloat(com.android.launcher3.R.dimen.workspace_content_scale),
+            gridSpec.iconSizePx, gridSpec.homeIconTextSizePx, gridSpec.homeIconDrawablePaddingPx,
+            gridSpec.isItemsLabelHidden, /* iconCenterVertically= */ true,
+            res.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_horizontal_cell_spacing),
+            res.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_vertical_cell_spacing),
+            res.getFloat(com.android.launcher3.R.dimen.workspace_content_scale),
         ),
         DeviceProfile.DeviceProperties(
             context.resources.displayMetrics.heightPixels, gridSpec.isLargeScreen, gridSpec.isTwoPanels,

@@ -6,13 +6,21 @@ import com.android.launcher3.graphics.GridCustomizationsProxy
 import com.android.launcher3.preview.LauncherPreviewRenderer
 import com.malt03.caretlauncher.icons.IconSettings
 import com.malt03.caretlauncher.ui.home.HomePreviewRenderer
+import com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting
 
 /**
  * What GridCustomizationsProxy asks of the app in place of Launcher3's preferences and preview
- * context: the icon settings (ThemeManager's PREF_ICON_SHAPE and ThemePreference's themed icons)
- * and the home screen's preview ([HomePreviewRenderer]).
+ * context: the icon settings (ThemeManager's PREF_ICON_SHAPE and ThemePreference's themed icons),
+ * the hidden names (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN) and the home screen's preview
+ * ([HomePreviewRenderer]).
  */
-internal class HomeCustomizations(private val settings: IconSettings) : GridCustomizationsProxy.Delegate {
+internal class HomeCustomizations(
+    private val settings: IconSettings,
+    private val labels: WorkspaceLabelSetting,
+) : GridCustomizationsProxy.Delegate {
+    /** The listeners as the setting has them, so that they can be removed. */
+    private val labelListeners = mutableMapOf<Runnable, () -> Unit>()
+
     override fun getIconShape(): String = settings.shape.key
 
     override fun setIconShape(key: String) {
@@ -25,10 +33,28 @@ internal class HomeCustomizations(private val settings: IconSettings) : GridCust
         settings.isThemed = themed
     }
 
+    override fun isWorkspaceItemsLabelHidden(): Boolean = labels.isHidden
+
+    override fun setWorkspaceItemsLabelHidden(hidden: Boolean) {
+        labels.isHidden = hidden
+    }
+
+    override fun addWorkspaceItemsLabelHiddenListener(listener: Runnable) {
+        val wrapped = { listener.run() }
+        labelListeners[listener] = wrapped
+        labels.addListener(wrapped)
+    }
+
+    override fun removeWorkspaceItemsLabelHiddenListener(listener: Runnable) {
+        labelListeners.remove(listener)?.let(labels::removeListener)
+    }
+
     override fun newPreviewRenderer(
         context: Context,
         workspaceScreenId: Int,
         model: LauncherModel,
         themeRes: Int,
-    ): LauncherPreviewRenderer = HomePreviewRenderer(context, workspaceScreenId, model, themeRes)
+        workspaceItemsLabelHidden: Boolean,
+    ): LauncherPreviewRenderer =
+        HomePreviewRenderer(context, workspaceScreenId, model, themeRes, workspaceItemsLabelHidden)
 }

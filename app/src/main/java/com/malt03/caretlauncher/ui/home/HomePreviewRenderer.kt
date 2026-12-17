@@ -61,12 +61,14 @@ internal class HomePreviewRenderer(
     workspaceScreenId: Int,
     private val model: LauncherModel,
     themeRes: Int,
+    /** PreviewContext's WORKSPACE_ITEMS_LABEL_HIDDEN: the preview's names are hidden or not. */
+    workspaceItemsLabelHidden: Boolean,
 ) : LauncherPreviewRenderer(context, themeRes),
     WorkspaceLayoutManager,
     LauncherBindableItemsContainer,
     BgDataModel.Callbacks {
 
-    private val gridSpec = GridSpec.from(this)
+    private val gridSpec = GridSpec.from(this, workspaceItemsLabelHidden)
 
     /**
      * The home screen's device profile (newDeviceProfile), with an InvariantDeviceProfile of its

@@ -117,6 +117,12 @@ class LauncherActivity :
     /** docs/spec.md 2.7: the share buttons follow the chosen apps. */
     private val shareTargetsListener: () -> Unit = { refreshShareButtons() }
 
+    /**
+     * InvariantDeviceProfile's preference listener: WORKSPACE_ITEMS_LABEL_HIDDEN changed from the
+     * "Wallpaper & style" app makes another device profile (onConfigChanged), as a new grid does.
+     */
+    private val workspaceLabelsListener: () -> Unit = { recreateIfGridChanged() }
+
     /** The "Share text" dialog while it is open, which gets the app the system picker returns. */
     private var shareTextDialog: ShareTextDialog? = null
 
@@ -240,6 +246,7 @@ class LauncherActivity :
         root.searchBar.onEditShareTargets = ::editShareTargets
         app.shareTargets.addListener(shareTargetsListener)
         refreshShareButtons()
+        app.workspaceLabels.addListener(workspaceLabelsListener)
         // AppsSearchContainerLayout.preDispatchKeyEvent's focus: docs/spec.md 6.5, the search in
         // the all apps list keeps the keyboard as it is.
         root.searchBar.requestFocusForKey = {
@@ -294,6 +301,10 @@ class LauncherActivity :
         // InvariantDeviceProfile.onConfigChanged: another display (a foldable's) or a new display
         // size has another grid; Launcher.onIdpChanged reloads with it. CaretLauncher: the activity
         // is created again, and loading migrates the items into the new grid.
+        recreateIfGridChanged()
+    }
+
+    private fun recreateIfGridChanged() {
         if (GridSpec.from(this) != home.gridSpec) recreate()
     }
 
@@ -301,6 +312,7 @@ class LauncherActivity :
         rotationHelper.destroy()
         app.appRepository.removeListener(appsListener)
         app.shareTargets.removeListener(shareTargetsListener)
+        app.workspaceLabels.removeListener(workspaceLabelsListener)
         shareTextDialog?.dismiss()
         defaultHomeDialog?.dismiss()
         appsStore.removeUpdateListener(appsStoreListener)

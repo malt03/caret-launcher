@@ -16,6 +16,7 @@
         <!-- Launcher3 res/values/styles.xml (android-17.0.0_r1), light theme -->
         <item name="folderPreviewColor">@color/folder_preview_light</item>
         <item name="folderBackgroundColor">@color/folder_background_light</item>
+        <item name="folderTextColor">@color/folder_text_color_light</item>
         <item name="folderIconBorderColor">?android:attr/colorPrimary</item>
         <item name="notificationDotColor">@color/notification_dot_color_light</item>
         <!-- LauncherTheme: the folder's page indicator and its arrows -->
