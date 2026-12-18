@@ -39,6 +39,9 @@ import android.os.Message;
 import android.os.TransactionTooLargeException;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.TypedValue;
+
+import com.android.launcher3.testing.shared.ResourceUtils;
 
 
 import android.view.View;
@@ -269,6 +272,20 @@ public final class Utilities {
 
     public static int getIconVisibleSizePx(int iconSizePx) {
         return Math.round(ICON_VISIBLE_AREA_FACTOR * iconSizePx);
+    }
+
+    public static int pxFromSp(float size, DisplayMetrics metrics) {
+        return pxFromSp(size, metrics, 1f);
+    }
+
+    public static int getIconSizeWithOverlap(int iconSize) {
+        return (int) Math.ceil(iconSize
+                * com.android.launcher3.folder.ClippedFolderIconLayoutRule.ICON_OVERLAP_FACTOR);
+    }
+
+    public static int pxFromSp(float size, DisplayMetrics metrics, float scale) {
+        float value = scale * TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics);
+        return ResourceUtils.roundPxValueFromFloat(value);
     }
 
     public static int getNormalizedIconDrawablePadding(int iconSizePx, int iconDrawablePadding) {

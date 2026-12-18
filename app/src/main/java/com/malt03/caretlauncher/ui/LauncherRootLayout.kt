@@ -110,13 +110,6 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
     private fun contentLeft(width: Int): Int = if (allAppsPanel != null) width / 2 else 0
 
     /**
-     * The home page's height: from below the status bar to the search field with the keyboard
-     * down (Launcher3's workspace above the hotseat). Called as it is measured.
-     */
-    var onPageHeightChanged: ((Int) -> Unit)? = null
-    private var pageHeight = 0
-
-    /**
      * While editing (docs/spec.md 5.4) the home screen is laid out at once as with the keyboard
      * down, so it does not follow the keyboard as it goes down and comes back.
      */
@@ -331,11 +324,6 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
             MeasureSpec.makeMeasureSpec(width - barMarginH * 2, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(barHeight, MeasureSpec.EXACTLY),
         )
-        val page = height - navBottom - barContainer.measuredHeight - statusBarTop
-        if (page != pageHeight) {
-            pageHeight = page
-            onPageHeightChanged?.invoke(page)
-        }
         measureContentArea(width, contentBottom() - statusBarTop)
         measureAllAppsPanel(width)
         // docs/spec.md 5.5: with two panels, the drop target bar is over the home screen's panel

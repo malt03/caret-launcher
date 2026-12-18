@@ -6,7 +6,7 @@
 
 ## 方法
 
-[rows.py](rows.py) で、今のロジックと新しいロジックの行数を、Pixel の実機の画面サイズで計算した。結果の全体は [result.txt](result.txt)（`python3 -I rows.py` の出力）。
+[rows.py](rows.py) で、今のロジックと新しいロジックの行数を、Pixel の実機の画面サイズで計算した。結果の全体は [result.txt](result.txt)（`python3 -I rows.py` の出力）。最初の版（逆さまの縦向きを数えない、下の「訂正」の前）は [result-natural-only.txt](result-natural-only.txt)（`--natural-only`）。
 
 - 画面のサイズと密度: Android SDK の端末定義（`cmdline-tools/latest/lib/sdklib/sdklib.core.jar` の `nexus.xml`）。Pixel 10 と 10 Pro Fold は手元の AVD の設定。Pixel 10 Pro と 10 Pro XL は定義がないので、9 Pro・9 Pro XL と同じ画面とみなした
 - グリッドを選ぶ大きさ: 今の GridSpec と同じく、全部の画面と向きのうち一番小さい幅と高さ（`GridSpec.minAvailableSize`、`WindowManagerProxy.estimateWindowBounds`）
@@ -48,3 +48,30 @@
 - 隙間 0 の Caret Launcher 用の仕様ファイル（own spec）なら、今との違いはアイコンが 57dp になる分だけで、減るのは 6 Pro・7 Pro・Pixel Fold の1行
 - アイコンの大きさは、レスポンシブでは `cellSpec` で決まり、`spec_fallback` ではどの端末も 57dp になる（今は候補の補間で、スマートフォン 56dp、タブレット 60dp）
 - 行数が減ると、グリッドの移し替えで収まらないアイテムが消える（docs/spec.md 5.1）。どの数え方を選ぶにしても、移行で行数が減る端末の扱いを決める必要がある
+
+## 訂正（2026-12-19）: 逆さまの縦向きを数えていなかった
+
+実装して Pixel 10 のエミュレータで確かめると、resp:pitch の行数は見込みの 9 ではなく 8 だった。グリッドを選ぶ大きさ（`GridSpec.minAvailableSize`。上流の `invDistWeightedInterpolate` と同じく、全部の向きの見積もり `supportedBounds` を見る）の一番小さい高さが、上の表の 845dp ではなく 817dp だったため。
+
+- 一番小さいのは逆さまの縦向き（回転 180°）だった。カットアウトが下に来て（54dp。ナビゲーション バーの 24dp より高い）、上にはカットアウトのないステータスバー（52dp）が付く。エミュレータの見積もり: 縦 上 142px・下 63px（使える高さ 2219px）、逆さま 上 137px・下 142px（2145px = 817dp）
+- 上の「方法」の「縦向きより小さくならない」は横向きについては正しいが、逆さまの縦向きを見落としていた。今のロジックも同じ 817dp で数えていて、エミュレータの 9 行はそれでも合っていた（9.1 行）ので、確かめのときに気づかなかった
+- Caret Launcher のホームは、スマートフォンでは縦向きのまま回らない（docs/spec.md 5.1。上流の `RotationHelper` と同じ）が、行数は上流の選び方に合わせて全部の向きで数えている（「今と同じ」と決めた一番小さいウィンドウ）
+
+[rows.py](rows.py) に逆さまの縦向きを足して計算し直した（カットアウトのある端末は、上のステータスバーを 52dp、下をカットアウトの高さとした）。結果は [result.txt](result.txt)。
+
+| 端末 | 大きさ (dp) | 今 | resp:pitch | セル＋隙間 | own spec |
+|---|---|---|---|---|---|
+| Pixel 4a / 5 | 393×745 | 8 | 7 | 78＋13 | 8 |
+| Pixel 6 / 6a / 7 / 7a / 8 / 8a | 411×808 | 9 | 8 | 73＋15 | 8 |
+| Pixel 6 Pro / 7 Pro | 411×785 | 8 | 8 | 71＋14 | 8 |
+| Pixel 8 Pro / 9 Pro XL / 10 Pro XL | 448×891 | 10 | 9 | 70＋16 | 9 |
+| Pixel 9 / 9a / 10（実測で 8 を確認） | 411×817 | 9 | 8 | 74＋15 | 9 |
+| Pixel 9 Pro / 10 Pro | 427×846 | 9 | 9 | 67＋15 | 9 |
+| Pixel Fold | 350×647 | 7 | 6 | 80＋11 | 6 |
+| Pixel 9 Pro Fold | 426×798 | 8 | 8 | 72＋14 | 8 |
+| Pixel 10 Pro Fold（実測で 8 を確認） | 426×796 | 8 | 8 | 72＋14 | 8 |
+| Pixel Tablet（実測で 8 を確認） | 800×776 | 8 | 8 | 70＋14 | 8 |
+
+- 「今」の行数は変わらない（今のロジックも逆さまで数えていて、上の表の「今」はたまたま同じ行数だった）。resp:pitch は、上の表で「今と同じ」だった多くのスマートフォン（Pixel 4a・5・6・6a・7・7a・8・8a・9・9a・10、8 Pro・9 Pro XL・10 Pro XL）で1行減る。今と同じなのは Pro（9 Pro・10 Pro）と 6 Pro・7 Pro、折りたたみ（Pixel Fold を除く）、タブレット
+- resp:pitch を選んだ理由の「多くの端末で今と同じ」は、この訂正で成り立たなくなった
+

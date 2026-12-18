@@ -11,4 +11,14 @@ public final class Flags {
     public static boolean enableGsf() {
         return true;
     }
+
+    /** Not set in bp4a / cp1a: declaration default (disabled). */
+    public static boolean enableTinyTaskbar() {
+        return false;
+    }
+
+    /** Not set in bp4a / cp1a: declaration default (disabled). */
+    public static boolean enableBubbleBarOnPhones() {
+        return false;
+    }
 }

@@ -171,7 +171,7 @@ public class InvariantDeviceProfile {
      * are in (DeviceGridState) from the app, and no grid name (GRID_NAME), fixed landscape mode or
      * logs.
      */
-    public void initGrid(LauncherDisplayInfo displayInfo, int gridColumns) {
+    public void initGrid(LauncherDisplayInfo displayInfo, int gridColumns, RowCounter rowCounter) {
         DisplayOption displayOption = parseWeightedPredefinedDisplayOption(
                 displayInfo,
                 /* gridName= */ null,
@@ -180,20 +180,21 @@ public class InvariantDeviceProfile {
                 gridColumns
         );
 
-        initGridForDisplayOption(displayInfo, displayOption);
+        initGridForDisplayOption(displayInfo, displayOption, rowCounter);
     }
 
     // CaretLauncher: no backup and restore (reset).
 
     private void initGridForDisplayOption(
-            LauncherDisplayInfo displayInfo, DisplayOption displayOption) {
+            LauncherDisplayInfo displayInfo, DisplayOption displayOption, RowCounter rowCounter) {
         Context context = displayInfo.context;
         // CaretLauncher: no ENABLE_TWOLINE_ALLAPPS_TOGGLE preference (enableTwoLinesInAllApps).
         mLocale = context.getResources().getConfiguration().locale.toString();
 
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         GridOption closestProfile = displayOption.grid;
-        numRows = closestProfile.numRows;
+        // CaretLauncher: the rows are counted by the app (rowCounter, below), once the display
+        // option's specs are known.
         numColumns = closestProfile.numColumns;
         numSearchContainerColumns = closestProfile.numSearchContainerColumns;
         dbFile = closestProfile.dbFile;
@@ -210,6 +211,10 @@ public class InvariantDeviceProfile {
 
         displayOptionSpec = closestProfile.getDisplayOptionSpec();
         twoPanelDisplayOptionSpec = closestProfile.getTwoPanelDisplayOptionSpec();
+        // CaretLauncher: as many rows as fit at the home screen's row pitch in the smallest window
+        // of the displays, in place of the display option's (closestProfile.numRows).
+        this.deviceType = displayInfo.getDeviceType();
+        numRows = rowCounter.countRows(displayInfo, this);
 
         numAllAppsRowsForCellHeightCalculation =
                 closestProfile.numAllAppsRowsForCellHeightCalculation;
@@ -368,11 +373,10 @@ public class InvariantDeviceProfile {
         return mDeviceProfile;
     }
 
-    /** CaretLauncher: set by the home screen with its grid. */
-    public void setDeviceProfile(int numColumns, int numRows, DeviceProfile deviceProfile) {
-        this.numColumns = numColumns;
-        this.numRows = numRows;
-        deviceProfile.inv = this;
+    /** CaretLauncher: set by the home screen with its profile (DeviceProfileBuilder). */
+    public void setDeviceProfile(DeviceProfile deviceProfile) {
+        numColumns = deviceProfile.inv.numColumns;
+        numRows = deviceProfile.inv.numRows;
         mDeviceProfile = deviceProfile;
         supportedProfiles = Collections.singletonList(deviceProfile);
     }
@@ -391,5 +395,14 @@ public class InvariantDeviceProfile {
      */
     public interface GridInitializer {
         void initGrid(Context context, InvariantDeviceProfile idp);
+    }
+
+    /**
+     * CaretLauncher: counts the home grid's rows for the displays (docs/spec.md 5.2), in place of
+     * the display option's; {@link #initGrid} calls it with {@link #displayOptionSpec} and
+     * {@link #deviceType} set.
+     */
+    public interface RowCounter {
+        int countRows(LauncherDisplayInfo displayInfo, InvariantDeviceProfile idp);
     }
 }

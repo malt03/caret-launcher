@@ -13,4 +13,8 @@
     <dimen name="min_page_snap_velocity">3400dp</dimen>
     <dimen name="folder_footer_horiz_padding">24dp</dimen>
     <dimen name="drop_target_button_workspace_edge_gap">32dp</dimen>
+
+    <!-- Responsive grid (deviceprofile/, responsive/; android-17.0.0_r2). -->
+    <dimen name="dynamic_grid_edge_margin">27.59dp</dimen>
+    <dimen name="cell_layout_padding">36dp</dimen>
 </resources>

@@ -2,13 +2,16 @@
 """Compares the home screen's row count today (GridSpec) with the row count when the rows are
 picked by Launcher3's responsive grid calculation (android-17.0.0_r2), for real devices.
 
-Usage: python3 -I rows.py [--status-dp N]
+Usage: python3 -I rows.py [--status-dp N] [--natural-only]
 
 Models (see README.md for the sources):
 - The size the grid is chosen for: the smallest available size over the displays in each
   rotation (GridSpec.minAvailableSize / WindowManagerProxy.estimateWindowBounds). Phones: the
-  status bar on top and the gesture navigation bar (24dp) at the bottom in portrait; a phone in
-  landscape is transposed and is never smaller. Large screens (sw >= 600dp): the cutout's or the
+  status bar on top and the gesture navigation bar (24dp) at the bottom in portrait; upside down
+  (added 2026-12-19), the cutout at the bottom (taller than the navigation bar) and a status bar
+  without a cutout on top (52dp, the Pixel 10 emulator's), which is the smallest on a phone with a
+  cutout; a phone in landscape is transposed and is never smaller. --natural-only leaves out the
+  upside-down portrait (the first version of this table). Large screens (sw >= 600dp): the cutout's or the
   status bar's height on top in every rotation and no bottom inset (taskbar_size is 0dp in the
   compat resources). A foldable's inner screen counts half its width (two panels).
 - Columns and icon size: InvariantDeviceProfile.invDistWeightedInterpolate over the display
@@ -67,15 +70,21 @@ DEVICES = [
 ]
 
 
+# The status bar's height on top of a phone upside down (no cutout there): the Pixel 10 emulator's
+# (137px at 420dpi).
+UPSIDE_DOWN_STATUS_DP = 52
+
+
 def px(dp, density):
     """ResourceUtils.pxFromDp / getDimensionPixelSize: rounded."""
     return int(math.floor(dp * density + 0.5))
 
 
-def available_sizes(kind, displays, dpi, status_px):
+def available_sizes(kind, displays, dpi, status_px, natural_only):
     """GridSpec.minAvailableSize: the smallest width and height, in px."""
     density = dpi / 160
     nav_px = px(24, density)
+    upside_down_status_px = px(UPSIDE_DOWN_STATUS_DP, density)
     min_w = min_h = 10 ** 9
     for (w, h) in displays:
         large = min(w, h) / density >= 600
@@ -88,6 +97,9 @@ def available_sizes(kind, displays, dpi, status_px):
         else:
             # Portrait; a phone in landscape is transposed and is not smaller.
             min_w, min_h = min(min_w, w), min(min_h, h - status_px - nav_px)
+            if not natural_only:
+                # Upside down: the cutout (status_px) at the bottom, a status bar on top.
+                min_h = min(min_h, h - upside_down_status_px - max(nav_px, status_px))
     return min_w, min_h
 
 
@@ -120,6 +132,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--status-dp", type=float, default=54,
                         help="status bar height where it is unknown (the Pixel 10 emulator: 54dp)")
+    parser.add_argument("--natural-only", action="store_true",
+                        help="leave out the upside-down portrait (the first version of this table)")
     args = parser.parse_args()
 
     header = ("device", "size dp", "cols", "icon", "today", "cell dp", "resp:cell", "cell dp",
@@ -129,7 +143,7 @@ def main():
         density = dpi / 160
         if status_px is None:
             status_px = px(args.status_dp, density)
-        w, h = available_sizes(kind, displays, dpi, status_px)
+        w, h = available_sizes(kind, displays, dpi, status_px, args.natural_only)
         cols, icon_dp = interpolate(kind, w / density, h / density)
 
         # Today (GridSpec.from)

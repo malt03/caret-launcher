@@ -3,95 +3,81 @@ package com.malt03.caretlauncher.ui
 import android.content.Context
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
-import android.util.TypedValue
 import android.view.Display
 import android.view.WindowManager
+import com.android.launcher3.DeviceProfile
 import com.android.launcher3.InvariantDeviceProfile
-import com.android.launcher3.Utilities
-import com.android.launcher3.deviceprofile.parser.DeviceTypedMap.INDEX_DEFAULT
+import com.android.launcher3.deviceprofile.AllAppsProfile
+import com.android.launcher3.deviceprofile.DeviceProfileBuilder
+import com.android.launcher3.deviceprofile.FolderProfile
+import com.android.launcher3.deviceprofile.WorkspaceProfile
 import com.android.launcher3.display.LauncherDisplayInfo
+import com.android.launcher3.responsive.ResponsiveCellSpecsProvider
+import com.android.launcher3.responsive.ResponsiveSpec.Companion.ResponsiveSpecType
+import com.android.launcher3.responsive.ResponsiveSpec.DimensionType
+import com.android.launcher3.responsive.ResponsiveSpecsProvider
 import com.android.launcher3.testing.shared.ResourceUtils
+import com.android.launcher3.util.ResourceHelper
 import com.android.launcher3.util.WindowBounds
 import com.android.launcher3.util.window.WindowManagerProxy
 import com.malt03.caretlauncher.CaretLauncherApplication
 import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.ui.home.GridSizeMigration
-import kotlin.math.max
 import kotlin.math.min
 
 /**
- * Grid dimensions, chosen by Launcher3's InvariantDeviceProfile (the derived copy in compat,
- * android-17.0.0_r1) from res/xml/device_profiles.xml (copied as is) for the device's displays
- * (LauncherDisplayInfo), with the columns of the grid the items were placed in (DeviceGridState):
- * the grid (columns, folder size), and the icon size, text size and all apps cell height
- * interpolated from the nearest display options.
+ * The home screen's grid and its dimensions (docs/spec.md 5.1): Launcher3's InvariantDeviceProfile
+ * (the derived copy in compat) chooses the grid from res/xml/device_profiles.xml for the device's
+ * displays (LauncherDisplayInfo), with the columns of the grid the items were placed in
+ * (DeviceGridState), and Launcher3's DeviceProfileBuilder (derived) works out the window's
+ * dimensions from the responsive grid's specs (spec_fallback_*.xml), as in Launcher3, with the
+ * search field as the hotseat's bar.
  *
- * Like InvariantDeviceProfile, the grid belongs to the device's displays, not to the window: the
- * size is the smallest the launcher can have on any of them in any rotation (the supportedBounds;
- * a foldable's two panels on its inner screen count as half of it), so turning the device, folding
- * it, the split screen or the keyboard do not change it.
+ * CaretLauncher: the rows are counted here ([countRows]) instead of taken from the display option,
+ * and the window's height is the display's without the split screen (see [from]). No grid is
+ * remembered (Launcher3's GRID_NAME preference and the grid picker); it is worked out again each
+ * time from the displays.
  *
- * CaretLauncher: no grid is remembered (Launcher3's GRID_NAME preference and the grid picker); the
- * grid is worked out again each time from the displays. Scalable grids (the tablet's) are not
- * scaled to fit. The rows, the padding and the cells are the home screen's own.
+ * Two specs are equal when the home screen would look the same; [deviceProfile] is not compared.
  */
 data class GridSpec(
     val columns: Int,
-    /**
-     * The home page's rows (InvariantDeviceProfile.numRows). CaretLauncher: as many as fit in the
-     * page above the search field (Launcher3 takes numRows from the display option and fits the
-     * cells, which here would be too tall without labels, the default). The names, when shown, do
-     * not change them.
-     */
+    /** The home page's rows (InvariantDeviceProfile.numRows), counted by [countRows]. */
     val rows: Int,
-    val iconSizePx: Int,
-    val iconTextSizeSp: Float,
-    /** Launcher3 allAppsCellHeight. */
-    val allAppsCellHeightPx: Int,
-    /** Launcher3 numFolderColumns / numFolderRows. */
-    val folderColumns: Int,
-    val folderRows: Int,
-    /** The home grid's padding on each side. */
-    val homePaddingPx: Int,
+    val workspace: WorkspaceProfile,
+    val folder: FolderProfile,
+    val allApps: AllAppsProfile,
     /**
-     * The smallest home cell height: the icon with its padding. The rows are counted with it,
-     * whether the items show their names or not.
+     * The page's padding around its cells, in the page from below the status bar to above the
+     * search field: Launcher3's workspace padding and the CellLayout's padding, less the hotseat.
      */
-    val homeMinCellHeightPx: Int,
+    val pagePadding: Rect,
     /**
-     * WorkspaceProfile.isItemsLabelHidden: the home screen's items (and the apps in its folders)
-     * hide their names ([com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting]), or the names do
-     * not fit in [homeMinCellHeightPx].
-     */
-    val isItemsLabelHidden: Boolean,
-    /** WorkspaceProfile.iconTextSizePx: the home items' names (0 when hidden). */
-    val homeIconTextSizePx: Int,
-    /** WorkspaceProfile.iconDrawablePaddingPx: between a home icon and its name (0 when hidden). */
-    val homeIconDrawablePaddingPx: Int,
-    /**
-     * The home cells in the smallest window the displays have (the size the grid is chosen for),
-     * as HomeScrollView measures them there: the cell size of DeviceProfile before the grid is
-     * measured.
-     */
-    val homeCellWidthPx: Int,
-    val homeCellHeightPx: Int,
-    /**
-     * DeviceProfile.isTwoPanels: the window is a large screen on a device that also has a phone
+     * DeviceProperties.isTwoPanels: the window is a large screen on a device that also has a phone
      * sized display (a foldable's inner screen). Launcher3 shows two pages side by side;
      * CaretLauncher shows the all apps list on the left and the home page on the right
      * (docs/spec.md 5.5).
      */
     val isTwoPanels: Boolean,
-    /** LauncherDisplayInfo.isLargeScreen for the window (DeviceProperties.isLargeScreen). */
+    /** DeviceProperties.isLargeScreen. */
     val isLargeScreen: Boolean,
 ) {
+    /** The profile the dimensions are from (Launcher.getDeviceProfile). */
+    lateinit var deviceProfile: DeviceProfile
+        private set
+
+    /** WorkspaceProfile.iconSizePx: the home items' icons. */
+    val iconSizePx: Int get() = workspace.iconSizePx
+
+    /** WorkspaceProfile.isItemsLabelHidden. */
+    val isItemsLabelHidden: Boolean get() = workspace.isItemsLabelHidden
+
     companion object {
         /**
          * [itemsLabelHidden] is the preview's (the "Wallpaper & style" app's request); otherwise
          * the setting is read.
          */
         fun from(context: Context, itemsLabelHidden: Boolean? = null): GridSpec {
-            val metrics = context.resources.displayMetrics
             // DisplayInfoContainer.getNewInfo: the display info of a window context, with the
             // estimated bounds of the internal displays.
             val windowContext = windowContext(context)
@@ -102,93 +88,97 @@ data class GridSpec(
                 perDisplayBoundsCache = wmProxy.estimateInternalDisplayBounds(windowContext),
             )
             val idp = InvariantDeviceProfile()
-            idp.initGrid(displayInfo, GridSizeMigration.getColumns(context))
-            // DeviceProfile: isTwoPanels = info.isLargeScreen(windowBounds) && isMultiDisplay
+            idp.initGrid(displayInfo, GridSizeMigration.getColumns(context), ::countRows)
+
+            // CaretLauncher: the window's width, and the height of the window it has without the
+            // split screen on this display in this orientation (realBounds, the maximum window), so
+            // that in the split screen the cells keep their full screen height and the page
+            // scrolls, as under the keyboard; Launcher3 fits the rows in the window. In full screen
+            // the two are the same.
+            val real = displayInfo.realBounds
+            val currentWidth = windowContext.getSystemService(WindowManager::class.java)
+                .currentWindowMetrics.bounds.width()
             val windowBounds = WindowBounds(
-                context.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds, Rect(),
+                Rect(0, 0, currentWidth, real.bounds.height()), Rect(real.insets), real.rotationHint,
             )
-            val isLargeScreen = displayInfo.isLargeScreen(windowBounds)
-            val isMultiDisplay = idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY
-            val (minWidthPx, minHeightPx) = minAvailableSize(displayInfo, isMultiDisplay)
-            // DeviceProfile: the icon size in pixels (the icons are not scaled down to fit).
-            val iconSizePx = ResourceUtils.pxFromDp(idp.iconSize[INDEX_DEFAULT], metrics)
-            val paddingPx = (8 * metrics.density).toInt()
-            val minCellHeightPx = iconSizePx + (12 * metrics.density).toInt() * 2
-            // CaretLauncher: the page is the space above the search field (the hotseat).
-            val res = context.resources
-            val bar = res.getDimensionPixelSize(R.dimen.search_bar_height) +
-                res.getDimensionPixelSize(R.dimen.search_bar_margin_vertical) * 2
-            val page = minHeightPx - bar - paddingPx * 2
-            val rows = max(page / minCellHeightPx, 1)
-            val (iconTextSizeSp, allAppsCellHeightDp) = r1DisplayOptionSizes(idp)
-            val labels = labels(
-                context, iconSizePx, iconTextSizeSp, minCellHeightPx,
-                itemsLabelHidden ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden,
+            val labelsHidden = itemsLabelHidden
+                ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden
+            val searchBarHeight = searchBarHeight(windowContext)
+            val deviceProfile = DeviceProfileBuilder(idp, displayInfo, wmProxy)
+                .setWindowBounds(windowBounds)
+                .setIsMultiDisplay(idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY)
+                .setIsWorkspaceItemsLabelHidden(labelsHidden)
+                .setHotseatBarSize(searchBarHeight + windowBounds.insets.bottom)
+                .build()
+            val workspace = deviceProfile.workspaceProfile
+            val properties = deviceProfile.deviceProperties
+            // The page is below the status bar and above the search field; the workspace's
+            // padding is from the window's top inset and includes the hotseat's bar.
+            val padding = Rect(
+                workspace.workspacePadding.left + workspace.cellLayoutPaddingPx.left,
+                workspace.workspacePadding.top + workspace.cellLayoutPaddingPx.top,
+                workspace.workspacePadding.right + workspace.cellLayoutPaddingPx.right,
+                workspace.workspacePadding.bottom + workspace.cellLayoutPaddingPx.bottom - searchBarHeight,
             )
+            if (properties.isTwoPanels) {
+                // The home page is the right panel: on its left, the space between two panels.
+                padding.left = workspace.cellLayoutPaddingPx.left
+            }
             return GridSpec(
                 columns = idp.numColumns,
-                rows = rows,
-                iconSizePx = iconSizePx,
-                iconTextSizeSp = iconTextSizeSp,
-                allAppsCellHeightPx = ResourceUtils.pxFromDp(allAppsCellHeightDp, metrics),
-                folderColumns = idp.numFolderColumns[INDEX_DEFAULT],
-                folderRows = idp.numFolderRows[INDEX_DEFAULT],
-                homePaddingPx = paddingPx,
-                homeMinCellHeightPx = minCellHeightPx,
-                isItemsLabelHidden = labels == null,
-                homeIconTextSizePx = labels?.textSizePx ?: 0,
-                homeIconDrawablePaddingPx = labels?.drawablePaddingPx ?: 0,
-                homeCellWidthPx = (minWidthPx - paddingPx * 2) / idp.numColumns,
-                homeCellHeightPx = max(page / rows, minCellHeightPx),
-                isTwoPanels = isLargeScreen && isMultiDisplay,
-                isLargeScreen = isLargeScreen,
-            )
+                rows = idp.numRows,
+                workspace = workspace,
+                folder = deviceProfile.folderProfile,
+                allApps = deviceProfile.allAppsProfile,
+                pagePadding = padding,
+                isTwoPanels = properties.isTwoPanels,
+                isLargeScreen = properties.isLargeScreen,
+            ).also { it.deviceProfile = deviceProfile }
         }
 
-        private class Labels(val textSizePx: Int, val drawablePaddingPx: Int)
-
-        /**
-         * The icons' text size (sp) and the all apps cell height (dp) that android-17.0.0_r1's
-         * InvariantDeviceProfile interpolated from the display options of device_profiles.xml
-         * (iconTextSize, allAppsCellHeight). android-17.0.0_r2 dropped both from the display
-         * options (the responsive grid's specs give them), so until the home screen moves to the
-         * responsive grid (Tex-zlnr) they are r1's values for the grid: exact for the 3 and 4 column
-         * grids (every display option has 13sp and 104dp) and the 6 column ones (14sp, 142dp), and
-         * Large Phone's for the 5 column grid (14.4sp; r1 interpolated it with Shorter Stubby's
-         * 13sp, so phones far from Large Phone had slightly smaller text).
-         */
-        private fun r1DisplayOptionSizes(idp: InvariantDeviceProfile): Pair<Float, Float> = when {
-            idp.numColumns >= 6 -> 14f to 142f
-            idp.numColumns == 5 -> 14.4f to 104f
-            else -> 13f to 104f
+        /** The search field's container: the hotseat's bar above the navigation bar. */
+        private fun searchBarHeight(context: Context): Int {
+            val res = context.resources
+            return res.getDimensionPixelSize(R.dimen.search_bar_height) +
+                res.getDimensionPixelSize(R.dimen.search_bar_margin_vertical) * 2
         }
 
         /**
-         * WorkspaceProfileNonResponsiveFactory: the names' text size and their space below the
-         * icon (CellStyleDefault's iconDrawablePadding, normalized), or null when they are hidden.
-         * CaretLauncher: the rows do not depend on the names, so they must fit in the smallest
-         * cell; as CellContentDimensions.resizeToFitCellHeight, the space below the icon is made
-         * smaller first, and if they still do not fit (a large font size) they are hidden, as
-         * hideWorkspaceLabelsIfNotEnoughSpace does.
+         * CaretLauncher: the home grid's rows, in place of the display option's numRows
+         * (docs/spec.md 5.1). As many as Launcher3's responsive grid lays out with a row pitch (the
+         * cell height and the space between the rows) of at least the cell spec's icon and 12dp
+         * above and below it, in the smallest window of the displays (keyboard down) above the
+         * search field. Launcher3 takes the rows from the display option, which leaves a phone 5
+         * rows.
          */
-        private fun labels(context: Context, iconSizePx: Int, textSizeSp: Float, cellHeightPx: Int, hidden: Boolean): Labels? {
-            if (hidden) return null
-            val metrics = context.resources.displayMetrics
-            val textSizePx = ResourceUtils.roundPxValueFromFloat(
-                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, textSizeSp, metrics),
+        private fun countRows(displayInfo: LauncherDisplayInfo, idp: InvariantDeviceProfile): Int {
+            val context = displayInfo.context
+            val isMultiDisplay = idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY
+            val (minWidthPx, minHeightPx) = minAvailableSize(displayInfo, isMultiDisplay)
+            // DeviceProfileBuilder: availableResponsiveHeight, the height less the top inset and
+            // the hotseat (here, the search field above the bottom inset).
+            val availableHeightPx = minHeightPx - searchBarHeight(context)
+            val aspectRatio = minWidthPx.toFloat() / minHeightPx
+            val spec = idp.displayOptionSpec
+            val workspaceSpecs = ResponsiveSpecsProvider.create(
+                ResourceHelper(context, spec.workspaceSpecsId), ResponsiveSpecType.Workspace,
             )
-            var drawablePaddingPx = Utilities.getNormalizedIconDrawablePadding(
-                iconSizePx, ResourceUtils.pxFromDp(CELL_ICON_DRAWABLE_PADDING_DP, metrics),
-            )
-            val textHeightPx = Utilities.calculateTextHeight(textSizePx.toFloat())
-            val overflowPx = iconSizePx + drawablePaddingPx + textHeightPx - cellHeightPx
-            if (overflowPx > 0) drawablePaddingPx = max(0, drawablePaddingPx - overflowPx)
-            if (iconSizePx + drawablePaddingPx + textHeightPx > cellHeightPx) return null
-            return Labels(textSizePx, drawablePaddingPx)
+            val cellSpec = ResponsiveCellSpecsProvider.create(ResourceHelper(context, spec.workspaceCellSpecsId))
+                .getCalculatedSpec(aspectRatio, availableHeightPx)
+            val minPitchPx = cellSpec.iconSize +
+                ResourceUtils.pxFromDp(ROW_ICON_MARGIN_DP, context.resources.displayMetrics) * 2
+            var rows = 1
+            while (true) {
+                val height = workspaceSpecs.getCalculatedSpec(
+                    aspectRatio, DimensionType.HEIGHT, rows + 1, availableHeightPx,
+                )
+                if (height.cellSizePx + height.gutterPx < minPitchPx) return rows
+                rows++
+            }
         }
 
-        /** Launcher3 CellStyleDefault: iconDrawablePadding. */
-        private const val CELL_ICON_DRAWABLE_PADDING_DP = 7f
+        /** The space above and below an icon in a row (docs/spec.md 5.1). */
+        private const val ROW_ICON_MARGIN_DP = 12f
 
         /**
          * DisplayControllerImpl: a window context of the context's display, as the app's context

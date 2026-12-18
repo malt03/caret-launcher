@@ -247,18 +247,8 @@ class HomeController(
     }
 
     init {
-        val padding = gridSpec.homePaddingPx
-        cellLayout.setPadding(padding, padding, padding, padding)
-        root.onPageHeightChanged = { scrollView.pageHeight = it }
-        // DeviceProfile's cell size and widget padding (WorkspaceProfile), which the widget sizes
-        // and the widget picker read.
-        val widgetPadding = ShortcutAndWidgetContainer.getWidgetPadding(context, android.graphics.Point(0, 0))
-        // CaretLauncher: until the grid is measured (loading and the grid migration may come
-        // first), the cells it has in the smallest window of the displays.
-        launcher.deviceProfile.workspaceProfile.setCellSize(gridSpec.homeCellWidthPx, gridSpec.homeCellHeightPx, widgetPadding)
-        scrollView.onCellSizeChanged = { width, height ->
-            launcher.deviceProfile.workspaceProfile.setCellSize(width, height, widgetPadding)
-        }
+        // Workspace.setInsets and CellLayout's padding: the workspace's padding (DeviceProfile).
+        gridSpec.pagePadding.let { cellLayout.setPadding(it.left, it.top, it.right, it.bottom) }
         // DeviceProfile's page height, spring-loaded scale and shrunk top, from the home screen's
         // layout (SpringLoadedState.getWorkspaceScaleAndTranslation).
         launcher.deviceProfile.setCellLayoutHeight { editCellLayoutHeight().toInt() }

@@ -1,0 +1,23 @@
+device                        size dp  cols  icon  today  cell dp  resp:cell  cell dp  resp:pitch  cell+gap dp  own spec
+Pixel 4a                      393x773  5     56.0  8      85       7          81       8           69+14        8       
+Pixel 5                       393x773  5     56.0  8      85       7          81       8           69+14        8       
+Pixel 6                       411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 6 Pro                   411x813  5     56.0  9      81       7          86       8           73+15        8       
+Pixel 6a                      411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 7                       411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 7 Pro                   411x813  5     56.0  9      81       7          86       8           73+15        8       
+Pixel 7a                      411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 8                       411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 8 Pro                   448x919  5     55.9  10     83       8          84       9           73+17        10      
+Pixel 8a                      411x836  5     56.0  9      83       7          89       9           66+15        9       
+Pixel 9                       411x845  5     56.0  9      84       7          90       9           66+16        9       
+Pixel 9 Pro                   427x874  5     55.9  9      87       7          93       9           69+16        9       
+Pixel 9 Pro XL                448x919  5     55.9  10     83       8          84       9           73+17        10      
+Pixel 9a                      411x845  5     56.0  9      84       7          90       9           66+16        9       
+Pixel 10 (emulator)           411x845  5     56.0  9      84       7          90       9           66+16        9       
+Pixel 10 Pro                  427x874  5     55.9  9      87       7          93       9           69+16        9       
+Pixel 10 Pro XL               448x919  5     55.9  10     83       8          84       9           73+17        10      
+Pixel Fold                    350x647  5     55.5  7      80       5          98       6           80+11        6       
+Pixel 9 Pro Fold              426x798  5     56.0  8      89       7          85       8           72+14        8       
+Pixel 10 Pro Fold (emulator)  426x796  5     56.0  8      88       7          84       8           72+14        8       
+Pixel Tablet (emulator)       800x776  6     60.0  8      86       7          82       8           70+14        8       

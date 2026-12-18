@@ -6,4 +6,8 @@
     <dimen name="drop_target_top_margin">0dp</dimen>
     <dimen name="drop_target_bottom_margin">16dp</dimen>
     <dimen name="min_page_snap_velocity">3600dp</dimen>
+
+    <!-- Responsive grid (deviceprofile/, responsive/; android-17.0.0_r2). -->
+    <dimen name="dynamic_grid_edge_margin">11.33dp</dimen>
+    <dimen name="cell_layout_padding">11.33dp</dimen>
 </resources>

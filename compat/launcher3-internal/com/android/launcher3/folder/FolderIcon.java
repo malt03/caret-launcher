@@ -512,13 +512,14 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        boolean shouldCenterIcon = mActivity.getDeviceProfile().getWorkspaceProfile()
-                .getIconCenterVertically();
+        // CaretLauncher: the home screen's items center themselves in their cells, as with
+        // iconCenterVertically (ShortcutAndWidgetContainer adds no cellYPaddingPx).
+        boolean shouldCenterIcon = true;
         if (shouldCenterIcon) {
             int iconSize = mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx();
             // CaretLauncher: no folder name view; the space its line takes, as the home screen's
             // app icons have it (none when the names are hidden).
-            DeviceProfile.WorkspaceProfile workspaceProfile =
+            com.android.launcher3.deviceprofile.WorkspaceProfile workspaceProfile =
                     mActivity.getDeviceProfile().getWorkspaceProfile();
             int cellHeightPx = iconSize;
             if (!workspaceProfile.isItemsLabelHidden()) {

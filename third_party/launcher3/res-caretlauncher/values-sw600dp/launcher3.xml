@@ -21,4 +21,13 @@
     <style name="CellStyleDefault">
         <item name="iconDrawablePadding">7dp</item>
     </style>
+
+    <!-- Responsive grid (deviceprofile/, responsive/; android-17.0.0_r2). -->
+    <integer name="config_bottomSheetOpenDuration">500</integer>
+    <integer name="config_bottomSheetCloseDuration">500</integer>
+    <integer name="config_allAppsOpenDuration">@integer/config_bottomSheetOpenDuration</integer>
+    <integer name="config_allAppsCloseDuration">@integer/config_bottomSheetCloseDuration</integer>
+    <dimen name="dynamic_grid_edge_margin">9dp</dimen>
+    <dimen name="drag_flingToDeleteMinVelocity">-1000dp</dimen>
+    <dimen name="cell_layout_padding">9dp</dimen>
 </resources>

@@ -71,12 +71,10 @@ internal class HomePreviewRenderer(
     private val gridSpec = GridSpec.from(this, workspaceItemsLabelHidden)
 
     /**
-     * The home screen's device profile (newDeviceProfile), with an InvariantDeviceProfile of its
-     * own, so that the app's grid is left as the home screen set it.
+     * The home screen's device profile (GridSpec), with an InvariantDeviceProfile of its own, so
+     * that the app's grid is left as the home screen set it.
      */
-    private val deviceProfile: DeviceProfile = newDeviceProfile(this, gridSpec).also {
-        InvariantDeviceProfile().setDeviceProfile(gridSpec.columns, gridSpec.rows, it)
-    }
+    private val deviceProfile: DeviceProfile = gridSpec.deviceProfile
 
     /** WindowManager's metrics of the display, as the home screen's window has them. */
     private val windowMetrics = getSystemService(WindowManager::class.java).currentWindowMetrics
@@ -96,14 +94,8 @@ internal class HomePreviewRenderer(
     private val widgetHost = HomeWidgetHost(this)
 
     init {
-        // HomeController.init: the page's padding and cell size (DeviceProfile's).
-        val padding = gridSpec.homePaddingPx
-        cellLayout.setPadding(padding, padding, padding, padding)
-        val widgetPadding = ShortcutAndWidgetContainer.getWidgetPadding(this, android.graphics.Point(0, 0))
-        deviceProfile.workspaceProfile.setCellSize(gridSpec.homeCellWidthPx, gridSpec.homeCellHeightPx, widgetPadding)
-        scrollView.onCellSizeChanged = { width, height ->
-            deviceProfile.workspaceProfile.setCellSize(width, height, widgetPadding)
-        }
+        // HomeController.init: the page's padding (DeviceProfile's).
+        gridSpec.pagePadding.let { cellLayout.setPadding(it.left, it.top, it.right, it.bottom) }
         scrollView.isFillViewport = true
         scrollView.cellLayout = cellLayout
         layoutContent()
@@ -127,7 +119,6 @@ internal class HomePreviewRenderer(
         val barContainerHeight = barHeight + barMarginV * 2
         val pageHeight = height - navBottom - barContainerHeight - statusBarTop
         val contentLeft = if (gridSpec.isTwoPanels) width / 2 else 0
-        scrollView.pageHeight = pageHeight
         content.addView(
             scrollView,
             FrameLayout.LayoutParams(width - contentLeft, pageHeight).apply {

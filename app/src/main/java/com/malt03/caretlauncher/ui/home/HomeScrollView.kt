@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.view.View
 import androidx.core.widget.NestedScrollView
 import com.android.launcher3.CellLayout
-import com.android.launcher3.DeviceProfile
 import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.keyboard.ViewGroupFocusHelper
 import com.malt03.caretlauncher.ui.GridSpec
@@ -20,9 +19,9 @@ import kotlin.math.min
  * page scrolls vertically while the keyboard covers part of it.
  *
  * Like Launcher3's workspace page, the page fills the space above the hotseat (the search field)
- * with the keyboard down ([pageHeight]), and the cells share it (DeviceProfile's cell height is the
- * page height over the rows). This view gives the CellLayout its cell size and its height, as the
- * workspace gives its pages theirs.
+ * with the keyboard down, and its cells are DeviceProfile's (WorkspaceProfile's cell
+ * size and the space between them, from the responsive grid's specs). This view gives the
+ * CellLayout its cell size and its height, as the workspace gives its pages theirs.
  */
 @SuppressLint("ViewConstructor")
 class HomeScrollView(context: Context, val grid: GridSpec) : NestedScrollView(context) {
@@ -41,23 +40,6 @@ class HomeScrollView(context: Context, val grid: GridSpec) : NestedScrollView(co
      */
     val focusIndicatorHelper = ViewGroupFocusHelper(this)
 
-    private val minCellHeight: Int get() = grid.homeMinCellHeightPx
-
-    /** Called with the cell size each time it changes (DeviceProfile's cell size). */
-    var onCellSizeChanged: ((width: Int, height: Int) -> Unit)? = null
-
-    /**
-     * The page: the height above the search field with the keyboard down (Launcher3's workspace
-     * above the hotseat). Set by the root layout as it measures.
-     */
-    var pageHeight = 0
-        set(value) {
-            if (field != value) {
-                field = value
-                requestLayout()
-            }
-        }
-
     init {
         // The page draws the drop location and the folder previews outside an item's cell.
         clipChildren = false
@@ -66,19 +48,12 @@ class HomeScrollView(context: Context, val grid: GridSpec) : NestedScrollView(co
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val page = cellLayout
         if (page != null) {
-            // DeviceProfile: the cell width from the page width and columns, the cell height from
-            // the page height and rows. CaretLauncher: in a window shorter than the display's grid
-            // (the split screen), the cells keep their smallest height and the page scrolls, as
-            // under the keyboard; Launcher3 scales the whole profile down instead
-            // (DeviceProfile.getMultiWindowProfile).
-            val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-            val cellWidth = DeviceProfile.calculateCellWidth(
-                width - page.paddingLeft - page.paddingRight, 0, grid.columns,
-            )
-            val cellHeight = max((pageHeight - page.paddingTop - page.paddingBottom) / grid.rows, minCellHeight)
-            if (cellWidth != page.cellWidth || cellHeight != page.cellHeight) {
-                page.setCellDimensions(cellWidth, cellHeight)
-                onCellSizeChanged?.invoke(cellWidth, cellHeight)
+            // WorkspaceProfile's cell size. CaretLauncher: in a window shorter than the display's
+            // (the split screen), the cells keep their full screen height (GridSpec.from) and the
+            // page scrolls, as under the keyboard.
+            val cellSize = grid.workspace.cellSize
+            if (cellSize.x != page.cellWidth || cellSize.y != page.cellHeight) {
+                page.setCellDimensions(cellSize.x, cellSize.y)
             }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -102,9 +77,8 @@ class HomeScrollView(context: Context, val grid: GridSpec) : NestedScrollView(co
             super.measureChildWithMargins(child, parentWidthMeasureSpec, widthUsed, parentHeightMeasureSpec, heightUsed)
             return
         }
-        val verticalPadding = page.paddingTop + page.paddingBottom
-        val pageContentHeight = grid.rows * page.cellHeight + verticalPadding
-        val usedHeight = usedRows(page) * page.cellHeight + verticalPadding
+        val pageContentHeight = pageHeightFor(page, grid.rows)
+        val usedHeight = pageHeightFor(page, usedRows(page))
         val visibleHeight = MeasureSpec.getSize(parentHeightMeasureSpec) - paddingTop - paddingBottom
         val height = max(min(pageContentHeight, usedHeight), visibleHeight)
         val width = MeasureSpec.getSize(parentWidthMeasureSpec) - paddingLeft - paddingRight - widthUsed
@@ -113,6 +87,11 @@ class HomeScrollView(context: Context, val grid: GridSpec) : NestedScrollView(co
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
         )
     }
+
+    /** The page's height down to the bottom of the given rows, with the space between them. */
+    private fun pageHeightFor(page: CellLayout, rows: Int): Int =
+        rows * page.cellHeight + max(rows - 1, 0) * grid.workspace.cellLayoutBorderSpacePx.y +
+            page.paddingTop + page.paddingBottom
 
     /** The bottom of the lowest row with an item in it. */
     private fun usedRows(page: CellLayout): Int {

@@ -54,6 +54,14 @@ r2 の上流と同じく、ホームの寸法をレスポンシブ グリッド�
 - 名前を出すとき、収まらなければアイコンが一律に小さくなる（上流と同じ）。普通の文字サイズでの縮み方をスクリーンショットで見せて判断をあおぐ。大きな文字サイズでも確かめる
 - docs/spec.md 5.1・5.2 と docs/launcher3-porting.md のグリッドの行を直す
 
+## 実装の状況（2026-12-19）
+
+- 実装した: r2 の DeviceProfile・DeviceProfileBuilder・WorkspaceProfile を derived=、レスポンシブ グリッドのクラスと spec_fallback_*.xml を path= で取り込み、GridSpec が DeviceProfileBuilder でプロファイルを作る。行数は IDP の RowCounter（resp:pitch）、分割画面の高さは realBounds（分割しないときのウィンドウ）。2パネルの全アプリ一覧は1パネル分の列（上流は2パネル分で、左のパネルに10列が詰まった）
+- エミュレータの行数: Pixel 10 は 8（見込みは 9）、10 Pro Fold は 8、Tablet は 8
+- 見込みとずれた理由: 一番小さいウィンドウが逆さまの縦向き（カットアウトが下）で、高さが 845dp ではなく 817dp だった。research/responsive-grid-rows の「訂正」に書いた。決めたとおり全部の向きで数えると、resp:pitch は多くのスマートフォンで今より1行減る。**数え方をこのままにするか、ユーザーの判断を待っている**
+- 分割画面は、ホームのタスクを分割画面に入れられない（`am start --windowingMode 6` でも前に出るだけ）ので、エミュレータで確かめられていない。高さはウィンドウによらず realBounds から取る作り
+- 名前を出したときのスクリーンショット（スマートフォン・折りたたみ・タブレット）は撮ってあり、了承待ち
+
 ## Acceptance Criteria
 
 - [ ] ホームの WorkspaceProfile が上流の createWorkspaceProfileResponsiveGrid で作られ、GridSpec の独自の文字サイズ・間隔・収める処理がなくなっている

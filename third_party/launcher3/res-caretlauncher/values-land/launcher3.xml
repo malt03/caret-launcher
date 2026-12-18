@@ -17,4 +17,8 @@
     <style name="CellStyleDefault">
         <item name="iconDrawablePadding">4dp</item>
     </style>
+
+    <!-- Responsive grid (deviceprofile/, responsive/; android-17.0.0_r2). -->
+    <dimen name="dynamic_grid_edge_margin">15.28dp</dimen>
+    <dimen name="cell_layout_padding">20dp</dimen>
 </resources>

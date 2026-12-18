@@ -69,10 +69,10 @@ internal class HomeActivityContext(private val home: HomeController) :
     private val context = home.context
     private val gridSpec = home.gridSpec
 
-    private val deviceProfile = newDeviceProfile(context, gridSpec).also {
+    private val deviceProfile = gridSpec.deviceProfile.also {
         // InvariantDeviceProfile: the grid and its profile, for the widget picker and the widget
         // sizes (LauncherAppWidgetProviderInfo.initSpans).
-        LauncherAppState.getIDP(context).setDeviceProfile(gridSpec.columns, gridSpec.rows, it)
+        LauncherAppState.getIDP(context).setDeviceProfile(it)
     }
     private val activityComponent = ActivityComponent().apply {
         // PopupDataProvider: the long-press menu's app shortcuts and the notification dots
@@ -229,75 +229,13 @@ internal class HomeActivityContext(private val home: HomeController) :
 }
 
 /**
- * The home screen's device profile for [gridSpec]: its folders, its workspace and all apps cells
- * and the device's properties.
- */
-internal fun newDeviceProfile(context: Context, gridSpec: GridSpec): DeviceProfile {
-    val res = context.resources
-    /** The open folder's cells: the icon with Launcher3's folder cell padding around it. */
-    val folderCellWidthPx = gridSpec.iconSizePx + (24 * res.displayMetrics.density).toInt()
-    // FolderProfile.createFolderProfileNonScalable: with names, the cells are as tall as the icon,
-    // its name and folder_cell_y_padding above and below, and the name is spaced from the icon by
-    // getNormalizedFolderChildDrawablePaddingPx. CaretLauncher: the names follow the home screen's
-    // (no names and square cells when they are hidden), and the cells keep their width.
-    val folderChildTextHeightPx =
-        if (gridSpec.isItemsLabelHidden) 0 else Utilities.calculateTextHeight(gridSpec.homeIconTextSizePx.toFloat())
-    val folderCellHeightPx = if (gridSpec.isItemsLabelHidden) {
-        folderCellWidthPx
-    } else {
-        gridSpec.iconSizePx + 2 * res.getDimensionPixelSize(com.android.launcher3.R.dimen.folder_cell_y_padding) +
-            folderChildTextHeightPx
-    }
-    val folderChildDrawablePaddingPx = if (gridSpec.isItemsLabelHidden) {
-        0
-    } else {
-        max(
-            0,
-            (folderCellHeightPx - gridSpec.iconSizePx - folderChildTextHeightPx) / 3 -
-                (gridSpec.iconSizePx - Utilities.getIconVisibleSizePx(gridSpec.iconSizePx)) / 2,
-        )
-    }
-    return DeviceProfile(
-        DeviceProfile.FolderProfile(
-            gridSpec.iconSizePx, 0, gridSpec.folderColumns, gridSpec.folderRows, gridSpec.iconSizePx,
-            gridSpec.homeIconTextSizePx, folderChildDrawablePaddingPx,
-            if (gridSpec.isItemsLabelHidden) 0 else 1,
-            folderCellWidthPx, folderCellHeightPx,
-        ),
-        // The icons, and their names below them unless hidden (docs/spec.md 5.1), are centered in
-        // their cells.
-        DeviceProfile.WorkspaceProfile(
-            gridSpec.iconSizePx, gridSpec.homeIconTextSizePx, gridSpec.homeIconDrawablePaddingPx,
-            gridSpec.isItemsLabelHidden, /* iconCenterVertically= */ true,
-            res.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_horizontal_cell_spacing),
-            res.getDimensionPixelSize(com.android.launcher3.R.dimen.grid_visualization_vertical_cell_spacing),
-            res.getFloat(com.android.launcher3.R.dimen.workspace_content_scale),
-        ),
-        DeviceProfile.DeviceProperties(
-            context.resources.displayMetrics.heightPixels, gridSpec.isLargeScreen, gridSpec.isTwoPanels,
-        ),
-        DeviceProfile.AllAppsProfile(
-            gridSpec.columns, gridSpec.allAppsCellHeightPx, gridSpec.iconSizePx,
-            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, gridSpec.iconTextSizeSp, context.resources.displayMetrics),
-            ALL_APPS_OPEN_DURATION_MS, ALL_APPS_CLOSE_DURATION_MS,
-        ),
-        DropTargetProfile.createDropTargetProfile(context.resources, shouldApplyWidePortraitDimens = false),
-    )
-}
-
-/**
  * InvariantDeviceProfile's grid before the home screen sets its own, e.g. for a widget picker made
- * again before the home screen after the process ended: the grid for the context's display, with
- * the cells it has in the smallest window of the displays (as the home screen has until its grid
- * is measured).
+ * again before the home screen after the process ended: the grid and profile for the context's
+ * display (GridSpec).
  */
 internal object HomeGridInitializer : InvariantDeviceProfile.GridInitializer {
     override fun initGrid(context: Context, idp: InvariantDeviceProfile) {
-        val gridSpec = GridSpec.from(context)
-        val deviceProfile = newDeviceProfile(context, gridSpec)
-        val widgetPadding = ShortcutAndWidgetContainer.getWidgetPadding(context, Point(0, 0))
-        deviceProfile.workspaceProfile.setCellSize(gridSpec.homeCellWidthPx, gridSpec.homeCellHeightPx, widgetPadding)
-        idp.setDeviceProfile(gridSpec.columns, gridSpec.rows, deviceProfile)
+        idp.setDeviceProfile(GridSpec.from(context).deviceProfile)
     }
 }
 
@@ -310,9 +248,3 @@ internal class LauncherContextWrapper(base: Context, private val launcher: Launc
     ContextWrapper(base), ActivityContext.Provider {
     override fun getActivityContext(): ActivityContext = launcher
 }
-
-/** config_allAppsOpenDuration */
-private const val ALL_APPS_OPEN_DURATION_MS = 600
-
-/** config_allAppsCloseDuration */
-private const val ALL_APPS_CLOSE_DURATION_MS = 300
