@@ -61,7 +61,7 @@ import java.util.Objects;
  * Extension of {@link DragPreviewProvider} with logic specific to pending widgets/shortcuts
  * dragged from the widget tray.
  *
- * <p>Stand-in for Launcher3's PendingItemDragHelper (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's PendingItemDragHelper (android-17.0.0_r2), made from
  * PendingItemDragHelper.java: the launcher is not a Context, the widget is not preloaded while it
  * is dragged (WidgetHostViewLoader) and the home grid's icons have no labels. Changes are marked
  * with "CaretLauncher:".
@@ -76,7 +76,6 @@ public class PendingItemDragHelper extends DragPreviewProvider {
     @Nullable private RemoteViews mRemoteViewsPreview;
     @Nullable private WidgetPreviewInfo mWidgetPreviewInfo;
     private float mRemoteViewsPreviewScale = 1f;
-    // CaretLauncher: LauncherAppWidgetHostView, which has no NavigableAppWidgetHostView here.
     @Nullable private LauncherAppWidgetHostView mAppWidgetHostViewPreview;
     private final float mEnforcedRoundedCornersForWidget;
 
@@ -141,6 +140,9 @@ public class PendingItemDragHelper extends DragPreviewProvider {
             int maxWidth = Math.min((int) (previewBitmapWidth * MAX_WIDGET_SCALE), mEstimatedCellSize[0]);
 
             int[] previewSizeBeforeScale = new int[1];
+
+            // CaretLauncher: no Dagger widget view factory (getWidgetViewFactory); its default
+            // creates a LauncherAppWidgetHostView.
 
             if (mWidgetPreviewInfo != null) {
                 if (mWidgetPreviewInfo.previewBitmap != null) {

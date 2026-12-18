@@ -38,7 +38,7 @@ import java.util.List;
 /**
  * Utility class to help find space for new workspace items.
  *
- * <p>Stand-in for Launcher3's WorkspaceItemSpaceFinder (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's WorkspaceItemSpaceFinder (android-17.0.0_r2), made from
  * WorkspaceItemSpaceFinder.java by deleting Dagger; changes are marked with "CaretLauncher:". There is
  * one page, so when it is full there is no space (no new screen is added).
  */

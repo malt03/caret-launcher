@@ -22,6 +22,7 @@
 
 package com.android.launcher3;
 
+import static com.android.launcher3.BaseActivity.EVENT_RESUMED;
 import static com.android.launcher3.accessibility.LauncherAccessibilityDelegate.INVALID;
 import static com.android.launcher3.accessibility.LauncherAccessibilityDelegate.UNINSTALL;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_SYSTEM_MASK;
@@ -34,10 +35,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.LauncherActivityInfo;
 import android.content.pm.LauncherApps;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.UserHandle;
-import android.os.UserManager;
-import android.util.ArrayMap;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.View;
@@ -48,31 +46,21 @@ import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
+import com.android.launcher3.pm.UserCache;
 import com.android.launcher3.util.ApplicationInfoWrapper;
 
 import java.net.URISyntaxException;
 
 /**
- * Drop target which provides a secondary option for an item.
- *    For app targets: shows as uninstall
- *    For configurable widgets: shows as setup
- *    For predicted app icons: don't suggest app
+ * Drop target which provides an uninstall option for an item.
  *
- * <p>Stand-in for Launcher3's SecondaryDropTarget (android-17.0.0_r1), made from
- * SecondaryDropTarget.java by deleting what CaretLauncher does not use; changes are marked with
- * "CaretLauncher:". The button is only UNINSTALL: there is no RECONFIGURE (a widget's settings are
- * in its long-press menu) and no DISMISS_PREDICTION (no predicted apps).
+ * <p>Stand-in for Launcher3's SecondaryDropTarget (android-17.0.0_r2), made from
+ * SecondaryDropTarget.java by deleting what CaretLauncher does not use (logging);
+ * changes are marked with "CaretLauncher:".
  */
-public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmListener {
+public class SecondaryDropTarget extends ButtonDropTarget {
 
     private static final String TAG = "SecondaryDropTarget";
-
-    private static final long CACHE_EXPIRE_TIMEOUT = 5000;
-    private final ArrayMap<UserHandle, Boolean> mUninstallDisabledCache = new ArrayMap<>(1);
-    private final Alarm mCacheExpireAlarm;
-    private boolean mHadPendingAlarm;
-
-    protected int mCurrentAccessibilityAction = -1;
 
     public SecondaryDropTarget(Context context, AttributeSet attrs) {
         this(context, attrs, 0);
@@ -80,107 +68,33 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
 
     public SecondaryDropTarget(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        mCacheExpireAlarm = new Alarm();
-    }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (mHadPendingAlarm) {
-            mCacheExpireAlarm.setAlarm(CACHE_EXPIRE_TIMEOUT);
-            mCacheExpireAlarm.setOnAlarmListener(this);
-            mHadPendingAlarm = false;
-        }
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        super.onDetachedFromWindow();
-        if (mCacheExpireAlarm.alarmPending()) {
-            mCacheExpireAlarm.cancelAlarm();
-            mCacheExpireAlarm.setOnAlarmListener(null);
-            mHadPendingAlarm = true;
-        }
     }
 
     @Override
     protected void onFinishInflate() {
         super.onFinishInflate();
-        setupUi(UNINSTALL);
-    }
-
-    protected void setupUi(int action) {
-        if (action == mCurrentAccessibilityAction) {
-            return;
-        }
-        mCurrentAccessibilityAction = action;
-
-        if (action == UNINSTALL) {
-            setDrawable(R.drawable.ic_uninstall_no_shadow);
-            updateText(R.string.uninstall_drop_target_label);
-        }
-    }
-
-    @Override
-    public void onAlarm(Alarm alarm) {
-        mUninstallDisabledCache.clear();
-    }
-
-    @Override
-    public int getAccessibilityAction() {
-        return mCurrentAccessibilityAction;
-    }
-
-    @Override
-    protected void setupItemInfo(ItemInfo info) {
-        int buttonType = getButtonType(info, getViewUnderDrag(info));
-        if (buttonType != INVALID) {
-            setupUi(buttonType);
-        }
+        setDrawable(R.drawable.ic_uninstall_no_shadow);
+        updateText(R.string.uninstall_drop_target_label);
     }
 
     @Override
     protected boolean supportsDrop(ItemInfo info) {
-        return getButtonType(info, getViewUnderDrag(info)) != INVALID;
+        if (!(info instanceof ItemInfoWithIcon iconInfo)) return false;
+        if ((iconInfo.runtimeStatusFlags & FLAG_SYSTEM_MASK) != 0
+                && (iconInfo.runtimeStatusFlags & FLAG_SYSTEM_NO) == 0) {
+            return false;
+        }
+
+        UserCache userCache = UserCache.getInstance(getContext());
+        if (userCache.getUserInfo(info.user).isPrivate()) return false;
+        if (userCache.isUninstallDisabled(info.user)) return false;
+
+        return getUninstallTarget(getContext(), info) != null;
     }
 
     @Override
     public int getSupportedAccessibilityAction(ItemInfo info, View view) {
-        return getButtonType(info, view);
-    }
-
-    private int getButtonType(ItemInfo info, View view) {
-        // CaretLauncher: no RECONFIGURE for a widget (its settings are in its long-press menu; a
-        // widget has no uninstall target below), and no predicted items.
-
-        Boolean uninstallDisabled = mUninstallDisabledCache.get(info.user);
-        if (uninstallDisabled == null) {
-            UserManager userManager =
-                    (UserManager) getContext().getSystemService(Context.USER_SERVICE);
-            Bundle restrictions = userManager.getUserRestrictions(info.user);
-            uninstallDisabled = restrictions.getBoolean(UserManager.DISALLOW_APPS_CONTROL, false)
-                    || restrictions.getBoolean(UserManager.DISALLOW_UNINSTALL_APPS, false);
-            mUninstallDisabledCache.put(info.user, uninstallDisabled);
-        }
-        // Cancel any pending alarm and set cache expiry after some time
-        mCacheExpireAlarm.setAlarm(CACHE_EXPIRE_TIMEOUT);
-        mCacheExpireAlarm.setOnAlarmListener(this);
-        if (uninstallDisabled) {
-            return INVALID;
-        }
-        // CaretLauncher: no private space (Flags.enablePrivateSpace).
-
-        if (info instanceof ItemInfoWithIcon) {
-            ItemInfoWithIcon iconInfo = (ItemInfoWithIcon) info;
-            if ((iconInfo.runtimeStatusFlags & FLAG_SYSTEM_MASK) != 0
-                    && (iconInfo.runtimeStatusFlags & FLAG_SYSTEM_NO) == 0) {
-                return INVALID;
-            }
-        }
-        if (getUninstallTarget(getContext(), info) == null) {
-            return INVALID;
-        }
-        return UNINSTALL;
+        return supportsDrop(info) ? UNINSTALL : INVALID;
     }
 
     /**
@@ -215,24 +129,22 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
 
     @Override
     public void completeDrop(final DragObject d) {
-        ComponentName target = performDropAction(getViewUnderDrag(d.dragInfo), d.dragInfo);
-        mDropTargetHandler.onSecondaryTargetCompleteDrop(target, d);
-    }
-
-    private View getViewUnderDrag(ItemInfo info) {
-        return mDropTargetHandler.getViewUnderDrag(info);
+        ComponentName target = performDropAction(d.dragInfo);
+        if (d.dragSource instanceof DeferredOnComplete deferred) {
+            if (target != null) {
+                deferred.mPackageName = target.getPackageName();
+                mLauncher.addEventCallback(EVENT_RESUMED, deferred::onLauncherResume);
+            } else {
+                deferred.sendFailure();
+            }
+        }
     }
 
     /**
      * Performs the drop action and returns the target component for the dragObject or null if
      * the action was not performed.
      */
-    protected ComponentName performDropAction(View view, ItemInfo info) {
-        return performDropAction(view, info, mCurrentAccessibilityAction);
-    }
-
-    private ComponentName performDropAction(View view, ItemInfo info, int action) {
-        // CaretLauncher: no RECONFIGURE.
+    private ComponentName performDropAction(ItemInfo info) {
         return performUninstall(getContext(), getUninstallTarget(getContext(), info), info);
     }
 
@@ -244,7 +156,7 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
             ItemInfo info) {
         if (cn == null) {
             // CaretLauncher: no toast (uninstall_system_app_text), as the button is only shown for
-            // the items with an uninstall target (getButtonType).
+            // the items with an uninstall target (supportsDrop).
             return null;
         }
         try {
@@ -264,7 +176,7 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
     @Override
     public void onAccessibilityDrop(View view, ItemInfo item, int action) {
         // CaretLauncher: no logging (doLog).
-        performDropAction(view, item, action);
+        performDropAction(item);
     }
 
     /**
@@ -285,7 +197,7 @@ public class SecondaryDropTarget extends ButtonDropTarget implements OnAlarmList
         }
 
         @Override
-        public void onDropCompleted(View target, DragObject d,
+        public void onDropCompleted(@Nullable View target, DragObject d,
                 boolean success) {
             mDragObject = d;
         }

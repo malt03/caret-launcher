@@ -51,7 +51,7 @@ import java.util.function.Predicate;
 /**
  * Provides data for the popup menu that appears after long-clicking on apps.
  *
- * <p>Stand-in for Launcher3's PopupDataProvider (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's PopupDataProvider (android-17.0.0_r2), made from
  * PopupDataProvider.java by deleting what CaretLauncher does not have (Dagger and BgDataModel);
  * changes are marked with "CaretLauncher:".
  *

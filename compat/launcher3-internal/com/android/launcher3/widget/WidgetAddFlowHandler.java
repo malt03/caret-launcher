@@ -42,7 +42,7 @@ import com.android.launcher3.util.PendingRequestArgs;
 /**
  * Utility class to handle app widget add flow.
  *
- * <p>Stand-in for Launcher3's WidgetAddFlowHandler (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's WidgetAddFlowHandler (android-17.0.0_r2), made from
  * WidgetAddFlowHandler.java; changes are marked with "CaretLauncher:". The Launcher stand-in is not
  * an Activity and has no LauncherWidgetHolder, so the bind and configure activities are started
  * here as LauncherWidgetHolder does.

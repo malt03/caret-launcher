@@ -27,7 +27,6 @@ import com.android.launcher3.LauncherModel
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.Utilities
 import com.android.launcher3.celllayout.CellPosMapper
-import com.android.launcher3.config.FeatureFlags
 import com.android.launcher3.model.BgDataModel.Callbacks
 import com.android.launcher3.model.BgDataModel.ModificationSource
 import com.android.launcher3.model.IModelWriter.ChangeLog
@@ -44,7 +43,7 @@ import java.util.function.Consumer
 import java.util.function.Predicate
 
 /**
- * Stand-in for Launcher3's ModelWriter (android-17.0.0_r1), made from ModelWriter.kt; changes are
+ * Stand-in for Launcher3's ModelWriter (android-17.0.0_r2), made from ModelWriter.kt; changes are
  * marked with "CaretLauncher:". The folders are FolderInfo (no CollectionInfo) and the widget host
  * is the platform AppWidgetHost (no LauncherWidgetHolder).
  */
@@ -317,7 +316,6 @@ open class ModelWriter(
             // check all the data is consistent
             if (
                 !Utilities.IS_DEBUG_DEVICE &&
-                    !FeatureFlags.IS_STUDIO_BUILD &&
                     modelItem is WorkspaceItemInfo &&
                     item is WorkspaceItemInfo
             ) {

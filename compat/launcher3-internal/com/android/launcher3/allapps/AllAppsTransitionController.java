@@ -29,13 +29,11 @@ import static com.android.launcher3.states.StateAnimationConfig.ANIM_VERTICAL_PR
 import android.animation.Animator;
 import android.animation.ObjectAnimator;
 import android.util.FloatProperty;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.animation.Interpolator;
 
 import androidx.annotation.FloatRange;
 
-import com.android.launcher3.Flags;
 import com.android.launcher3.Launcher;
 import com.android.launcher3.LauncherState;
 import com.android.launcher3.anim.AnimatedFloat;
@@ -58,7 +56,7 @@ import com.google.android.msdl.data.model.MSDLToken;
  * closer to top or closer to the page indicator.
  */
 /**
- * Stand-in for Launcher3's AllAppsTransitionController (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's AllAppsTransitionController (android-17.0.0_r2), made from
  * AllAppsTransitionController.java by deleting the scrim, the alphas, the device profile changes,
  * the system UI, the header scale and the all apps search's back animation; changes are marked
  * with "CaretLauncher:". The progress places CaretLauncher's search field and the all apps sheet
@@ -237,16 +235,10 @@ public class AllAppsTransitionController
         // (performSwipeThresholdHaptic).
         if (ALL_APPS.equals(toState) && mLauncher.isInState(NORMAL)
                 && !config.isUserControlled()) {
-            if (Flags.msdlFeedback()) {
-                if (config.isUserControlled()) {
-                    mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
-                } else {
-                    mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS);
-                }
+            if (config.isUserControlled()) {
+                mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
             } else {
-                // CaretLauncher: the host's sheet.
-                mHost.getAppsView().performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,
-                        HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS);
             }
         }
     }
@@ -306,11 +298,6 @@ public class AllAppsTransitionController
      * user controlled animation, which a swipe that closes the list plays too.
      */
     public void performSwipeThresholdHaptic() {
-        if (Flags.msdlFeedback()) {
-            mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
-        } else {
-            mHost.getAppsView().performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY,
-                    HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
-        }
+        mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
     }
 }

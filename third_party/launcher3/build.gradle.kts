@@ -44,6 +44,8 @@ dependencies {
     implementation(libs.dagger)
     ksp(libs.dagger.compiler)
     api(project(":widgetpicker"))
+    // Launcher3 static_libs: launcher3-composelib-components (the page indicator and its arrows).
+    api(project(":launchercomposelib"))
     api(project(":launcher3-compat"))
     api(project(":iconloaderlib"))
     api(project(":msdllib"))

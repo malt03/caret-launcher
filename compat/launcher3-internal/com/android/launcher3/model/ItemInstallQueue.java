@@ -49,7 +49,7 @@ import java.util.stream.Stream;
 /**
  * Class to maintain a queue of pending items to be added to the workspace.
  *
- * <p>Stand-in for Launcher3's ItemInstallQueue (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's ItemInstallQueue (android-17.0.0_r2), made from
  * ItemInstallQueue.java by deleting Dagger and the undo snackbar; changes are marked with
  * "CaretLauncher:".
  */

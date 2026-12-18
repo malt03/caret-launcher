@@ -34,7 +34,7 @@ import com.android.launcher3.util.ItemInfoMatcher
 /**
  * Factory for creating model tasks to handle various package events
  *
- * Stand-in for Launcher3's PackageTaskFactory (android-17.0.0_r1), made from PackageTaskFactory.kt
+ * Stand-in for Launcher3's PackageTaskFactory (android-17.0.0_r2), made from PackageTaskFactory.kt
  * by deleting the shortcuts with a web UI; changes are marked with "CaretLauncher:".
  */
 object PackageTaskFactory {

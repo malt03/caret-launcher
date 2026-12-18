@@ -34,7 +34,7 @@ import java.util.function.Predicate
 /**
  * Interface representing a container which can bind Launcher items with some utility methods
  *
- * Stand-in for Launcher3's LauncherBindableItemsContainer (android-17.0.0_r1). CaretLauncher: no app
+ * Stand-in for Launcher3's LauncherBindableItemsContainer (android-17.0.0_r2). CaretLauncher: no app
  * pairs and no pending widgets; the model's updates never move an item, so there is nothing to
  * rebind ([updateContainerItems] returns an empty set; no getCellInfoForView).
  */
@@ -84,6 +84,9 @@ fun interface LauncherBindableItemsContainer {
      * will stop the iteration and return that view.
      */
     fun mapOverItems(op: ItemOperator): View?
+
+    /** Removes the provided [item] from UI */
+    fun bindItemRemoved(item: ItemInfo) {}
 
     fun interface ItemOperator {
 

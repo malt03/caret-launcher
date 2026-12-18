@@ -3,7 +3,7 @@ package com.android.launcher3;
 /**
  * Stand-in for the aconfig-generated com.android.launcher3.Flags.
  *
- * Values follow AOSP build/release at android-17.0.0_r1: release config cp1a inherits bp4a.
+ * Values follow AOSP build/release at android-17.0.0_r2: release config cp1a inherits bp4a.
  * Flags without a value there use the declaration default (disabled).
  * Add a method here only when code in third_party/ needs it.
  */
@@ -132,6 +132,41 @@ public final class Flags {
 
     /** Not set in bp4a / cp1a: declaration default (disabled). */
     public static boolean modelRepository() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean widgetConfigThenAdd() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableFocusRings() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableDesktopWorkProfileEducationCard() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableIndividualHwLayersOnSwipe() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableComposePageIndicator() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableBlurForComposeMenus() {
+        return false;
+    }
+
+    /** Not set in cp1a (android-17.0.0_r2): declaration default (disabled). */
+    public static boolean enableAutohiddenDesktopTaskbarInsetsFix() {
         return false;
     }
 }

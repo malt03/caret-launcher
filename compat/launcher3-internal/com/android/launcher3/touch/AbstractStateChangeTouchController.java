@@ -47,7 +47,7 @@ import com.android.launcher3.util.TouchController;
  * TouchController for handling state changes
  */
 /**
- * Stand-in for Launcher3's AbstractStateChangeTouchController (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's AbstractStateChangeTouchController (android-17.0.0_r2), made from
  * AbstractStateChangeTouchController.java by deleting the logs, the trackpad, the mouse, the
  * desktop and the all apps overscroll; changes are marked with "CaretLauncher:".
  *
@@ -80,6 +80,8 @@ public abstract class AbstractStateChangeTouchController
     // Ratio of transition process [0, 1] to drag displacement (px)
     protected float mProgressMultiplier;
     // CaretLauncher: no trackpad (mIsTrackpadReverseScroll).
+    // CaretLauncher: no desktop; mIsDesktop stays false.
+    protected boolean mIsDesktop;
 
     private boolean mNoIntercept;
     // CaretLauncher: no logs (mIsLogContainerSet).
@@ -88,10 +90,16 @@ public abstract class AbstractStateChangeTouchController
     private boolean mCanBlockFling;
     // CaretLauncher: no all apps overscroll (mAllAppsOvershootStarted).
 
-    public AbstractStateChangeTouchController(Launcher l, SingleAxisSwipeDetector.Direction dir) {
+    public AbstractStateChangeTouchController(
+            Launcher l, SingleAxisSwipeDetector.Direction dir) {
+        this(l, dir, /* ignoreMouseDrag= */ false);
+    }
+
+    public AbstractStateChangeTouchController(
+            Launcher l, SingleAxisSwipeDetector.Direction dir, boolean ignoreMouseDrag) {
         mLauncher = l;
         // CaretLauncher: the Launcher stand-in is not a Context.
-        mDetector = new SingleAxisSwipeDetector(l.asContext(), this, dir);
+        mDetector = new SingleAxisSwipeDetector(l.asContext(), this, dir, ignoreMouseDrag);
         mSwipeDirection = dir;
         mHoldThreshold = HOLD_THRESHOLD_DP
                 * l.asContext().getResources().getDisplayMetrics().density;
@@ -345,8 +353,7 @@ public abstract class AbstractStateChangeTouchController
             }
         } else {
             // Let the state manager know that the animation didn't go to the target state,
-            // but don't cancel ourselves (we already clean up when the animation completes).
-            mCurrentAnimation.getTarget().removeListener(mClearStateOnCancelListener);
+            // but keep our cancel listener attached for external cancellations during settle.
             // CaretLauncher: only the success listeners (the state's end) are told, as the
             // dispatchOnStart that lets the controller play again does not follow (the state does
             // not change to mToState).

@@ -57,7 +57,7 @@ list_files() { # $1 = root, $2 = path
 # A file that is gone at the new tag may have moved: names of files with the same name.
 moved_to() { # $1 = path
     (cd "$work/theirs" && find . -type f -name "$(basename "$1")" -not -path './.git/*' \
-        | sed 's|^\./||' | head -5 | paste -sd ' ' -)
+        | sed 's|^\./||' | sed -n '1,5p' | paste -sd ' ' -)
 }
 
 # Runs git merge-file; 0 = clean, 1-127 = conflicts (count), >= 128 = error.

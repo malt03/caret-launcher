@@ -59,7 +59,7 @@ import kotlin.math.min
 /**
  * Activity to show pin widget dialog.
  *
- * Stand-in for Launcher3's AddItemActivity (android-17.0.0_r1), made from AddItemActivity.kt by
+ * Stand-in for Launcher3's AddItemActivity (android-17.0.0_r2), made from AddItemActivity.kt by
  * deleting the logging; changes are marked with "CaretLauncher:". The widget host is the platform
  * AppWidgetHost with the home screen's id (no LauncherWidgetHolder), which starts the bind dialog
  * as LauncherWidgetHolder does.

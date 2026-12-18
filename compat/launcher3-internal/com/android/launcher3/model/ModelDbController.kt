@@ -42,7 +42,7 @@ import java.util.concurrent.atomic.AtomicInteger
  * Utility class which maintains an instance of Launcher database and provides utility methods
  * around it.
  *
- * Stand-in for Launcher3's ModelDbController (android-17.0.0_r1), made from ModelDbController.kt by
+ * Stand-in for Launcher3's ModelDbController (android-17.0.0_r2), made from ModelDbController.kt by
  * deleting Dagger, the restore, the empty database flag, the default layout, the database for each
  * grid and its migration (attemptMigrateDb), and the ghost widget cleanup; changes are marked with
  * "CaretLauncher:". The app's database ([openHelper]) holds the favorites table among its other
@@ -58,6 +58,8 @@ class ModelDbController(
     // CaretLauncher: no Dagger.
     private val userCache: UserCache = UserCache.INSTANCE.get(context)
 
+    // CaretLauncher: android-17.0.0_r1's createDbIfNotExists, called before each use of the database,
+    // in place of r2's lazily opened DatabaseHelper; it reads the item ids.
     @Synchronized
     private fun createDbIfNotExists() {
         // CaretLauncher: the app's database is opened once; no restore task or empty database flag.

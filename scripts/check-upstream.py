@@ -13,6 +13,8 @@ Reads the ```upstream block of <dir>/UPSTREAM.md:
       upstream diff is printed, so a person can carry the change over.
   values_root=<upstream res dir>            (in this block's repo)
   values_root=<repo url> <upstream res dir> (in another repo, at the same tag)
+  values_root=... @<tag>                    (at <tag> instead, also with --to: for a root that
+                                             upstream no longer has in source at the recorded tag)
       Where the values extracted into <res_dir>/values*/ come from (a later root overrides an
       earlier one, as quickstep/res overrides res in the Launcher3QuickStep build). Every name there is compared
       with the upstream value in every qualifier (values, values-v31, values-night, ...): a value
@@ -148,8 +150,10 @@ def upstream_values(entries, tag):
     roots = []
     for v in entries.get('values_root', []):
         parts = v.split()
+        # A trailing @<tag> pins the root to that tag (see the usage above).
+        at = parts.pop()[1:] if parts[-1].startswith('@') else tag
         repo, path = (entries['repo'][0], parts[0]) if len(parts) == 1 else parts
-        roots.append(os.path.join(fetch(repo, tag), path))
+        roots.append(os.path.join(fetch(repo, at), path))
     # Later roots override earlier ones, as resource overlays do (quickstep/res over res). A
     # value behind a resource feature flag overrides only when the flag is on in the release.
     merged = {}

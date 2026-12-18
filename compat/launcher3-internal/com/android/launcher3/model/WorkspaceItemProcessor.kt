@@ -65,7 +65,7 @@ import com.android.launcher3.widget.WidgetManagerHelper
  * This class processes each of those items: App Shortcuts, Widgets, Folders, etc., one at a time.
  */
 /**
- * Stand-in for Launcher3's WorkspaceItemProcessor (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's WorkspaceItemProcessor (android-17.0.0_r2), made from
  * WorkspaceItemProcessor.kt by deleting the restore (restored, archived and installing items and
  * widgets), the install sessions, the app pairs, the home screen files, the custom and pending
  * widgets, the automation indicator, the safe mode and the bulk icon requests' preloaded items;

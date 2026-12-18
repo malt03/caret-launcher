@@ -40,7 +40,7 @@ import kotlin.math.abs
 /**
  * Responsible for managing widget's size, evaluating and performing the resize operations.
  *
- * Stand-in for Launcher3's ResizeManager (android-17.0.0_r1); changes are marked with
+ * Stand-in for Launcher3's ResizeManager (android-17.0.0_r2); changes are marked with
  * "CaretLauncher:". CaretLauncher: the two panels are the all apps list and the home screen, so
  * there is no paired CellLayout to dim (handleInvalidResizeForTwoPanelUi); there are no pending
  * widget views and no stats logging. The widget's spans come from the home screen
@@ -159,6 +159,13 @@ class ResizeManager(
     fun beginResizeSession(horizontal: Edge?, vertical: Edge?) {
         resizeSession.apply {
             val rect = getCurrentWidgetBounds()
+            val wlp = widgetView.layoutParams as? CellLayoutLayoutParams
+            if (wlp != null) {
+                baselineSpanX = wlp.cellHSpan
+                baselineSpanY = wlp.cellVSpan
+            }
+            lastFailureReason = ResizeFailureReason.NONE
+
             // Initialize the base bounds on which all the deltas will be applied.
             baselineXRange.set(rect.left, rect.right)
             baselineYRange.set(rect.top, rect.bottom)
@@ -246,7 +253,18 @@ class ResizeManager(
     fun endResizeSession(horizontal: Edge?, vertical: Edge?, totalDragAmount: Offset) {
         val deltaX = totalDragAmount.x.toInt()
         val deltaY = totalDragAmount.y.toInt()
+        val oldSpanX = resizeSession.baselineSpanX
+        val oldSpanY = resizeSession.baselineSpanY
+
         resizeWidgetIfNeeded(horizontal, vertical, deltaX, deltaY, commit = true)
+
+        val wlp = widgetView.layoutParams as? CellLayoutLayoutParams
+        if (wlp != null) {
+            val success = wlp.cellHSpan != oldSpanX || wlp.cellVSpan != oldSpanY
+            val failureReason =
+                if (success) ResizeFailureReason.NONE else resizeSession.lastFailureReason
+            resizeListener?.onResizeResult(success, wlp.cellHSpan, wlp.cellVSpan, failureReason)
+        }
 
         val xThreshold = cellLayout.cellWidthWithBorderSpace(deviceProfile).toFloat()
         val yThreshold = cellLayout.cellHeightWithBorderSpace(deviceProfile).toFloat()
@@ -366,6 +384,22 @@ class ResizeManager(
                 resizeSession.directionVector[DIRECTION_VERTICAL]
         }
 
+        val hasSpanChange = hSpanDelta != 0 || vSpanDelta != 0
+
+        if (!hasSpanChange) {
+            val isAtGridBoundary =
+                (horizontal == Edge.Left && wlp.cellX == 0) ||
+                    (horizontal == Edge.Right && wlp.cellX + wlp.cellHSpan == cellLayout.countX) ||
+                    (vertical == Edge.Top && wlp.cellY == 0) ||
+                    (vertical == Edge.Bottom && wlp.cellY + wlp.cellVSpan == cellLayout.countY)
+            resizeSession.lastFailureReason =
+                if (isAtGridBoundary) {
+                    ResizeFailureReason.GRID_LIMIT
+                } else {
+                    ResizeFailureReason.WIDGET_LIMIT
+                }
+        }
+
         // CaretLauncher: no pending widget views (PendingAppWidgetHostView).
         if (
             cellLayout.createAreaForResize(
@@ -388,6 +422,9 @@ class ResizeManager(
             if (!commit) {
                 widgetView.updateSizeRanges(spanX, spanY)
             }
+            resizeSession.lastFailureReason = ResizeFailureReason.NONE
+        } else if (hasSpanChange) {
+            resizeSession.lastFailureReason = ResizeFailureReason.COLLISION
         }
 
         widgetView.requestLayout()
@@ -407,7 +444,7 @@ class ResizeManager(
      * further resizing down in the given direction.
      */
     fun canShrink(inHorizontalDirection: Boolean): Boolean {
-        val wlp = widgetView.layoutParams as CellLayoutLayoutParams
+        val wlp = widgetView.layoutParams as? CellLayoutLayoutParams ?: return false
 
         return if (inHorizontalDirection) {
             wlp.cellHSpan > resizeConstraints.minHSpan
@@ -427,7 +464,7 @@ class ResizeManager(
             "Can resize in only one direction"
         }
 
-        val lp = widgetView.layoutParams as CellLayoutLayoutParams
+        val lp = widgetView.layoutParams as? CellLayoutLayoutParams ?: return false
         val cellX = if (lp.useTmpCoords) lp.tmpCellX else lp.cellX
         val cellY = if (lp.useTmpCoords) lp.tmpCellY else lp.cellY
 
@@ -519,6 +556,9 @@ class ResizeManager(
         val lastDirectionVector = IntArray(2)
         val tempRange1 = AppWidgetResizeFrame.IntRange()
         val tempRange2 = AppWidgetResizeFrame.IntRange()
+        var baselineSpanX = 0
+        var baselineSpanY = 0
+        var lastFailureReason = ResizeFailureReason.NONE
 
         // Snapshot of frame's position at beginning of a resize. When you drag an edge, the delta
         // is applied with this as baseline point.
@@ -535,6 +575,9 @@ class ResizeManager(
             runningVInc = 0
             deltaXAddOn = 0f
             deltaYAddOn = 0f
+            baselineSpanX = 0
+            baselineSpanY = 0
+            lastFailureReason = ResizeFailureReason.NONE
             lastDirectionVector.set(DIRECTION_NONE, DIRECTION_NONE)
             directionVector.set(DIRECTION_NONE, DIRECTION_NONE)
         }
@@ -564,5 +607,20 @@ class ResizeManager(
     interface ResizeListener {
         /** Indicates that bounds were changed for resize frame. */
         fun onNewResizeRequest(bounds: Rect)
+
+        /** Indicates the outcome of a committed resize attempt. */
+        fun onResizeResult(
+            success: Boolean,
+            spanX: Int,
+            spanY: Int,
+            failureReason: ResizeFailureReason,
+        ) {}
+    }
+
+    enum class ResizeFailureReason {
+        NONE,
+        GRID_LIMIT,
+        WIDGET_LIMIT,
+        COLLISION,
     }
 }

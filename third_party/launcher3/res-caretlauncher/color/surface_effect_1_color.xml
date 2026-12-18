@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CaretLauncher: dynamiccolors' customColorSurfaceEffect1 is the framework's private
+  color/system_surface_effect_1_light (#8AFAF8FE by default, set by the system's theme): the neutral
+  tone 98 (system_surface_bright_light's) at its alpha.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@android:color/system_neutral1_500" android:alpha="0.54" android:lStar="98" />
+</selector>

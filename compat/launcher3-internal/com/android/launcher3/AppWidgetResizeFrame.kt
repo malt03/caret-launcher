@@ -29,6 +29,7 @@ import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
 import com.android.launcher3.widget.resize.AppWidgetResizeFrameCompose
 
+/** Base class for the resize frame displayed around a widget. */
 abstract class AppWidgetResizeFrameBase(
     context: Context,
     attrs: AttributeSet? = null,
@@ -56,15 +57,8 @@ abstract class AppWidgetResizeFrameBase(
     }
 }
 
-/**
- * Stand-in for Launcher3's AppWidgetResizeFrame (android-17.0.0_r1).
- *
- * CaretLauncher: only [IntRange] and [showForWidget]'s Compose path are kept. The View frame is the
- * one Flags.fixWidgetSinglePtrResize replaces, and the flag is enabled in the release config, so
- * Launcher3 shows [AppWidgetResizeFrameCompose].
- */
-class AppWidgetResizeFrame private constructor() {
-
+class AppWidgetResizeFrame {
+    /** A mutable class for describing the range of two int values. */
     class IntRange {
         var start: Int = 0
         var end: Int = 0
@@ -167,8 +161,6 @@ class AppWidgetResizeFrame private constructor() {
                 if (widget == null || widget.parent == null) return
                 // CaretLauncher: CellLayout.mActivity
                 val activityContext = ActivityContext.lookupContext(cellLayout.context)
-
-                // CaretLauncher: Flags.fixWidgetSinglePtrResize() is enabled in the release.
                 AppWidgetResizeFrameCompose.show(activityContext, widget, cellLayout)
             } finally {
                 Trace.endSection()

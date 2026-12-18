@@ -33,7 +33,7 @@ import java.util.function.Predicate
 /**
  * Class with utility methods and properties for running a LauncherModel Task
  *
- * Stand-in for Launcher3's ModelTaskController (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's ModelTaskController (android-17.0.0_r2), made from
  * ModelTaskController.kt by deleting Dagger, the extra items, the widgets model and the incremental
  * downloads; changes are marked with "CaretLauncher:".
  */

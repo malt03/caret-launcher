@@ -13,4 +13,11 @@
     <color name="materialColorPrimary">@android:color/system_primary_dark</color>
     <color name="materialColorTertiaryContainer">@android:color/system_tertiary_container_dark</color>
     <color name="materialColorOnTertiaryContainer">@android:color/system_on_tertiary_container_dark</color>
+    <color name="materialColorOnPrimary">@android:color/system_on_primary_dark</color>
+    <color name="materialColorOutline">@android:color/system_outline_dark</color>
+    <color name="materialColorSecondary">@android:color/system_secondary_dark</color>
+    <color name="materialColorSecondaryContainer">@android:color/system_secondary_container_dark</color>
+    <color name="materialColorOnSecondaryContainer">@android:color/system_on_secondary_container_dark</color>
+    <!-- Launcher3 res/values-night/colors.xml: util/BlurBackgroundHelper.kt -->
+    <color name="blur_shade_panel_fallback">@android:color/system_accent2_800</color>
 </resources>

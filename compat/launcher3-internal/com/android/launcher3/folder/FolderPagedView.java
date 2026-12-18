@@ -51,7 +51,7 @@ import com.android.launcher3.graphics.PathWrapper;
 import com.android.launcher3.keyboard.ViewGroupFocusHelper;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
-import com.android.launcher3.pageindicators.PageIndicatorDots;
+import com.android.launcher3.pageindicators.PageIndicator;
 import com.android.launcher3.util.LauncherBindableItemsContainer.ItemOperator;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.views.ActivityContext;
@@ -65,7 +65,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
- * Stand-in for Launcher3's FolderPagedView (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's FolderPagedView (android-17.0.0_r2), made from
  * FolderPagedView.java by deleting what CaretLauncher does not use (the view cache, app pairs, the
  * folder name in the footer, the checks for low-res icons, accessibility descriptions of the
  * folder); changes are marked with "CaretLauncher:". As in Launcher3, the folder has pages of
@@ -73,7 +73,7 @@ import java.util.stream.Collectors;
  * footer, and each page is a {@link CellLayout} that holds its icons in a
  * {@link ShortcutAndWidgetContainer}.
  */
-public class FolderPagedView extends PagedView<PageIndicatorDots> implements ClipPathView {
+public class FolderPagedView extends PagedView<View> implements ClipPathView {
 
     private static final String TAG = "FolderPagedView";
 
@@ -338,7 +338,9 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
     @Override
     protected void onScrollChanged(int l, int t, int oldl, int oldt) {
         super.onScrollChanged(l, t, oldl, oldt);
-        if (mMaxScroll > 0) mPageIndicator.setScroll(l, mMaxScroll);
+        if (mMaxScroll > 0 && mPageIndicator instanceof PageIndicator) {
+            ((PageIndicator) mPageIndicator).setScroll(l, mMaxScroll);
+        }
     }
 
     /**
@@ -496,6 +498,7 @@ public class FolderPagedView extends PagedView<PageIndicatorDots> implements Cli
     }
 
     public String getAccessibilityDescription() {
+        // CaretLauncher: no home screen files (HomeScreenFilesUtils.isFeatureEnabled).
         return getContext().getString(R.string.folder_opened, mGridCountX, mGridCountY);
     }
 

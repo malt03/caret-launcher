@@ -120,16 +120,17 @@ data class GridSpec(
                 res.getDimensionPixelSize(R.dimen.search_bar_margin_vertical) * 2
             val page = minHeightPx - bar - paddingPx * 2
             val rows = max(page / minCellHeightPx, 1)
+            val (iconTextSizeSp, allAppsCellHeightDp) = r1DisplayOptionSizes(idp)
             val labels = labels(
-                context, iconSizePx, idp.iconTextSize[INDEX_DEFAULT], minCellHeightPx,
+                context, iconSizePx, iconTextSizeSp, minCellHeightPx,
                 itemsLabelHidden ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden,
             )
             return GridSpec(
                 columns = idp.numColumns,
                 rows = rows,
                 iconSizePx = iconSizePx,
-                iconTextSizeSp = idp.iconTextSize[INDEX_DEFAULT],
-                allAppsCellHeightPx = ResourceUtils.pxFromDp(idp.allAppsCellSize[INDEX_DEFAULT].y, metrics),
+                iconTextSizeSp = iconTextSizeSp,
+                allAppsCellHeightPx = ResourceUtils.pxFromDp(allAppsCellHeightDp, metrics),
                 folderColumns = idp.numFolderColumns[INDEX_DEFAULT],
                 folderRows = idp.numFolderRows[INDEX_DEFAULT],
                 homePaddingPx = paddingPx,
@@ -145,6 +146,22 @@ data class GridSpec(
         }
 
         private class Labels(val textSizePx: Int, val drawablePaddingPx: Int)
+
+        /**
+         * The icons' text size (sp) and the all apps cell height (dp) that android-17.0.0_r1's
+         * InvariantDeviceProfile interpolated from the display options of device_profiles.xml
+         * (iconTextSize, allAppsCellHeight). android-17.0.0_r2 dropped both from the display
+         * options (the responsive grid's specs give them), so until the home screen moves to the
+         * responsive grid (Tex-zlnr) they are r1's values for the grid: exact for the 3 and 4 column
+         * grids (every display option has 13sp and 104dp) and the 6 column ones (14sp, 142dp), and
+         * Large Phone's for the 5 column grid (14.4sp; r1 interpolated it with Shorter Stubby's
+         * 13sp, so phones far from Large Phone had slightly smaller text).
+         */
+        private fun r1DisplayOptionSizes(idp: InvariantDeviceProfile): Pair<Float, Float> = when {
+            idp.numColumns >= 6 -> 14f to 142f
+            idp.numColumns == 5 -> 14.4f to 104f
+            else -> 13f to 104f
+        }
 
         /**
          * WorkspaceProfileNonResponsiveFactory: the names' text size and their space below the

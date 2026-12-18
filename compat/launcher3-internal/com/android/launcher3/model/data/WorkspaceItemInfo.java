@@ -37,7 +37,7 @@ import com.android.launcher3.util.ContentWriter;
 /**
  * Represents a launchable icon on the workspaces and in folders.
  *
- * <p>Stand-in for Launcher3's WorkspaceItemInfo (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's WorkspaceItemInfo (android-17.0.0_r2), made from
  * WorkspaceItemInfo.java by deleting what CaretLauncher does not have (restore and
  * install status, promise icons, archived apps, bubbles and private space); changes are marked
  * with "CaretLauncher:".
@@ -157,6 +157,8 @@ public class WorkspaceItemInfo extends ItemInfoWithIcon {
 
         // CaretLauncher: no person keys; ApiWrapper.getPersons is empty outside the system image
         // (ShortcutInfo.getPersons is not public).
+        runtimeStatusFlags &= ~FLAG_DISABLED_NOT_AVAILABLE;
+        runtimeStatusFlags &= ~FLAG_SHOW_DOWNLOAD_PROGRESS_MASK;
     }
 
     /**

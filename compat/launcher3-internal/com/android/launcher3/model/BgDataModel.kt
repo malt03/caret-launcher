@@ -47,7 +47,7 @@ import java.util.function.Predicate
  * All the static data should be accessed on the background thread, A lock should be acquired on
  * this object when accessing any data from this model.
  *
- * Stand-in for Launcher3's BgDataModel (android-17.0.0_r1), made from BgDataModel.kt by deleting
+ * Stand-in for Launcher3's BgDataModel (android-17.0.0_r2), made from BgDataModel.kt by deleting
  * Dagger, the dump, the widgets model, the extra items, the deep shortcut counts, the string cache
  * and the repository; changes are marked with "CaretLauncher:". Used on the model thread
  * (Executors.MODEL_EXECUTOR), as in Launcher3.
@@ -78,8 +78,11 @@ class BgDataModel {
     fun removeItems(context: Context, items: List<ItemInfo>, owner: ModificationSource) {
         mutableWorkspaceData.modifyItems { items.forEach { remove(it.id) } }
 
+        // CaretLauncher: android.content.pm.Flags is not in the SDK; takes the
+        // enablePendingRestoreShortcutSyncSuppression path, which keeps unpinning removed shortcuts.
         items
             .asSequence()
+            .filter { it.itemType == ITEM_TYPE_DEEP_SHORTCUT }
             .map { it.user }
             .distinct()
             .forEach { updateShortcutPinnedState(context, it) }

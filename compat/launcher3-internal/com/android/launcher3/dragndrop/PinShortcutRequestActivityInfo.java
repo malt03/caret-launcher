@@ -41,7 +41,7 @@ import java.util.function.Supplier;
  * Extension of ShortcutConfigActivityInfo to be used in the confirmation prompt for pin item
  * request.
  *
- * <p>Stand-in for Launcher3's PinShortcutRequestActivityInfo (android-17.0.0_r1): what the widget
+ * <p>Stand-in for Launcher3's PinShortcutRequestActivityInfo (android-17.0.0_r2): what the widget
  * picker's list shows. CaretLauncher: pin requests are not handled yet, so the shortcut cannot be
  * added from it (no createWorkspaceItemInfo or startConfigActivity, which take
  * PinRequestHelper and the launcher states).

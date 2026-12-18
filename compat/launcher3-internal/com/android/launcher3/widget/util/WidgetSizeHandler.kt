@@ -15,7 +15,7 @@
  */
 
 /*
- * Modified for CaretLauncher: WidgetSizeHandler.kt (android-17.0.0_r1) without the hotseat's QSB
+ * Modified for CaretLauncher: WidgetSizeHandler.kt (android-17.0.0_r2) without the hotseat's QSB
  * widget and its theme preference; changes are marked with "CaretLauncher:".
  * See docs/launcher3-porting.md and third_party/launcher3/UPSTREAM.md.
  */
@@ -24,6 +24,7 @@ package com.android.launcher3.widget.util
 
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY
 import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES
 import android.content.Context
 import android.graphics.Rect
@@ -82,11 +83,13 @@ constructor(
             val sizeOptions = widgetSizeOptionsProvider.invoke()
             val widgetOptions = widgetManager.getAppWidgetOptions(widgetId)
             if (
-                (sizeOptions.getWidgetSizeList() != widgetOptions.getWidgetSizeList()) ||
-                    (sizeOptions.getBoolean(MONO_THEME_ENABLED) !=
-                        widgetOptions.getBoolean(MONO_THEME_ENABLED)) ||
-                    (sizeOptions.getBoolean(USE_DISABLED_PREVIEW_WHEN_MASKED) !=
-                        widgetOptions.getBoolean(USE_DISABLED_PREVIEW_WHEN_MASKED))
+                sizeOptions.isDifferentFrom(
+                    widgetOptions,
+                    { getWidgetSizeList() },
+                    { getBoolean(MONO_THEME_ENABLED) },
+                    { getBoolean(USE_DISABLED_PREVIEW_WHEN_MASKED) },
+                    { getInt(OPTION_APPWIDGET_HOST_CATEGORY) },
+                )
             )
                 widgetManager.updateAppWidgetOptions(widgetId, sizeOptions)
         }
@@ -110,7 +113,8 @@ constructor(
     /** Returns the bundle to be used as the default options for a widget with provided size. */
     fun getWidgetSizeOptions(spanX: Int, spanY: Int): Bundle {
         return getWidgetSizeOptionsInternal { profile ->
-            val density = context.resources.displayMetrics.density
+            // Use context of the display that's used for initialising the grid.
+            val density = idp.displayInfo.context.resources.displayMetrics.density
             val widgetSizePx = WidgetSizes.getWidgetSizePx(profile, spanX, spanY)
             SizeF(widgetSizePx.width / density, widgetSizePx.height / density)
         }
@@ -123,6 +127,13 @@ constructor(
         const val USE_DISABLED_PREVIEW_WHEN_MASKED = "useDisabledPreviewWhenMasked"
 
         fun Bundle.getWidgetSizeList() = getParcelableArrayList<SizeF>(OPTION_APPWIDGET_SIZES)
+
+        private fun Bundle.isDifferentFrom(
+            other: Bundle,
+            vararg properties: Bundle.() -> Any?,
+        ): Boolean {
+            return properties.any { prop -> prop(this) != prop(other) }
+        }
 
         /**
          * Returns the min and max widths and heights given a list of sizes, in dp.

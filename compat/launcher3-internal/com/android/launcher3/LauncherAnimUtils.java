@@ -23,16 +23,17 @@ package com.android.launcher3;
 import android.animation.Animator;
 import android.animation.Animator.AnimatorListener;
 import android.animation.AnimatorListenerAdapter;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.util.FloatProperty;
+import android.util.IntProperty;
 import android.util.Property;
 import android.view.View;
 
 import com.android.launcher3.util.MultiScalePropertyFactory;
-import com.android.launcher3.views.ScrimColors;
-import com.android.launcher3.views.ScrimView;
 
 /**
- * Stand-in for Launcher3's LauncherAnimUtils (android-17.0.0_r1), made from LauncherAnimUtils.java
+ * Stand-in for Launcher3's LauncherAnimUtils (android-17.0.0_r2), made from LauncherAnimUtils.java
  * by deleting what CaretLauncher does not use.
  */
 public class LauncherAnimUtils {
@@ -124,19 +125,6 @@ public class LauncherAnimUtils {
 
     public static final FloatProperty<View> VIEW_ALPHA = convert(View.ALPHA);
 
-    public static final Property<ScrimView, ScrimColors> SCRIM_COLORS =
-            new Property<ScrimView, ScrimColors>(ScrimColors.class, "scrimColors") {
-                @Override
-                public void set(ScrimView scrimView, ScrimColors scrimColors) {
-                    scrimView.setScrimColors(scrimColors);
-                }
-
-                @Override
-                public ScrimColors get(ScrimView scrimView) {
-                    return scrimView.getScrimColors();
-                }
-            };
-
     private static FloatProperty<View> convert(Property<View, Float> property) {
         if (property instanceof FloatProperty<View> f) return f;
         return new FloatProperty<>(property.getName()) {
@@ -151,6 +139,22 @@ public class LauncherAnimUtils {
             }
         };
     }
+
+    public static final IntProperty<View> VIEW_BACKGROUND_COLOR =
+            new IntProperty<View>("backgroundColor") {
+                @Override
+                public void setValue(View view, int color) {
+                    view.setBackgroundColor(color);
+                }
+
+                @Override
+                public Integer get(View view) {
+                    if (!(view.getBackground() instanceof ColorDrawable)) {
+                        return Color.TRANSPARENT;
+                    }
+                    return ((ColorDrawable) view.getBackground()).getColor();
+                }
+            };
 
     /**
      * Utility method to create an {@link AnimatorListener} which executes a callback on animation

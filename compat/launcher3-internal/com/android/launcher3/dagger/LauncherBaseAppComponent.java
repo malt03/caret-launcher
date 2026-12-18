@@ -25,10 +25,12 @@ import android.content.Context;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.folder.FolderNameSuggestionLoader;
 import com.android.launcher3.notification.NotificationRepository;
+import com.android.launcher3.util.ApiWrapper;
 import com.android.launcher3.util.ScreenOnTracker;
 import com.android.launcher3.util.SettingsCache;
 import com.android.launcher3.widget.util.WidgetSizeHandler;
 import com.android.launcher3.widgetpicker.WidgetPickerComposeWrapper;
+import com.android.launcher3.widgetpicker.datasource.WidgetCreatorAppPackageProvider;
 
 import dagger.BindsInstance;
 
@@ -38,7 +40,7 @@ import dagger.BindsInstance;
  * This class is not actually annotated as a Dagger component, since it is not used directly as one
  * in Launcher3. Variants should extend this component and add ancillary modules.
  *
- * <p>Stand-in for Launcher3's LauncherBaseAppComponent (android-17.0.0_r1): only the objects the
+ * <p>Stand-in for Launcher3's LauncherBaseAppComponent (android-17.0.0_r2): only the objects the
  * copied code asks for. CaretLauncher: no icons database name or safe mode in the builder.
  */
 public interface LauncherBaseAppComponent {
@@ -52,8 +54,10 @@ public interface LauncherBaseAppComponent {
     }
 
     WidgetPickerComposeWrapper getWidgetPickerComposeWrapper();
+    WidgetCreatorAppPackageProvider getWidgetCreatorAppPackageProvider();
     WidgetSizeHandler getWidgetSizeHandler();
     NotificationRepository getNotificationRepository();
+    ApiWrapper getApiWrapper();
 
     /** Builder for LauncherBaseAppComponent. */
     interface Builder {

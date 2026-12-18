@@ -37,7 +37,7 @@ import java.util.function.Consumer
  * Implementation of {@link LauncherApps#Callbacks} which converts various events to corresponding
  * model tasks
  *
- * Stand-in for Launcher3's ModelLauncherCallbacks (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's ModelLauncherCallbacks (android-17.0.0_r2), made from
  * ModelLauncherCallbacks.kt by deleting the install sessions and the incremental downloads; changes
  * are marked with "CaretLauncher:".
  */

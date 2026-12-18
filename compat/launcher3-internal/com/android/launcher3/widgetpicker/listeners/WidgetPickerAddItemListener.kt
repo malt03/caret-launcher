@@ -77,21 +77,28 @@ class WidgetPickerAddItemListener(private val container: Int, private val widget
                 }
             }
 
-        // CaretLauncher: the launcher is not a Context.
-        val view = View(launcher.asContext())
-        view.tag = pendingAddItemInfo
+        // CaretLauncher: Flags.widgetConfigThenAdd is disabled in the release config, so only
+        // upstream's else branch is kept.
+        run {
+            // CaretLauncher: the launcher is not a Context.
+            val view = View(launcher.asContext())
+            view.tag = pendingAddItemInfo
 
-        launcher.accessibilityDelegate?.addToWorkspace(
-            /*item=*/ pendingAddItemInfo,
-            /*accessibility=*/ false,
-        ) {
-            launcher.statsLogManager
-                .logger()
-                .withItemInfo(pendingAddItemInfo)
-                .log(LauncherEvent.LAUNCHER_WIDGET_ADD_BUTTON_TAP)
+            launcher.accessibilityDelegate?.addToWorkspace(
+                /*item=*/ pendingAddItemInfo,
+                /*accessibility=*/ false,
+            ) {
+                launcher.statsLogManager
+                    .logger()
+                    .withItemInfo(pendingAddItemInfo)
+                    .log(LauncherEvent.LAUNCHER_WIDGET_ADD_BUTTON_TAP)
+            }
         }
+
         return false // don't receive any more callbacks as we got launcher and handled it
     }
+
+    // CaretLauncher: no tryStartWidgetConfigOrBindFlow (Flags.widgetConfigThenAdd).
 
     companion object {
         private const val TAG = "WidgetPickerAddItemListener"

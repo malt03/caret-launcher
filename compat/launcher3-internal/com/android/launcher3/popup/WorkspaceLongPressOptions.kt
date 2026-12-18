@@ -20,6 +20,7 @@
 
 package com.android.launcher3.popup
 
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -30,7 +31,6 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import com.android.launcher3.AbstractFloatingView
-import com.android.launcher3.BuildConfig
 import com.android.launcher3.Launcher
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
@@ -43,7 +43,7 @@ import com.android.launcher3.views.ActivityContext
 /**
  * Class to create default set of long-press options.
  *
- * Stand-in for Launcher3's WorkspaceLongPressOptions (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's WorkspaceLongPressOptions (android-17.0.0_r2), made from
  * WorkspaceLongPressOptions.kt by deleting what CaretLauncher does not use (edit mode, the condo
  * planner, home screen files, logging); changes are marked with "CaretLauncher:".
  */
@@ -51,6 +51,17 @@ object WorkspaceLongPressOptions {
 
     @JvmStatic
     fun getAll(ctx: Context): List<PopupData> = buildList {
+        // CaretLauncher: no custom widget option (Flags.enableWidgetsSectionInOptionsMenu) and no
+        // Flags.enablePapercutHitContextMenuChanges version (home screen files and the settings'
+        // toggles), so only upstream's else branch is kept, without edit mode, the condo planner
+        // or home screen files; no accessibility targets (addOverlayTarget: no overlay).
+        addWallpaperOption()
+        addWidgetsOption(ctx)
+        addAllAppsOption(ctx)
+        addSettingsOption(ctx)
+    }
+
+    private fun MutableList<PopupData>.addWallpaperOption() {
         add(
             PopupData(
                 R.drawable.ic_palette,
@@ -60,7 +71,10 @@ object WorkspaceLongPressOptions {
                 startWallpaperPicker(ac, v)
             }
         )
-        if (BuildConfig.WIDGETS_ENABLED) {
+    }
+
+    private fun MutableList<PopupData>.addWidgetsOption(ctx: Context) {
+        if (ctx.resources.getBoolean(R.bool.config_widgets_enabled)) {
             add(
                 PopupData(
                     R.drawable.ic_widget,
@@ -71,10 +85,12 @@ object WorkspaceLongPressOptions {
                 }
             )
         }
+    }
 
+    private fun MutableList<PopupData>.addAllAppsOption(ctx: Context) {
         // CaretLauncher: no "Apps list" with two panels, where the list is always shown
         // (docs/spec.md 5.5).
-        if ((ActivityContext.lookupContext(ctx) as? Launcher)?.canOpenAllApps() == true) {
+        if ((ActivityContext.lookupContext(ctx) as? Launcher)?.canOpenAllApps() != true) return
         add(
             PopupData(
                 R.drawable.ic_apps,
@@ -87,8 +103,9 @@ object WorkspaceLongPressOptions {
                 }
             }
         )
-        }
+    }
 
+    private fun MutableList<PopupData>.addSettingsOption(ctx: Context) {
         // CaretLauncher: in place of "Home settings", the only setting CaretLauncher has: the share
         // buttons next to the search field (docs/spec.md 2.7).
         (ActivityContext.lookupContext(ctx) as? Launcher)?.let { add(it.shareTextOption) }
@@ -131,6 +148,9 @@ object WorkspaceLongPressOptions {
                 .putExtra(EXTRA_WALLPAPER_OFFSET, launcher.workspace.wallpaperOffsetForCenterPage)
                 .putExtra(EXTRA_WALLPAPER_LAUNCH_SOURCE, "app_launched_launcher")
                 .putExtra(EXTRA_WALLPAPER_FLAVOR, "focus_wallpaper")
+        if (launcher.asContext().resources.getBoolean(R.bool.desktop_form_factor)) {
+            intent.putExtra(EXTRA_WALLPAPER_DESTINATION, DESTINATION_WALLPAPER_CATEGORIES)
+        }
         val pickerPackage = launcher.asContext().getString(R.string.wallpaper_picker_package)
         if (!TextUtils.isEmpty(pickerPackage)) {
             intent.setPackage(pickerPackage)
@@ -152,15 +172,21 @@ object WorkspaceLongPressOptions {
         if (ctx.packageManager.isSafeMode) {
             Toast.makeText(ctx, R.string.safemode_widget_error, Toast.LENGTH_SHORT).show()
             return false
-        } else {
+        } else if (ctx is Activity) {
             val intent = Intent(Intent.ACTION_PICK)
             intent.setPackage(ctx.packageName)
-            if (ctx !is android.app.Activity) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
             ctx.startActivity(intent)
-            return true
+        } else {
+            val intent =
+                Intent(Intent.ACTION_MAIN).apply {
+                    addCategory(Intent.CATEGORY_HOME)
+                    setPackage(ctx.packageName)
+                    putExtra(Launcher.EXTRA_OPEN_WIDGET_PICKER, true)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+            ctx.startActivity(intent)
         }
+        return true
     }
 
     // An intent extra to indicate the horizontal scroll of the wallpaper.
@@ -168,6 +194,8 @@ object WorkspaceLongPressOptions {
     private const val EXTRA_WALLPAPER_FLAVOR = "com.android.launcher3.WALLPAPER_FLAVOR"
     // An intent extra to indicate the launch source by launcher.
     private const val EXTRA_WALLPAPER_LAUNCH_SOURCE = "com.android.wallpaper.LAUNCH_SOURCE"
+    private const val EXTRA_WALLPAPER_DESTINATION = "destination"
+    private const val DESTINATION_WALLPAPER_CATEGORIES = "wallpaper_categories"
 
     // CaretLauncher: members CaretLauncher adds.
 

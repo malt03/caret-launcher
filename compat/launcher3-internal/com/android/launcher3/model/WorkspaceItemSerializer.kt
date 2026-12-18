@@ -92,7 +92,7 @@ class SerializedItemItem(itemType: Int, user: UserHandle, private val intent: In
 /**
  * Helper class to create a valid [ItemInfo] form [SerializedItemItem]
  *
- * Stand-in for Launcher3's WorkspaceItemSerializer (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's WorkspaceItemSerializer (android-17.0.0_r2), made from
  * WorkspaceItemSerializer.kt by deleting Dagger and the install sessions (pending icons); changes
  * are marked with "CaretLauncher:".
  */
@@ -143,8 +143,6 @@ class WorkspaceItemSerializer(
 
                 // CaretLauncher: LauncherAppWidgetInfo(int, ComponentName).
                 val widgetInfo = LauncherAppWidgetInfo(widgetId, info.provider)
-                widgetInfo.minSpanX = info.minSpanX
-                widgetInfo.minSpanY = info.minSpanY
                 widgetInfo.spanX = min(info.spanX, idp.numColumns)
                 widgetInfo.spanY = min(info.spanY, idp.numRows)
                 widgetInfo.user = item.user

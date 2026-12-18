@@ -40,7 +40,7 @@ import com.android.launcher3.dragndrop.DragOptions;
 /*
  * The top bar containing various drop targets: Delete/App Info/Uninstall.
  *
- * Stand-in for Launcher3's DropTargetBar (android-17.0.0_r1), made from DropTargetBar.java by
+ * Stand-in for Launcher3's DropTargetBar (android-17.0.0_r2), made from DropTargetBar.java by
  * deleting what CaretLauncher does not use; changes are marked with "CaretLauncher:". The home screen
  * places the bar (LauncherRootLayout.attachDropTargetBar): over the home screen, the width of its
  * panel, below the status bar.

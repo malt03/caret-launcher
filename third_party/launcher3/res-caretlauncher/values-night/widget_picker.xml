@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- CaretLauncher: WidgetPickerActivityTheme from Launcher3 res/values-night/styles.xml
-     (android-17.0.0_r1): the navigation bar's buttons are light over the dark picker. -->
+     (android-17.0.0_r2): the navigation bar's buttons are light over the dark picker. -->
 <resources>
     <style name="WidgetPickerActivityTheme" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -22,4 +22,8 @@
 
         <!-- CaretLauncher: no widgetsTheme or pageIndicatorDotColor, which the View picker reads. -->
     </style>
+    <!-- values-night/colors.xml -->
+    <color name="widget_picker_blur_fallback">@android:color/system_accent2_800</color>
+    <!-- quickstep/res/values-night/colors.xml -->
+    <color name="launcher_scrim_color">#A3000000</color>
 </resources>

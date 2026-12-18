@@ -49,7 +49,6 @@ import com.android.launcher3.states.SpringLoadedState;
 import com.android.launcher3.testing.shared.TestProtocol;
 import com.android.launcher3.uioverrides.states.AllAppsState;
 import com.android.launcher3.views.ActivityContext;
-import com.android.launcher3.views.ScrimColors;
 
 import java.util.Arrays;
 
@@ -57,7 +56,7 @@ import java.util.Arrays;
  * Base state for various states used for the Launcher
  */
 /**
- * Stand-in for Launcher3's LauncherState (android-17.0.0_r1), made from LauncherState.java by
+ * Stand-in for Launcher3's LauncherState (android-17.0.0_r2), made from LauncherState.java by
  * deleting the states CaretLauncher does not have (overview, hints, edit mode, the desktop drag
  * mode, the background app) and what only they, the hotseat, the floating search bar, the taskbar
  * and split screen use; changes are marked with "CaretLauncher:". CaretLauncher has the home screen
@@ -103,6 +102,9 @@ public abstract class LauncherState implements BaseState<LauncherState> {
 
     // Flag indicating that the icons are being dragged in workspace.
     public static final int FLAG_WORKSPACE_ICONS_BEING_DRAGGED = BaseState.getFlag(9);
+
+    // Flag indicating that if task borders should be drawn.
+    public static final int FLAG_TASK_BORDER_ENABLED = BaseState.getFlag(10);
 
 
     public static final float NO_OFFSET = 0;
@@ -223,9 +225,8 @@ public abstract class LauncherState implements BaseState<LauncherState> {
      * What color should the workspace scrim be in when at rest in this state.
      * Return {@link Color#TRANSPARENT} for no scrim.
      */
-    public ScrimColors getWorkspaceScrimColor(Launcher launcher) {
-        return new ScrimColors(/* backgroundColor */ Color.TRANSPARENT,
-                /* foregroundColor */ Color.TRANSPARENT);
+    public int getWorkspaceScrimColor(Launcher launcher) {
+        return Color.TRANSPARENT;
     }
 
     // CaretLauncher: no overview or split screen selection (getOverviewModalness, getSplitSelectTranslation).
@@ -281,6 +282,11 @@ public abstract class LauncherState implements BaseState<LauncherState> {
     @Override
     public String toString() {
         return TestProtocol.stateOrdinalToString(ordinal);
+    }
+
+    @Override
+    public boolean isTaskBorderEnabled() {
+        return hasFlag(FLAG_TASK_BORDER_ENABLED);
     }
 
     /** Called when predictive back gesture is started. */

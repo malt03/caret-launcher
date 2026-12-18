@@ -5,8 +5,10 @@ import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.Drawable;
 
 import com.android.launcher3.dragndrop.DragController;
+import com.android.launcher3.dragndrop.ItemDeleteHandler;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.popup.PopupDataProvider;
+import com.android.launcher3.util.BlurBackgroundHelper;
 
 /**
  * Stand-in for Launcher3's Dagger activity component. Only what DragController, DragView and the long-press menu read.
@@ -33,6 +35,27 @@ public class ActivityComponent {
 
     public PopupDataProvider getPopupDataProvider() {
         return mPopupDataProvider;
+    }
+
+    private ItemDeleteHandler mItemDeleteHandler;
+
+    /** CaretLauncher: the item delete handler is made by the app, which knows the launcher. */
+    public void setItemDeleteHandler(ItemDeleteHandler handler) {
+        mItemDeleteHandler = handler;
+    }
+
+    public ItemDeleteHandler getItemDeleteHandler() {
+        return mItemDeleteHandler;
+    }
+
+    /**
+     * CaretLauncher: Launcher3's @ActivityContextSingleton BlurBackgroundHelper. Upstream's own
+     * blurs nothing (isBlurEnabled is false); only Pixel's subclass does.
+     */
+    private final BlurBackgroundHelper mBlurBackgroundHelper = new BlurBackgroundHelper();
+
+    public BlurBackgroundHelper getBlurBackgroundHelper() {
+        return mBlurBackgroundHelper;
     }
 
     public DragController.SystemDragHandler getSystemDragController() {

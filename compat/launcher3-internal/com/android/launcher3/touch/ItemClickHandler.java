@@ -22,7 +22,6 @@ package com.android.launcher3.touch;
 
 import static com.android.launcher3.logging.StatsLogManager.LauncherEvent.LAUNCHER_FOLDER_OPEN;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_BY_PUBLISHER;
-import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_FILE_SYSTEM_NOT_READY;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_LOCKED_USER;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_QUIET_USER;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_SAFEMODE;
@@ -56,7 +55,7 @@ import java.util.Collections;
 /**
  * Class for handling clicks on workspace and all-apps items
  *
- * <p>Stand-in for Launcher3's ItemClickHandler (android-17.0.0_r1), made from ItemClickHandler.java
+ * <p>Stand-in for Launcher3's ItemClickHandler (android-17.0.0_r2), made from ItemClickHandler.java
  * by deleting what CaretLauncher does not have (app pairs, widgets, promise icons, install
  * sessions, private space); changes are marked with "CaretLauncher:".
  */
@@ -141,9 +140,10 @@ public class ItemClickHandler {
             if ((runtimeStatusFlags & FLAG_DISABLED_SAFEMODE) != 0) {
                 error = R.string.safemode_shortcut_error;
             } else if ((runtimeStatusFlags & FLAG_DISABLED_BY_PUBLISHER) != 0
-                    || (runtimeStatusFlags & FLAG_DISABLED_FILE_SYSTEM_NOT_READY) != 0
                     || (runtimeStatusFlags & FLAG_DISABLED_LOCKED_USER) != 0) {
                 error = R.string.shortcut_not_available;
+                // CaretLauncher: no home screen files (FLAG_DISABLED_FILE_SYSTEM_ITEM_NOT_READY,
+                // FLAG_DISABLED_FILE_SYSTEM_ITEM_PLACEHOLDER).
             } else {
                 error = R.string.activity_not_available;
             }

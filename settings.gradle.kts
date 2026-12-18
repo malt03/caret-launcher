@@ -34,6 +34,9 @@ include(":msdllib")
 // CaretLauncher: Launcher3's own Gradle module for the widget picker.
 include(":widgetpicker")
 project(":widgetpicker").projectDir = file("third_party/launcher3/modules/widgetpicker")
+// CaretLauncher: Launcher3's Compose components the widget picker uses (modules/composelib).
+include(":launchercomposelib")
+project(":launchercomposelib").projectDir = file("third_party/launcher3/modules/composelib")
 project(":msdllib").projectDir = file("third_party/systemui/msdllib")
 // The share sheet's grid item and stacked app dialog (docs/spec.md 2.7)
 include(":intentresolver")

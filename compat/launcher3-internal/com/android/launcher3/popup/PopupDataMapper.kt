@@ -23,6 +23,8 @@ package com.android.launcher3.popup
 
 import android.view.View
 import com.android.launcher3.model.data.ItemInfo
+import com.android.launcher3.popup.ui.StringContainer
+import com.android.launcher3.popup.ui.StringContainer.ResourceString
 import com.android.launcher3.views.ActivityContext
 
 /**
@@ -36,13 +38,35 @@ enum class PopupCategory {
 
 /** Data class which stores all the values we need to create a long press menu shortcut. */
 // CaretLauncher: no eventId, as CaretLauncher logs no stats (StatsLogManager has no
-// LauncherEvent.IGNORE).
-data class PopupData(
+// LauncherEvent.IGNORE), and no toggleState (PopupToggleState), which only the settings' toggles
+// use (WorkspaceLongPressOptions, Flags.enablePapercutHitContextMenuChanges).
+data class PopupData
+@JvmOverloads
+constructor(
+    val id: Int,
     val iconResId: Int,
-    val labelResId: Int,
+    val label: StringContainer,
     val category: PopupCategory,
+    val type: String = "",
     val popupAction: (context: ActivityContext, itemInfo: ItemInfo, view: View) -> Unit,
-)
+) {
+
+    @JvmOverloads
+    constructor(
+        iconResId: Int,
+        labelResId: Int,
+        category: PopupCategory,
+        type: String = "",
+        popupAction: (context: ActivityContext, itemInfo: ItemInfo, view: View) -> Unit,
+    ) : this(
+        id = labelResId,
+        iconResId = iconResId,
+        label = ResourceString(labelResId),
+        category = category,
+        type = type,
+        popupAction = popupAction,
+    )
+}
 
 /** Mapper to get all the popup data needed for the long press menu. */
 interface PopupDataMapper {

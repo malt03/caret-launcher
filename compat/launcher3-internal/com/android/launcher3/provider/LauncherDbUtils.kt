@@ -25,7 +25,7 @@ import android.database.sqlite.SQLiteDatabase
 /**
  * A set of utility methods for Launcher DB used for DB updates and migration.
  *
- * Stand-in for Launcher3's LauncherDbUtils (android-17.0.0_r1), made from LauncherDbUtils.kt by
+ * Stand-in for Launcher3's LauncherDbUtils (android-17.0.0_r2), made from LauncherDbUtils.kt by
  * deleting the workspace screen and table utilities and the migrations of the legacy shortcuts
  * and the backup icons, which CaretLauncher's database (the app's LauncherDatabase) does not need.
  */

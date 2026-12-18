@@ -28,6 +28,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.CallSuper
+import androidx.annotation.VisibleForTesting
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.DragSource
 import com.android.launcher3.DropTarget.DragObject
@@ -38,12 +39,13 @@ import com.android.launcher3.dragndrop.DragOptions
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.shortcuts.DeepShortcutView
 import com.android.launcher3.util.ShortcutUtil
+import com.android.launcher3.util.TouchUtil.isMouseRightClickDownOrMove
 import com.android.launcher3.views.ActivityContext
 
 /**
  * Base popup container for shortcuts associated with the item {@code originalView}
  *
- * <p>Stand-in for Launcher3's PopupContainer (android-17.0.0_r1), made from PopupContainer.kt by
+ * <p>Stand-in for Launcher3's PopupContainer (android-17.0.0_r2), made from PopupContainer.kt by
  * deleting what CaretLauncher does not use (the Compose version of the menu, which
  * Flags.expandableLongPressMenu turns on and the release config disables; deep shortcut clicks
  * and the add button, which only the Compose version has; stats logging);
@@ -58,8 +60,13 @@ open class PopupContainer<T : ActivityContext>(
     context: Context?,
     val originalView: View,
     val itemInfo: ItemInfo,
-    val updateIconUi: Boolean,
-) : ArrowPopup<T>(context), DragSource, DragController.DragListener, Popup {
+    var updateIconUi: Boolean,
+) : ArrowPopup<T>(context), DragSource, DragController.DragSessionListener, Popup {
+
+    @VisibleForTesting
+    var systemShortcutsCount = 0
+        private set
+
     /** Here we hold the system shortcuts that we show for the Popup. */
     // TODO b/441320297
     var systemShortcutContainer: ViewGroup? = null
@@ -82,13 +89,14 @@ open class PopupContainer<T : ActivityContext>(
         // CaretLauncher: no Compose version (Flags.expandableLongPressMenu is disabled in the
         // release config), so only upstream's else branch is kept.
         run {
+            systemShortcutsCount = systemShortcuts.size
             systemShortcutContainer = inflateAndAdd(R.layout.system_shortcut_rows_container, this)
             systemShortcuts.forEach { systemShortcut ->
                 val view: DeepShortcutView =
                     inflateAndAdd(R.layout.system_shortcut, systemShortcutContainer)
 
                 view.iconView.setBackgroundResource(systemShortcut.iconResId)
-                view.bubbleText.setText(systemShortcut.labelResId)
+                view.bubbleText.text = systemShortcut.label.getText(context)
 
                 view.tag = systemShortcut
                 view.setOnClickListener {
@@ -109,7 +117,7 @@ open class PopupContainer<T : ActivityContext>(
     @CallSuper
     override fun closeComplete() {
         super.closeComplete()
-        mActivityContext?.dragController?.removeDragListener(this)
+        mActivityContext?.dragController?.removeDragSessionListener(this)
         val openPopup = getOpen(mActivityContext)
         if (openPopup == null || openPopup.originalView !== iconViewController) {
             iconViewController?.getFloatingViewTextAlpha()?.value = 1f
@@ -141,6 +149,9 @@ open class PopupContainer<T : ActivityContext>(
                 // We let touches on the original view go through so that users can launch
                 // the item with one tap.
                 return !dl.isEventOverView(originalView, ev)
+            } else if (isMouseRightClickDownOrMove(ev)) {
+                close(true)
+                return true
             }
         }
         return false
@@ -167,19 +178,17 @@ open class PopupContainer<T : ActivityContext>(
     }
 
     @CallSuper
-    override fun onDragStart(dragObject: DragObject, options: DragOptions) {
+    override fun onDragSessionStart(dragObject: DragObject, options: DragOptions) {
         // Either the original item or one of the shortcuts was dragged.
         // Hide the container, but don't remove it yet because that interferes with touch events.
         mDeferContainerRemoval = true
         handleClose(/* animate */ true)
     }
 
-    // CaretLauncher: `View?`, since DragController.cancelDrag passes a null target, and the Gradle
-    // Kotlin build's parameter null check would throw on it for a non-null `View`.
     override fun onDropCompleted(target: View?, d: DragObject, success: Boolean) {}
 
     @CallSuper
-    override fun onDragEnd() {
+    override fun onDragSessionEnd() {
         if (!isOpen) {
             if (mOpenCloseAnimator != null) {
                 // Close animation is running.
@@ -205,8 +214,9 @@ open class PopupContainer<T : ActivityContext>(
                 return distanceDragged > startDragThreshold
             }
 
-            override fun onPreDragStart(dragObject: DragObject) {
-                if (iconViewController == null || !updateIconUi) return
+            override fun onPreDragStart(dragObject: DragObject, options: DragOptions) {
+                if (iconViewController == null || !updateIconUi || options.hasStartDragOffset())
+                    return
                 iconViewController.setForceHideDot(true)
                 if (mIsAboveIcon) {
                     // Hide only the icon, keep the text visible.

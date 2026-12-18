@@ -19,6 +19,8 @@
  */
 package com.android.launcher3.views;
 
+import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
+
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
@@ -29,24 +31,27 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.android.launcher3.DeviceProfile;
-import com.android.launcher3.DropTargetHandler;
 import com.android.launcher3.dagger.ActivityComponent;
 import com.android.launcher3.dot.DotInfo;
 import com.android.launcher3.dragndrop.DragController;
+import com.android.launcher3.dragndrop.DragOnLongClickListener;
 import com.android.launcher3.model.IModelWriter;
 import com.android.launcher3.celllayout.CellPosMapper;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.popup.PopupContainer;
 import com.android.launcher3.popup.SystemShortcut;
 import com.android.launcher3.util.LauncherBindableItemsContainer;
+import com.android.launcher3.util.LooperExecutor;
 import com.android.launcher3.util.RunnableList;
 
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 /**
  * An interface to be used along with a context for various activities in Launcher. This allows a
  * generic class to depend on Context subclass instead of an Activity.
  *
- * <p>Stand-in for Launcher3's ActivityContext (android-17.0.0_r1), made from ActivityContext.java
+ * <p>Stand-in for Launcher3's ActivityContext (android-17.0.0_r2), made from ActivityContext.java
  * by deleting what CaretLauncher does not use; changes are marked with "CaretLauncher:".
  */
 // CaretLauncher: not a SavedStateRegistryOwner; the home screen's Launcher is not an activity.
@@ -58,7 +63,18 @@ public interface ActivityContext {
         return new ActivityComponent();
     }
 
+    default LooperExecutor getUiExecutor() {
+        return MAIN_EXECUTOR;
+    }
+
     default boolean finishAutoCancelActionMode() {
+        return false;
+    }
+
+    /**
+     * Returns true if this context supports adding shortcuts to the workspace.
+     */
+    default boolean canAddWorkspaceShortcut() {
         return false;
     }
 
@@ -89,13 +105,6 @@ public interface ActivityContext {
     }
 
     /**
-     * Handler for actions taken on drop targets that require launcher
-     */
-    default DropTargetHandler getDropTargetHandler() {
-        return null;
-    }
-
-    /**
      * Returns {@code true} if popups can use a range of color shades instead of a singular color.
      */
     default boolean canUseMultipleShadesForPopup() {
@@ -109,8 +118,8 @@ public interface ActivityContext {
     }
 
     /** Long-click callback used for All Apps items. */
-    default View.OnLongClickListener getAllAppsItemLongClickListener() {
-        return v -> false;
+    default DragOnLongClickListener getAllAppsItemLongClickListener() {
+        return (v, o) -> false;
     }
 
     default DotInfo getDotInfoForItem(ItemInfo info) {
@@ -128,7 +137,8 @@ public interface ActivityContext {
      * Safely starts an activity.
      *
      * @param v View starting the activity.
-     * @param intent Base intent being launched.
+     * @param intent Base intent being launched. Note that this can be different from what the
+     * item defines (e.g. secondary actions launched from a shortcut).
      * @param item Item associated with the view.
      * @return RunnableList for listening for animation finish if the activity was properly
      *         or started, {@code null} if the launch finished
@@ -151,6 +161,9 @@ public interface ActivityContext {
         return null;
     }
 
+    /** Configures a popup before it is shown on this surface */
+    default void configurePopupContainer(PopupContainer<?> popup, ItemInfo itemInfo) { }
+
     /**
      * Returns a stream of system shortcuts supported for the given item info.
      *
@@ -162,9 +175,7 @@ public interface ActivityContext {
     }
 
     /** Returns the current ActivityContext as context */
-    default Context asContext() {
-        return (Context) this;
-    }
+    Context asContext();
 
     /**
      * Returns the ActivityContext associated with the given Context, or throws an exception if
@@ -196,6 +207,19 @@ public interface ActivityContext {
             return null;
         }
     }
+
+    /**
+     * Adds the given item to the home screen workspace.
+     */
+    default void addToWorkspace(ItemInfo item, @Nullable Consumer<Boolean> callback) {
+        addToWorkspace(item, false, callback);
+    }
+
+    /**
+     * Adds the given item to the home screen workspace with accessibility option.
+     */
+    default void addToWorkspace(
+            ItemInfo item, boolean accessibility, @Nullable Consumer<Boolean> callback) {}
 
     // CaretLauncher: members CaretLauncher adds.
 

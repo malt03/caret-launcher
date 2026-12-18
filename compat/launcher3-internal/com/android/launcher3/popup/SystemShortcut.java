@@ -22,6 +22,8 @@
 
 package com.android.launcher3.popup;
 
+import static com.android.launcher3.util.PackageManagerHelper.parseTargetForAppInfo;
+
 import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
@@ -41,6 +43,7 @@ import com.android.launcher3.AbstractFloatingViewHelper;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
 import com.android.launcher3.model.data.ItemInfo;
+import com.android.launcher3.popup.ui.StringContainer;
 import com.android.launcher3.views.ActivityContext;
 
 /**
@@ -49,7 +52,7 @@ import com.android.launcher3.views.ActivityContext;
  *
  * Example system shortcuts, defined as inner classes, include Widgets and AppInfo.
  *
- * <p>Stand-in for Launcher3's SystemShortcut (android-17.0.0_r1), made from SystemShortcut.java by
+ * <p>Stand-in for Launcher3's SystemShortcut (android-17.0.0_r2), made from SystemShortcut.java by
  * deleting what CaretLauncher does not use (every factory and option but App info); changes
  * are marked with "CaretLauncher:".
  *
@@ -60,8 +63,8 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
     private static final String TAG = "SystemShortcut";
 
     private final int mIconResId;
-    protected final int mLabelResId;
-    protected int mAccessibilityActionId;
+    private final StringContainer mLabel;
+    public int mAccessibilityActionId;
 
     protected final T mTarget;
     protected final ItemInfo mItemInfo;
@@ -80,8 +83,27 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
             View originalView, AbstractFloatingViewHelper abstractFloatingViewHelper,
             boolean isCollapsible) {
         mIconResId = iconResId;
-        mLabelResId = labelResId;
+        mLabel = new StringContainer.ResourceString(labelResId);
         mAccessibilityActionId = labelResId;
+        mTarget = target;
+        mItemInfo = itemInfo;
+        mOriginalView = originalView;
+        mAbstractFloatingViewHelper = abstractFloatingViewHelper;
+        mIsCollapsible = isCollapsible;
+    }
+
+    public SystemShortcut(
+            int iconResId,
+            StringContainer label,
+            T target,
+            ItemInfo itemInfo,
+            View originalView,
+            AbstractFloatingViewHelper abstractFloatingViewHelper,
+            boolean isCollapsible,
+            int accessibilityActionId) {
+        mIconResId = iconResId;
+        mLabel = label;
+        mAccessibilityActionId = accessibilityActionId;
         mTarget = target;
         mItemInfo = itemInfo;
         mOriginalView = originalView;
@@ -94,23 +116,29 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
         return mIconResId;
     }
 
-    /** @return the resource id of the label **/
-    public int getLabelResId() {
-        return mLabelResId;
+    /** @return the label **/
+    public StringContainer getLabel() {
+        return mLabel;
     }
+
+    /** @return the view id to associate with this shortcut in the task menu **/
+    public int getMenuOptionViewId() {
+        return View.NO_ID;
+    }
+
     public void setIconAndLabelFor(View iconView, TextView labelView) {
         iconView.setBackgroundResource(mIconResId);
-        labelView.setText(mLabelResId);
+        labelView.setText(mLabel.getText(iconView.getContext()));
     }
 
     public void setIconAndContentDescriptionFor(ImageView view) {
         view.setImageResource(mIconResId);
-        view.setContentDescription(view.getContext().getText(mLabelResId));
+        view.setContentDescription(mLabel.getText(view.getContext()));
     }
 
     public AccessibilityNodeInfo.AccessibilityAction createAccessibilityAction(Context context) {
         return new AccessibilityNodeInfo.AccessibilityAction(
-                mAccessibilityActionId, context.getText(mLabelResId));
+                mAccessibilityActionId, mLabel.getText(context));
     }
 
     public boolean hasHandlerForAction(int action) {
@@ -126,13 +154,20 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
     // CaretLauncher: App info is the only factory CaretLauncher uses (no WIDGETS, INSTALL,
     // DONT_SUGGEST_APP, ...); the launcher adds its own options (Launcher.getSupportedShortcuts).
 
-    public static final Factory<ActivityContext> APP_INFO = AppInfo::new;
+    public static final Factory<ActivityContext> APP_INFO =
+            (context, itemInfo, originalView) -> parseTargetForAppInfo(itemInfo) == null
+                    ? null : new AppInfo<>(context, itemInfo, originalView);
 
     public static class AppInfo<T extends ActivityContext> extends SystemShortcut<T> {
 
         public AppInfo(T target, ItemInfo itemInfo, @NonNull View originalView) {
             super(getDrawableId(), R.string.app_info_drop_target_label, target,
                     itemInfo, originalView);
+        }
+
+        @Override
+        public int getMenuOptionViewId() {
+            return R.id.menu_option_app_info;
         }
 
         /**
@@ -162,11 +197,11 @@ public abstract class SystemShortcut<T extends ActivityContext> extends ItemInfo
     /**
      * PackageManagerHelper.startDetailsActivityForInfo, which CaretLauncher does not have: opens the
      * app's details in Settings. Every item here is an installed app, so there is no install
-     * session or widget case, and no launch options.
+     * session case, and no launch options.
      */
     private static void startDetailsActivityForInfo(Context context, ItemInfo info,
             Rect sourceBounds) {
-        ComponentName componentName = info.getTargetComponent();
+        ComponentName componentName = parseTargetForAppInfo(info);
         if (componentName != null) {
             try {
                 context.getSystemService(LauncherApps.class).startAppDetailsActivity(

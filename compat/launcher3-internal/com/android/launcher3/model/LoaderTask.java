@@ -79,7 +79,7 @@ import java.util.concurrent.CancellationException;
  *   - all apps icons
  *   - deep shortcuts within apps
  *
- * <p>Stand-in for Launcher3's LoaderTask (android-17.0.0_r1), made from LoaderTask.java by deleting
+ * <p>Stand-in for Launcher3's LoaderTask (android-17.0.0_r2), made from LoaderTask.java by deleting
  * Dagger, the restore, the install sessions, the safe mode, the default layout, the home screen
  * files, the first screen broadcast, the widgets model, the folder names, the extra items, the
  * work and private profiles and the bulk icon loading; changes are marked with "CaretLauncher:".
@@ -383,11 +383,11 @@ public class LoaderTask implements Runnable {
         try {
             // CaretLauncher: one by one, as IconCache has no bulk loading (getTitlesAndIconsInBulk).
             for (IconRequestInfo<WorkspaceItemInfo> iconRequestInfo : iconRequestInfos) {
-                mIconCache.getTitleAndIcon(iconRequestInfo.itemInfo,
-                        iconRequestInfo.launcherActivityInfo, iconRequestInfo.lookupFlag);
+                mIconCache.getTitleAndIcon(iconRequestInfo.getItemInfo(),
+                        iconRequestInfo.getLauncherActivityInfo(), iconRequestInfo.getLookupFlag());
             }
             for (IconRequestInfo<WorkspaceItemInfo> iconRequestInfo : iconRequestInfos) {
-                WorkspaceItemInfo wai = iconRequestInfo.itemInfo;
+                WorkspaceItemInfo wai = iconRequestInfo.getItemInfo();
                 if (mIconCache.isDefaultIcon(wai.bitmap, wai.user)) {
                     logASplit("tryLoadWorkspaceIconsInBulk: default icon found for "
                             + wai.getTargetComponent() + ", will attempt to load from iconBlob");
@@ -428,10 +428,17 @@ public class LoaderTask implements Runnable {
         UserHandle user = Process.myUserHandle();
 
         // Query for the set of apps
-        final List<LauncherActivityInfo> apps = mLauncherApps.getActivityList(null, user);
-        // Fail if we don't have any apps
-        // TODO: Fix this. Only fail for the current user.
+        List<LauncherActivityInfo> apps = null;
+        try {
+            apps = mLauncherApps.getActivityList(null, user);
+        } catch (Exception e) {
+            // E.g. SecurityException / UnavailableProfileException when querying work or
+            // quiet profile across cross-profile boundaries without permission.
+            Log.e(TAG, "Failed to get launcher activity list for user " + user, e);
+        }
         if (apps == null || apps.isEmpty()) {
+            // If the main user has no apps or fails to load, it is a fatal error
+            // for the Launcher, so abort the entire load.
             return allActivityList;
         }
         boolean quietMode = mUserManagerState.isUserQuiet(user);

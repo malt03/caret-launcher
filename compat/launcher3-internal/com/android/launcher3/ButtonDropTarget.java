@@ -42,14 +42,13 @@ import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.util.MSDLPlayerWrapper;
-import com.android.launcher3.views.ActivityContext;
 
 import com.google.android.msdl.data.model.MSDLToken;
 
 /**
  * Implements a DropTarget.
  *
- * <p>Stand-in for Launcher3's ButtonDropTarget (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's ButtonDropTarget (android-17.0.0_r2), made from
  * ButtonDropTarget.java by deleting what CaretLauncher does not use (the tooltip);
  * changes are marked with "CaretLauncher:".
  */
@@ -62,8 +61,7 @@ public abstract class ButtonDropTarget extends TextView
     private static final int MAX_LINES_TEXT_MULTI_LINE = 2;
     private static final int MAX_LINES_TEXT_SINGLE_LINE = 1;
 
-    protected final ActivityContext mActivityContext;
-    protected final DropTargetHandler mDropTargetHandler;
+    protected final Launcher mLauncher;
     protected DropTargetBar mDropTargetBar;
     private MSDLPlayerWrapper mMSDLPlayerWrapper;
 
@@ -93,8 +91,8 @@ public abstract class ButtonDropTarget extends TextView
 
     public ButtonDropTarget(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
-        mActivityContext = ActivityContext.lookupContext(context);
-        mDropTargetHandler = mActivityContext.getDropTargetHandler();
+        // CaretLauncher: lookupContext is not generic here, so Launcher.getLauncher casts.
+        mLauncher = Launcher.getLauncher(context);
         mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context);
 
         Resources resources = getResources();
@@ -138,9 +136,7 @@ public abstract class ButtonDropTarget extends TextView
     @Override
     public final void onDragEnter(DragObject d) {
         // Perform Haptic feedback
-        if (Flags.msdlFeedback()) {
-            mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
-        }
+        mMSDLPlayerWrapper.playToken(MSDLToken.SWIPE_THRESHOLD_INDICATOR);
         // CaretLauncher: the text is always visible (DropTargetBar.onMeasure), so there is no
         // tooltip.
 
@@ -173,7 +169,6 @@ public abstract class ButtonDropTarget extends TextView
                 || (options.isMouseDrag && Flags.enableCursorDrivenWorkflows())) {
             mActive = false;
         } else {
-            setupItemInfo(dragObject.dragInfo);
             mActive = supportsDrop(dragObject.dragInfo);
         }
         setVisibility(mActive ? View.VISIBLE : View.GONE);
@@ -187,11 +182,6 @@ public abstract class ButtonDropTarget extends TextView
         return supportsDrop(dragObject.dragInfo);
     }
 
-    /**
-     * Setups button for the specified ItemInfo.
-     */
-    protected abstract void setupItemInfo(ItemInfo info);
-
     protected abstract boolean supportsDrop(ItemInfo info);
 
     /**
@@ -202,7 +192,7 @@ public abstract class ButtonDropTarget extends TextView
     @Override
     public boolean isDropEnabled() {
         return mActive && (mAccessibleDrag ||
-                mActivityContext.getDragController().getDistanceDragged()
+                mLauncher.getDragController().getDistanceDragged()
                         >= mDragDistanceThreshold);
     }
 
@@ -223,7 +213,7 @@ public abstract class ButtonDropTarget extends TextView
             return;
         }
 
-        final DragLayer dragLayer = mDropTargetHandler.getDragLayer();
+        final DragLayer dragLayer = mLauncher.getDragLayer();
         final DragView dragView = d.dragView;
         final Rect to = getIconRect(d);
         final float scale = (float) to.width() / dragView.getMeasuredWidth();
@@ -234,7 +224,7 @@ public abstract class ButtonDropTarget extends TextView
         Runnable onAnimationEndRunnable = () -> {
             completeDrop(d);
             mDropTargetBar.onDragEnd();
-            mDropTargetHandler.onDropAnimationComplete();
+            mLauncher.getStateManager().goToState(LauncherState.NORMAL);
         };
 
 
@@ -243,8 +233,6 @@ public abstract class ButtonDropTarget extends TextView
                 Interpolators.DECELERATE_2, onAnimationEndRunnable,
                 DragLayer.ANIMATION_END_DISAPPEAR, null);
     }
-
-    public abstract int getAccessibilityAction();
 
     @Override
     public void prepareAccessibilityDrop() { }
@@ -258,10 +246,10 @@ public abstract class ButtonDropTarget extends TextView
     public void getHitRectRelativeToDragLayer(android.graphics.Rect outRect) {
         super.getHitRect(outRect);
         outRect.bottom +=
-                mActivityContext.getDeviceProfile().getDropTargetProfile().getDragPaddingPx();
+                mLauncher.getDeviceProfile().getDropTargetProfile().getDragPaddingPx();
 
         sTempCords[0] = sTempCords[1] = 0;
-        mActivityContext.getDragLayer().getDescendantCoordRelativeToSelf(this, sTempCords);
+        mLauncher.getDragLayer().getDescendantCoordRelativeToSelf(this, sTempCords);
         outRect.offsetTo(sTempCords[0], sTempCords[1]);
     }
 
@@ -270,7 +258,7 @@ public abstract class ButtonDropTarget extends TextView
         int viewHeight = dragObject.dragView.getMeasuredHeight();
         int drawableWidth = mDrawable.getIntrinsicWidth();
         int drawableHeight = mDrawable.getIntrinsicHeight();
-        DragLayer dragLayer = mDropTargetHandler.getDragLayer();
+        DragLayer dragLayer = mLauncher.getDragLayer();
 
         // Find the rect to animate to (the view is center aligned)
         Rect to = new Rect();
@@ -311,7 +299,7 @@ public abstract class ButtonDropTarget extends TextView
 
     @Override
     public void onClick(View v) {
-        mDropTargetHandler.onClick(this);
+        mLauncher.getAccessibilityDelegate().handleAccessibleDrop(this, null);
     }
 
     public void setTextVisible(boolean isVisible) {

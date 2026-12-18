@@ -38,7 +38,7 @@ import java.util.Optional;
 /**
  * Represents an item in the launcher.
  *
- * <p>Stand-in for Launcher3's ItemInfo (android-17.0.0_r1), made from ItemInfo.java by deleting
+ * <p>Stand-in for Launcher3's ItemInfo (android-17.0.0_r2), made from ItemInfo.java by deleting
  * what CaretLauncher does not have (animation types, logging protos,
  * extended containers and activity aliases); changes are marked with "CaretLauncher:".
  */
@@ -104,16 +104,6 @@ public class ItemInfo {
     public int spanY = 1;
 
     /**
-     * Indicates the minimum X cell span.
-     */
-    public int minSpanX = 1;
-
-    /**
-     * Indicates the minimum Y cell span.
-     */
-    public int minSpanY = 1;
-
-    /**
      * Indicates the position in an ordered list.
      */
     public int rank = 0;
@@ -162,8 +152,6 @@ public class ItemInfo {
         cellY = info.cellY;
         spanX = info.spanX;
         spanY = info.spanY;
-        minSpanX = info.minSpanX;
-        minSpanY = info.minSpanY;
         rank = info.rank;
         screenId = info.screenId;
         itemType = info.itemType;
@@ -245,7 +233,6 @@ public class ItemInfo {
                 + " targetComponent=" + getTargetComponent()
                 + " cell(" + cellX + "," + cellY + ")"
                 + " span(" + spanX + "," + spanY + ")"
-                + " minSpan(" + minSpanX + "," + minSpanY + ")"
                 + " rank=" + rank
                 + " user=" + user
                 + " title=" + title;

@@ -55,7 +55,7 @@ import java.util.stream.Collectors;
 /**
  * Stores the list of all applications for the all apps view.
  *
- * <p>Stand-in for Launcher3's AllAppsList (android-17.0.0_r1), made from AllAppsList.java by
+ * <p>Stand-in for Launcher3's AllAppsList (android-17.0.0_r2), made from AllAppsList.java by
  * deleting what CaretLauncher does not have (Dagger, the apps list repository and its flags, install
  * progress, the user cache, archived apps and automation); changes are marked with "CaretLauncher:".
  * Used on the model thread (Executors.MODEL_EXECUTOR), as in Launcher3.

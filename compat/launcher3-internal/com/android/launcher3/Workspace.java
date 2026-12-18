@@ -24,6 +24,7 @@ import static com.android.launcher3.AbstractFloatingView.TYPE_FOLDER;
 import static com.android.launcher3.AbstractFloatingView.TYPE_WIDGET_RESIZE_FRAME;
 import static com.android.launcher3.BubbleTextView.DISPLAY_FOLDER;
 import static com.android.launcher3.Flags.enableCursorDrivenWorkflows;
+import static com.android.launcher3.Flags.enableDragStartEndMultiDispatch;
 import static com.android.launcher3.LauncherAnimUtils.SPRING_LOADED_EXIT_DELAY;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_DESKTOP;
 import static com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT;
@@ -92,7 +93,6 @@ import com.android.launcher3.celllayout.CellInfo;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
 import com.android.launcher3.celllayout.CellPosMapper;
 import com.android.launcher3.celllayout.CellPosMapper.CellPos;
-import com.android.launcher3.config.FeatureFlags;
 import com.android.launcher3.dragndrop.BaseItemDragListener;
 import com.android.launcher3.dragndrop.DragController;
 import com.android.launcher3.dragndrop.DragLayer;
@@ -100,6 +100,7 @@ import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.dragndrop.LauncherDragController;
 import com.android.launcher3.dragndrop.DraggableView;
+import com.android.launcher3.dragndrop.ResizeParams;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.folder.PreviewBackground;
@@ -147,7 +148,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -159,7 +159,7 @@ import java.util.function.Predicate;
  * @param <T> Class that extends View and PageIndicator
  */
 /**
- * Stand-in for Launcher3's Workspace (android-17.0.0_r1), made from Workspace.java by keeping the
+ * Stand-in for Launcher3's Workspace (android-17.0.0_r2), made from Workspace.java by keeping the
  * drag and drop: the workspace as a drag source and drop target, the folder creation and the
  * reorder while dragging, the drops from elsewhere (the all apps list, the search results, the
  * widget picker) and the item removal. Pages, the hotseat, the overlay, the wallpaper offsets,
@@ -175,8 +175,8 @@ import java.util.function.Predicate;
 // home screen's subclass gives the long-click listener, the page and its scroll container.
 public abstract class Workspace<T> extends FrameLayout
         implements DropTarget, DragSource, CellLayoutContainer,
-        DragController.DragListener, StateHandler<LauncherState>,
-        WorkspaceLayoutManager, LauncherBindableItemsContainer {
+        DragController.DragListener, DragController.DragSessionListener,
+        StateHandler<LauncherState>, WorkspaceLayoutManager, LauncherBindableItemsContainer {
 
     /**
      * The value that {@link #mTransitionProgress} must be greater than for
@@ -203,7 +203,7 @@ public abstract class Workspace<T> extends FrameLayout
 
     protected ShortcutAndWidgetContainer mDragSourceInternal;
 
-    @VisibleForTesting(otherwise = VisibleForTesting.PRIVATE)
+    @VisibleForTesting
     @Thunk
     public final IntSparseArrayMap<CellLayout> mWorkspaceScreens = new IntSparseArrayMap<>();
 
@@ -329,7 +329,7 @@ public abstract class Workspace<T> extends FrameLayout
     private final WorkspaceStateTransitionAnimation mStateTransitionAnimation;
 
     @Nullable
-    private DragController.DragListener mAccessibilityDragListener;
+    private DragController.DragSessionListener mAccessibilityDragListener;
 
     /**
      * Used to inflate the Workspace from XML.
@@ -415,9 +415,9 @@ public abstract class Workspace<T> extends FrameLayout
     }
 
     @Override
-    public void onDragStart(DragObject dragObject, DragOptions options) {
+    public void onDragSessionStart(DragObject dragObject, DragOptions options) {
         if (ENFORCE_DRAG_EVENT_ORDER) {
-            enforceDragParity("onDragStart", 0, 0);
+            enforceDragParity("onDragSessionStart", 0, 0);
         }
 
         // CaretLauncher: the occupancy is rebuilt from the page's views first, as a safeguard;
@@ -451,7 +451,7 @@ public abstract class Workspace<T> extends FrameLayout
                 int currentPage = getDestinationPage();
                 for (int pageIndex = currentPage; pageIndex < getPageCount(); pageIndex++) {
                     CellLayout page = (CellLayout) getPageAt(pageIndex);
-                    if (page.hasReorderSolution(dragObject.dragInfo)) {
+                    if (page.hasReorderSolution(dragObject.dragInfo, dragObject.resizeParams)) {
                         setCurrentPage(pageIndex);
                         break;
                     }
@@ -460,14 +460,31 @@ public abstract class Workspace<T> extends FrameLayout
         }
 
         if (mAccessibilityDragListener != null) {
-            mAccessibilityDragListener.onDragStart(dragObject, options);
+            mAccessibilityDragListener.onDragSessionStart(dragObject, options);
         }
-        // CaretLauncher: no edit mode state (EDIT_MODE), and no mouse drags
-        // (enableCursorDrivenWorkflows is off in the release).
-        mLauncher.getStateManager().goToState(SPRING_LOADED);
+
+        if (!enableDragStartEndMultiDispatch()) {
+            // CaretLauncher: no edit mode state (EDIT_MODE), and no mouse drags
+            // (enableCursorDrivenWorkflows is off in the release).
+            mLauncher.getStateManager().goToState(SPRING_LOADED);
+        }
+
         mStatsLogManager.logger().withItemInfo(dragObject.dragInfo)
                 .withInstanceId(dragObject.logInstanceId)
                 .log(LauncherEvent.LAUNCHER_ITEM_DRAG_STARTED);
+    }
+
+    @Override
+    public void onDragStart(DragObject dragObject, DragOptions options) {
+        if (ENFORCE_DRAG_EVENT_ORDER) {
+            enforceDragParity("onDragStart", 0, 0);
+        }
+
+        if (enableDragStartEndMultiDispatch()) {
+            // CaretLauncher: no edit mode state (EDIT_MODE), and no mouse drags
+            // (enableCursorDrivenWorkflows is off in the release).
+            mLauncher.getStateManager().goToState(SPRING_LOADED);
+        }
     }
 
     @Override
@@ -476,12 +493,29 @@ public abstract class Workspace<T> extends FrameLayout
             enforceDragParity("onDragEnd", 0, 0);
         }
 
+        if (enableDragStartEndMultiDispatch()) {
+            // CaretLauncher: no edit mode state (EDIT_MODE).
+            mLauncher.getStateManager().goToState(NORMAL);
+        }
+    }
+
+    @Override
+    public void onDragSessionEnd() {
+        if (ENFORCE_DRAG_EVENT_ORDER) {
+            enforceDragParity("onDragSessionEnd", 0, 0);
+        }
+
         // CaretLauncher: no page layers (updateChildrenLayersEnabled), and one page, so no extra
-        // empty screen to remove once the state is NORMAL again.
+        // empty screen to remove once the state is NORMAL again (runOnLauncherState).
+
+        if (mDropToLayout != null && mDropToLayout.getDeferResetSolution()) {
+            mDropToLayout.clearPreviousDragSolution();
+        }
 
         if (mAccessibilityDragListener != null) {
-            mAccessibilityDragListener.onDragEnd();
+            mAccessibilityDragListener.onDragSessionEnd();
         }
+
         mDragInfo = null;
         mDragSourceInternal = null;
     }
@@ -739,17 +773,18 @@ public abstract class Workspace<T> extends FrameLayout
         }
 
         if (child.getTag() instanceof ItemInfo item) {
-            // CaretLauncher: no home screen files (HomeScreenFilesUtilsKt.isFileSystemItem).
-            if (child instanceof BubbleTextView) {
-                BubbleTextView btv = (BubbleTextView) child;
+            // CaretLauncher: no home screen files (isFileSystemItem), here and in the Poppable
+            // branch.
+            if (child instanceof BubbleTextView btv) {
                 if (!dragOptions.isAccessibleDrag && !dragOptions.isMouseDrag) {
+                    Popup popup = mLauncher.getPopupControllerForAppIcons().show(btv);
                     dragOptions.preDragCondition =
-                            btv.startLongPressAction(mLauncher.getPopupControllerForAppIcons());
+                            popup != null ? popup.createPreDragCondition() : null;
                 }
                 if (btv.isDisplaySearchResult()) {
                     dragOptions.preDragEndScale = (float) mAllAppsIconSize / btv.getIconSize();
                 }
-            } else if ((Flags.homeScreenEditImprovements() && child instanceof Poppable)
+            } else if (child instanceof Poppable
                     && !dragOptions.isAccessibleDrag && !dragOptions.isMouseDrag) {
                 Popup popup = mLauncher.getPopupControllerForHomeScreenItems()
                         .show(child);
@@ -759,21 +794,14 @@ public abstract class Workspace<T> extends FrameLayout
             }
         }
 
-        if (dragOptions.preDragCondition != null) {
-            int xDragOffSet = dragOptions.preDragCondition.getDragOffset().x;
-            int yDragOffSet = dragOptions.preDragCondition.getDragOffset().y;
-            if (xDragOffSet != 0 || yDragOffSet != 0) {
-                dragLayerX += xDragOffSet;
-                dragLayerY += yDragOffSet;
-            }
-        }
+        dragLayerX += (int) dragOptions.startDragOffset.x;
+        dragLayerY += (int) dragOptions.startDragOffset.y;
 
         DragView dv = null;
         // CaretLauncher: no system drags (getClipDataForSystemDrag).
         if (dv == null) {
             if (contentView != null) {
-                if (Flags.homeScreenEditImprovements()
-                        && ((ItemInfo) child.getTag()).itemType == ITEM_TYPE_APPWIDGET
+                if (((ItemInfo) child.getTag()).itemType == ITEM_TYPE_APPWIDGET
                         && mDragController instanceof LauncherDragController dragController) {
                     dragOptions.deferDragToPreDragEnd = true;
                     dragOptions.preDragEndScale = (contentView.getMeasuredWidth()
@@ -792,8 +820,7 @@ public abstract class Workspace<T> extends FrameLayout
                         scale,
                         dragOptions);
             } else {
-                if (Flags.homeScreenEditImprovements()
-                        && child.getTag() instanceof ItemInfo childItemInfo
+                if (child.getTag() instanceof ItemInfo childItemInfo
                         && childItemInfo.itemType == ITEM_TYPE_APPWIDGET
                         && mDragController instanceof LauncherDragController dragController) {
                     dragOptions.preDragEndScale = (drawable.getIntrinsicWidth()
@@ -854,12 +881,8 @@ public abstract class Workspace<T> extends FrameLayout
                 spanY = d.dragInfo.spanY;
             }
 
-            int minSpanX = spanX;
-            int minSpanY = spanY;
-            if (d.dragInfo instanceof PendingAddWidgetInfo) {
-                minSpanX = ((PendingAddWidgetInfo) d.dragInfo).minSpanX;
-                minSpanY = ((PendingAddWidgetInfo) d.dragInfo).minSpanY;
-            }
+            int minSpanX = d.resizeParams.minSpanX;
+            int minSpanY = d.resizeParams.minSpanY;
 
             mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
                     (int) mDragViewVisualCenter[1], minSpanX, minSpanY, dropTargetLayout,
@@ -919,6 +942,7 @@ public abstract class Workspace<T> extends FrameLayout
             return false;
         }
 
+        // CaretLauncher: no system drags (SystemDragItemInfo).
         boolean aboveShortcut = Folder.willAccept(dropOverView.getTag())
                 && ((ItemInfo) dropOverView.getTag()).container != CONTAINER_HOTSEAT_PREDICTION;
         boolean willBecomeShortcut = FolderInfo.willAcceptItemType(info.itemType);
@@ -978,7 +1002,7 @@ public abstract class Workspace<T> extends FrameLayout
             ItemInfo destInfo = (ItemInfo) v.getTag();
             // if the drag started here, we need to remove it from the workspace
             if (!external) {
-                getParentCellLayoutForView(mDragInfo.cell).removeView(mDragInfo.cell);
+                getParentCellLayoutForView(newView).removeView(newView);
             }
 
             Rect folderLocation = new Rect();
@@ -1019,10 +1043,10 @@ public abstract class Workspace<T> extends FrameLayout
         if (!mAddToExistingFolderOnDrop) return false;
         mAddToExistingFolderOnDrop = false;
 
-        return addToExistingFolder(dropOverView, d, external);
+        return addToExistingFolder(dropOverView, newView, d, external);
     }
 
-    boolean addToExistingFolder(View dropOverView, DragObject d, boolean external) {
+    boolean addToExistingFolder(View dropOverView, View newView, DragObject d, boolean external) {
         if (dropOverView instanceof FolderIcon) {
             FolderIcon fi = (FolderIcon) dropOverView;
             if (fi.acceptDrop(d.dragInfo)) {
@@ -1031,7 +1055,7 @@ public abstract class Workspace<T> extends FrameLayout
                 fi.onDrop(d, false /* itemReturnedOnFailedDrop */);
                 // if the drag started here, we need to remove it from the workspace
                 if (!external) {
-                    getParentCellLayoutForView(mDragInfo.cell).removeView(mDragInfo.cell);
+                    getParentCellLayoutForView(newView).removeView(newView);
                 }
                 return true;
             }
@@ -1109,12 +1133,8 @@ public abstract class Workspace<T> extends FrameLayout
                 // Aside from the special case where we're dropping a shortcut onto a shortcut,
                 // we need to find the nearest cell location that is vacant
                 ItemInfo item = d.dragInfo;
-                int minSpanX = item.spanX;
-                int minSpanY = item.spanY;
-                if (item.minSpanX > 0 && item.minSpanY > 0) {
-                    minSpanX = item.minSpanX;
-                    minSpanY = item.minSpanY;
-                }
+                int minSpanX = d.resizeParams.minSpanX;
+                int minSpanY = d.resizeParams.minSpanY;
 
                 CellPos originalPresenterPos = getCellPosMapper().mapModelToPresenter(item);
                 droppedOnOriginalCell = originalPresenterPos.screenId == screenId
@@ -1158,7 +1178,11 @@ public abstract class Workspace<T> extends FrameLayout
                         snapToPage(snapScreen);
                         snappedToNewPage = true;
                     }
+
                     final ItemInfo info = (ItemInfo) cell.getTag();
+                    mLauncher.getModelWriter().modifyItemInDatabase(info, container, screenId,
+                            mTargetCell[0], mTargetCell[1], item.spanX, item.spanY);
+
                     if (hasMovedLayouts) {
                         // Reparent the view
                         CellLayout parentCell = getParentCellLayoutForView(cell);
@@ -1166,7 +1190,7 @@ public abstract class Workspace<T> extends FrameLayout
                             parentCell.removeView(cell);
                         } else if (mDragInfo.cell instanceof LauncherAppWidgetHostView) {
                             d.dragView.detachContentView(/* reattachToPreviousParent= */ false);
-                        } else if (FeatureFlags.IS_STUDIO_BUILD) {
+                        } else if (BuildConfig.IS_STUDIO_BUILD) {
                             throw new NullPointerException("mDragInfo.cell has null parent");
                         }
                         addInScreen(cell, container, screenId, mTargetCell[0], mTargetCell[1],
@@ -1191,8 +1215,6 @@ public abstract class Workspace<T> extends FrameLayout
                         onCompleteRunnable = getWidgetResizeFrameRunnable(options,
                                 (LauncherAppWidgetHostView) cell, dropTargetLayout);
                     }
-                    mLauncher.getModelWriter().modifyItemInDatabase(info, container, screenId,
-                            lp.getCellX(), lp.getCellY(), item.spanX, item.spanY);
                 } else {
                     if (!returnToOriginalCellToPreventShuffling) {
                         onNoCellFound(dropTargetLayout, d.dragInfo, d.logInstanceId);
@@ -1263,6 +1285,10 @@ public abstract class Workspace<T> extends FrameLayout
             }
             parent.onDropChild(cell);
 
+            Folder openFolder = Folder.getOpen(mLauncher);
+            if (openFolder != null) {
+                openFolder.completeDragExitIfScheduled();
+            }
             // CaretLauncher: no edit mode state (EDIT_MODE).
             mLauncher.getStateManager().goToState(NORMAL, SPRING_LOADED_EXIT_DELAY,
                     onCompleteRunnable == null ? null : forSuccessCallback(onCompleteRunnable));
@@ -1332,6 +1358,11 @@ public abstract class Workspace<T> extends FrameLayout
             mAddToExistingFolderOnDrop = true;
         }
 
+        // When dropping an item, keep the calculated layout solution in the target CellLayout
+        // until the drag session has ended, so it can be used during recorder.
+        if (d.dragComplete && mDragTargetLayout != null) {
+            mDragTargetLayout.setDeferResetSolution(true);
+        }
         // Reset the previous drag target
         setCurrentDropLayout(null);
         setCurrentDragOverlappingLayout(null);
@@ -1470,7 +1501,7 @@ public abstract class Workspace<T> extends FrameLayout
 
         ItemInfo item = d.dragInfo;
         if (item == null) {
-            if (FeatureFlags.IS_STUDIO_BUILD) {
+            if (BuildConfig.IS_STUDIO_BUILD) {
                 throw new NullPointerException("DragObject has null info");
             }
             return;
@@ -1489,12 +1520,8 @@ public abstract class Workspace<T> extends FrameLayout
             // We want the point to be mapped to the dragTarget.
             mapPointFromDropLayout(mDragTargetLayout, mDragViewVisualCenter);
 
-            int minSpanX = item.spanX;
-            int minSpanY = item.spanY;
-            if (item.minSpanX > 0 && item.minSpanY > 0) {
-                minSpanX = item.minSpanX;
-                minSpanY = item.minSpanY;
-            }
+            int minSpanX = d.resizeParams.minSpanX;
+            int minSpanY = d.resizeParams.minSpanY;
 
             mTargetCell = findNearestArea((int) mDragViewVisualCenter[0],
                     (int) mDragViewVisualCenter[1], item.spanX, item.spanY,
@@ -1602,9 +1629,7 @@ public abstract class Workspace<T> extends FrameLayout
         ItemInfo info = dragObject.dragInfo;
         boolean userFolderPending = willCreateUserFolder(info, mDragOverView, false);
         if (mDragMode == DRAG_MODE_NONE && userFolderPending) {
-            if (Flags.msdlFeedback()) {
-                mMSDLPlayerWrapper.playToken(MSDLToken.DRAG_INDICATOR_DISCRETE);
-            }
+            mMSDLPlayerWrapper.playToken(MSDLToken.DRAG_INDICATOR_DISCRETE);
             mFolderCreateBg = new PreviewBackground(getContext());
             // CaretLauncher: the Launcher stand-in is not a Context.
             mFolderCreateBg.setup(mLauncher.asContext(), mLauncher, null,
@@ -1726,6 +1751,7 @@ public abstract class Workspace<T> extends FrameLayout
                     .getActivityInfo(mLauncher.asContext()).createWorkspaceItemInfo();
             if (si != null) {
                 d.dragInfo = si;
+                d.resizeParams = ResizeParams.forItemInfo(d.dragInfo);
                 si.container = container;
             }
         }
@@ -1760,12 +1786,8 @@ public abstract class Workspace<T> extends FrameLayout
             final ItemInfo item = d.dragInfo;
             boolean updateWidgetSize = false;
             if (findNearestVacantCell) {
-                int minSpanX = item.spanX;
-                int minSpanY = item.spanY;
-                if (item.minSpanX > 0 && item.minSpanY > 0) {
-                    minSpanX = item.minSpanX;
-                    minSpanY = item.minSpanY;
-                }
+                int minSpanX = d.resizeParams.minSpanX;
+                int minSpanY = d.resizeParams.minSpanY;
                 int[] resultSpan = new int[2];
                 mTargetCell = cellLayout.performReorder((int) mDragViewVisualCenter[0],
                         (int) mDragViewVisualCenter[1], minSpanX, minSpanY, info.spanX, info.spanY,
@@ -1824,6 +1846,7 @@ public abstract class Workspace<T> extends FrameLayout
             // CaretLauncher: the home screen inflates the item (its HomeItemInflater is
             // Launcher3's ItemInflater).
             View view = mLauncher.inflateItem(info, cellLayout, container);
+            d.resizeParams = ResizeParams.forView(view);
             d.dragInfo = info = (ItemInfo) view.getTag();
 
             // First we find the cell nearest to point at which the item is
@@ -1851,6 +1874,10 @@ public abstract class Workspace<T> extends FrameLayout
             } else {
                 cellLayout.findCellForSpan(mTargetCell, 1, 1);
             }
+
+            // CaretLauncher: no home screen files, so no file system item placeholder
+            // (markFileSystemItemPlaceholderIfAddingToWorkspace).
+
             // Add the item to DB before adding to screen ensures that the container and other
             // values of the info is properly updated.
             mLauncher.getModelWriter().addOrMoveItemInDatabase(info, container, screenId,
@@ -1904,8 +1931,6 @@ public abstract class Workspace<T> extends FrameLayout
         Rect r = estimateItemPosition(layout, targetCell[0], targetCell[1], spanX, spanY);
         if (info.itemType == LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET) {
             DeviceProfile profile = mLauncher.getDeviceProfile();
-            // CaretLauncher: LauncherAppWidgetHostView is the navigable widget view
-            // (NavigableAppWidgetHostView).
             if (finalView instanceof LauncherAppWidgetHostView) {
                 Rect widgetPadding = profile.getWorkspaceProfile().getWidgetPadding();
                 r.left -= widgetPadding.left;
@@ -2047,11 +2072,11 @@ public abstract class Workspace<T> extends FrameLayout
     /**
      * Called at the end of a drag which originated on the workspace.
      */
-    public void onDropCompleted(final View target, final DragObject d,
+    public void onDropCompleted(final @Nullable View target, final DragObject d,
                                 final boolean success) {
         if (success) {
-            if (target != this && mDragInfo != null) {
-                removeWorkspaceItem(mDragInfo.cell);
+            if (target != this && d.originalDragInfo != null) {
+                bindItemRemoved(d.originalDragInfo);
             }
         } else if (mDragInfo != null) {
             // When drag is cancelled, reattach content view back to its original parent.
@@ -2062,7 +2087,7 @@ public abstract class Workspace<T> extends FrameLayout
                     mDragInfo.container, mDragInfo.screenId);
             if (cellLayout != null) {
                 cellLayout.onDropChild(mDragInfo.cell);
-            } else if (FeatureFlags.IS_STUDIO_BUILD) {
+            } else if (BuildConfig.IS_STUDIO_BUILD) {
                 throw new RuntimeException("Invalid state: cellLayout == null in "
                         + "Workspace#onDropCompleted. Please file a bug. ");
             }
@@ -2086,19 +2111,24 @@ public abstract class Workspace<T> extends FrameLayout
     /**
      * For opposite operation. See {@link #addInScreen}.
      */
-    public void removeWorkspaceItem(View v) {
-        CellLayout parentCell = getParentCellLayoutForView(v);
-        if (parentCell != null) {
-            parentCell.removeView(v);
-        } else if (FeatureFlags.IS_STUDIO_BUILD) {
+    @Override
+    public void bindItemRemoved(@NonNull ItemInfo item) {
+        for (CellLayout layout : getWorkspaceAndHotseatCellLayouts()) {
+            View v = layout.mapOverItems((info, view) -> item == info);
+            if (v != null) {
+                layout.removeView(v);
+                if (v instanceof DropTarget dt) {
+                    mDragController.removeDropTarget(dt);
+                }
+                return;
+            }
+        }
+        if (BuildConfig.IS_STUDIO_BUILD) {
             // When an app is uninstalled using the drop target, we wait until resume to remove
             // the icon. We also remove all the corresponding items from the workspace at
             // {@link Launcher#bindComponentsRemoved}. That call can come before or after
             // {@link Launcher#mOnResumeCallbacks} depending on how busy the worker thread is.
             Log.e(TAG, "mDragInfo.cell has null parent");
-        }
-        if (v instanceof DropTarget) {
-            mDragController.removeDropTarget((DropTarget) v);
         }
     }
 
@@ -2153,7 +2183,8 @@ public abstract class Workspace<T> extends FrameLayout
                 } else if (info instanceof AppPairInfo api) {
                     // If an app pair's member apps are being removed, delete the whole app pair.
                     if (api.anyMatch(matcher)) {
-                        mLauncher.removeItem(child, info, persistChanges);
+                        mLauncher.getActivityComponent().getItemDeleteHandler().removeItem(
+                                info, true);
                     }
                 }
             }

@@ -46,7 +46,7 @@ import java.util.function.Predicate;
 /**
  * A utility class to maintain the collection of all apps.
  *
- * <p>Stand-in for Launcher3's AllAppsStore (android-17.0.0_r1), made from AllAppsStore.java by
+ * <p>Stand-in for Launcher3's AllAppsStore (android-17.0.0_r2), made from AllAppsStore.java by
  * deleting what CaretLauncher does not have (Dagger, deferred updates, uids, model flags, download
  * progress and the dump); changes are marked with "CaretLauncher:".
  */

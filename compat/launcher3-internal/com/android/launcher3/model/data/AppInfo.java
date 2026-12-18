@@ -39,7 +39,7 @@ import java.util.Comparator;
 /**
  * Represents an app in AllAppsView.
  *
- * <p>Stand-in for Launcher3's AppInfo (android-17.0.0_r1), made from AppInfo.java by deleting what
+ * <p>Stand-in for Launcher3's AppInfo (android-17.0.0_r2), made from AppInfo.java by deleting what
  * CaretLauncher does not have (copies, the user cache, quiet mode, archived apps,
  * install progress, automation and App Lock); changes are marked with "CaretLauncher:".
  */

@@ -21,10 +21,16 @@
 
 package com.android.launcher3.popup
 
+import android.content.Context
+import com.android.launcher3.R
 import com.android.launcher3.model.data.ItemInfo
+
 // CaretLauncher: not injected (no Dagger for it); the launcher makes it with the mappers
-// (LauncherModelModule's: FolderSystemShortcuts and AppWidgetSystemShortcuts).
-class PopupDataRepository(val mappers: Set<@JvmSuppressWildcards PopupDataMapper>) {
+// (LauncherModelModule's: FolderSystemShortcuts and AppWidgetSystemShortcuts) and its context.
+class PopupDataRepository(
+    val mappers: Set<@JvmSuppressWildcards PopupDataMapper>,
+    private val context: Context,
+) {
 
     /**
      * Retrieves the popup data for a specific [ItemInfo].
@@ -32,12 +38,20 @@ class PopupDataRepository(val mappers: Set<@JvmSuppressWildcards PopupDataMapper
      * @param itemInfo The item to retrieve popup data for.
      * @return the list of [PopupData] if available, or null if the item type is not supported.
      */
-    fun getAllSupportedPopupActions(itemInfo: ItemInfo): List<PopupData>? {
-        // TODO: Implement some sorting logic
-        return mappers.mapNotNull { it.getPopupDataByItemInfo(itemInfo) }.flatten().ifEmpty { null }
+    fun getAllSupportedPopupActions(itemInfo: ItemInfo): List<PopupData>? =
+        mappers
+            .mapNotNull { it.getPopupDataByItemInfo(itemInfo) }
+            .flatten()
+            .ifEmpty { null }
+            ?.sortByType()
+
+    private fun List<PopupData>.sortByType(): List<PopupData> {
+        val order = context.resources.getStringArray(R.array.sorted_popup_types)
+        return sortedBy { if (it.type.isEmpty()) null else order.indexOf(it.type) }
     }
 
     companion object {
         const val POPUP_DATA_MAPPER = "POPUP_DATA_MAPPER"
+        const val ICON_POPUP_DATA_MAPPER = "ICON_POPUP_DATA_MAPPER"
     }
 }

@@ -21,16 +21,14 @@
 package com.android.launcher3.popup
 
 import android.view.View
-import com.android.launcher3.dragndrop.LauncherDragController
+import com.android.launcher3.dragndrop.DragController
 import com.android.launcher3.views.ActivityContext
 
 /**
  * Controller interface for popups. It handles actions for the popups such as showing and dismissing
  * popups.
  */
-// CaretLauncher: T is not bound to a Context, as the Launcher stand-in is not one
-// (Launcher.getPopupControllerForAppIcons gives a PopupController<Launcher>).
-interface PopupController<T> {
+interface PopupController {
     /**
      * Shows the popup when called.
      *
@@ -39,31 +37,27 @@ interface PopupController<T> {
     fun show(view: View): Popup?
 
     /** Dismisses the popup when called. */
-    fun dismiss()
+    fun dismiss() {}
 
     /** Factory for making a popup controller. */
     companion object PopupControllerFactory {
-        /**
-         * Creates a popup controller.
-         *
-         * @param popupDataRepository has the popup data for each item.
-         * @param dragController handles drag actions.
-         * @return a new PopupController.
-         */
-        fun <T> createPopupController(
-            popupDataRepository: PopupDataRepository,
-            dragController: LauncherDragController,
-        ): PopupController<T> where T : ActivityContext {
-            return PopupControllerForExtraHomeScreenItems(popupDataRepository, dragController)
-        }
 
-        /**
-         * Creates a popup controller.
-         *
-         * @return a new PopupController.
-         */
-        fun <T> createPopupController(): PopupController<T> where T : ActivityContext {
-            return PopupControllerForAppIcon()
-        }
+        /** Creates a popup controller */
+        // CaretLauncher: no injectable popup controller (Flags.injectablePopupController, which
+        // also needs Flags.expandableLongPressMenu that the release config disables) and no
+        // Dagger, so the caller passes the repository and the drag controller.
+        fun createPopupController(
+            popupDataRepository: PopupDataRepository,
+            dragController: DragController,
+        ): PopupController =
+            PopupControllerForExtraHomeScreenItems(popupDataRepository, dragController)
+
+        /** Creates a popup controller for app icons */
+        // CaretLauncher: no injectable popup controller (see createPopupController).
+        fun createPopupControllerForAppIcons(activityContext: ActivityContext): PopupController =
+            PopupControllerForAppIcon()
+
+        // CaretLauncher: no shouldUseInjectablePopupController or getItemInfoForDragFromViewTag
+        // (only the injectable PopupControllerImpl uses them).
     }
 }

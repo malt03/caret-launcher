@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Point
 import android.util.Log
 import androidx.core.content.edit
+import com.android.launcher3.dragndrop.ResizeParams
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.util.CellAndSpan
 import com.android.launcher3.util.GridOccupancy
@@ -79,7 +80,7 @@ internal object GridSizeMigration {
     }
 
     private fun migrateGrid(context: Context, srcColumns: Int, srcRows: Int, columns: Int, rows: Int, items: List<ItemInfo>): List<ItemInfo> {
-        loadAllEntries(context, items)
+        val resizeParams = loadAllEntries(context, items)
         // shouldMigrateToStrictlyTallerGrid: "We want to add the extra row(s) to the top of the
         // screen, so we shift the grid down."
         if (srcColumns == columns && srcRows < rows) {
@@ -90,7 +91,7 @@ internal object GridSizeMigration {
         // migrateWorkspace into an empty destination: every item is placed again, in order (DbEntry
         // .compareTo; there is one screen).
         val toPlace = items.sortedWith(compareBy({ it.cellY }, { it.cellX })).toMutableList()
-        val placed = solveGridPlacement(columns, rows, toPlace)
+        val placed = solveGridPlacement(columns, rows, toPlace, resizeParams)
         // CaretLauncher: the items that are left would go on new pages. A widget's id is given
         // back once the home screen is loaded (LoaderTask's removeGhostWidgets).
         for (item in toPlace) Log.d(TAG, "No room for $item in the ${columns}x$rows grid")
@@ -99,31 +100,40 @@ internal object GridSizeMigration {
     }
 
     /**
-     * DbReader.loadAllEntries: the min spans of the items, which they are placed with. A widget's
-     * are its provider's (LauncherAppWidgetProviderInfo.getMinSpans, for the cells of the
-     * destination grid), or its span in a direction it does not resize in; when its provider is
-     * not known, it is assumed that it can be resized down to 2x2. The other items' are 1x1
-     * (ItemInfo's).
+     * DbReader.loadAllEntries: the min spans of the items (DbEntry.resizeParams), which they are
+     * placed with. A widget's are its provider's (LauncherAppWidgetProviderInfo.getMinSpans, for
+     * the cells of the destination grid), or its span in a direction it does not resize in; when
+     * its provider is not known, it is assumed that it can be resized down to 2x2. The other
+     * items' are 1x1 (ResizeParams.DEFAULT; they are not in the map).
      */
-    private fun loadAllEntries(context: Context, items: List<ItemInfo>) {
+    private fun loadAllEntries(context: Context, items: List<ItemInfo>): Map<ItemInfo, ResizeParams> {
         val widgetManagerHelper = WidgetManagerHelper(context)
+        val resizeParams = mutableMapOf<ItemInfo, ResizeParams>()
         for (entry in items) {
             if (entry !is LauncherAppWidgetInfo) continue
             val cn = entry.providerName
             val spans: Point? = widgetManagerHelper.getLauncherAppWidgetInfo(entry.appWidgetId, cn)?.minSpans
             if (spans != null) {
-                entry.minSpanX = if (spans.x > 0) spans.x else entry.spanX
-                entry.minSpanY = if (spans.y > 0) spans.y else entry.spanY
+                resizeParams[entry] =
+                    ResizeParams(
+                        minSpanX = if (spans.x > 0) spans.x else entry.spanX,
+                        minSpanY = if (spans.y > 0) spans.y else entry.spanY,
+                    )
             } else {
                 // Assume that the widget be resized down to 2x2
-                entry.minSpanY = 2
-                entry.minSpanX = entry.minSpanY
+                resizeParams[entry] = ResizeParams(2, 2)
             }
         }
+        return resizeParams
     }
 
     /** GridSizeMigrationLogic.solveGridPlacement for the one page. */
-    private fun solveGridPlacement(trgX: Int, trgY: Int, sortedItemsToPlace: MutableList<ItemInfo>): List<ItemInfo> {
+    private fun solveGridPlacement(
+        trgX: Int,
+        trgY: Int,
+        sortedItemsToPlace: MutableList<ItemInfo>,
+        resizeParams: Map<ItemInfo, ResizeParams>,
+    ): List<ItemInfo> {
         val placementSolution = mutableListOf<ItemInfo>()
         val occupied = GridOccupancy(trgX, trgY)
         var nextX = 0
@@ -131,11 +141,12 @@ internal object GridSizeMigration {
         val iterator = sortedItemsToPlace.iterator()
         while (iterator.hasNext()) {
             val entry = iterator.next()
-            if (entry.minSpanX > trgX || entry.minSpanY > trgY) {
+            val entryResizeParams = resizeParams[entry] ?: ResizeParams.DEFAULT
+            if (entryResizeParams.minSpanX > trgX || entryResizeParams.minSpanY > trgY) {
                 iterator.remove()
                 continue
             }
-            val cell = findPlacementForEntry(entry, nextX, nextY, trgX, trgY, occupied) ?: continue
+            val cell = findPlacementForEntry(entryResizeParams, nextX, nextY, trgX, trgY, occupied) ?: continue
             entry.cellX = cell.cellX
             entry.cellY = cell.cellY
             entry.spanX = cell.spanX
@@ -151,7 +162,7 @@ internal object GridSizeMigration {
 
     /** GridSizeMigrationLogic.findPlacementForEntry */
     private fun findPlacementForEntry(
-        entry: ItemInfo,
+        resizeParams: ResizeParams,
         startPosX: Int,
         startPosY: Int,
         trgX: Int,
@@ -161,8 +172,8 @@ internal object GridSizeMigration {
         var newStartPosX = startPosX
         for (y in startPosY until trgY) {
             for (x in newStartPosX until trgX) {
-                if (occupied.isRegionVacant(x, y, entry.minSpanX, entry.minSpanY)) {
-                    return (CellAndSpan(x, y, entry.minSpanX, entry.minSpanY))
+                if (occupied.isRegionVacant(x, y, resizeParams.minSpanX, resizeParams.minSpanY)) {
+                    return (CellAndSpan(x, y, resizeParams.minSpanX, resizeParams.minSpanY))
                 }
             }
             newStartPosX = 0

@@ -45,13 +45,14 @@ import com.android.launcher3.views.ActivityContext
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionStage
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Maintains in-memory state of the Launcher. It is expected that there should be only one
  * LauncherModel object held in a static. Also provide APIs for updating the database state for the
  * Launcher.
  *
- * Stand-in for Launcher3's LauncherModel (android-17.0.0_r1), made from LauncherModel.kt by deleting
+ * Stand-in for Launcher3's LauncherModel (android-17.0.0_r2), made from LauncherModel.kt by deleting
  * Dagger, the model delegate and initializer, the widgets model and the dump; changes are marked with "CaretLauncher:". The app makes the one LauncherModel
  * (LauncherAppState.getModel) with its LoaderTask factory.
  */
@@ -82,6 +83,7 @@ class LauncherModel(
 
     @GuardedBy("mLock") private var mLoaderTask: LoaderTask? = null
     @GuardedBy("mLock") private var mLoadCompleteFuture = CompletableFuture<Unit>()
+    private val mPendingRebind = AtomicBoolean(false)
 
     // Indicates whether the current model data is valid or not.
     // We start off with everything not loaded. After that, we assume that
@@ -138,7 +140,13 @@ class LauncherModel(
     /** Rebinds all existing callbacks with already loaded model */
     fun rebindCallbacks(reason: String) {
         if (useModelRepositoryBinding() && isActive()) {
-            MODEL_EXECUTOR.execute { mBgDataModel.dispatchRebind(reason) }
+            if (!mPendingRebind.compareAndSet(/* expectedValue= */ false, /* newValue= */ true)) {
+                return
+            }
+            MODEL_EXECUTOR.execute {
+                mPendingRebind.set(/* newValue= */ false)
+                mBgDataModel.dispatchRebind(reason)
+            }
         } else {
             if (synchronized(mCallbacksList) { mCallbacksList.isNotEmpty() }) {
                 startLoader(reason)
@@ -205,9 +213,7 @@ class LauncherModel(
                 // issues that arise from that.
                 launcherBinder.bindAllApps()
                 // CaretLauncher: no widgets model (bindWidgets).
-
-                if (Flags.simplifiedLauncherModelBinding())
-                    installQueue.resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)
+                installQueue.resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)
                 return CompletableFuture.completedFuture(Unit)
             } else {
                 val task = loaderFactory.newLoaderTask(callerName, launcherBinder)
@@ -257,8 +263,7 @@ class LauncherModel(
                     mIsCommitted = true
                 }
             }
-            if (Flags.simplifiedLauncherModelBinding())
-                installQueue.resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)
+            installQueue.resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)
         }
 
         override fun close() {
@@ -350,8 +355,6 @@ class LauncherModel(
 
         @JvmStatic
         fun useModelRepositoryBinding() =
-            Flags.bindModelUsingRepository() &&
-                Flags.modelRepository() &&
-                Flags.simplifiedLauncherModelBinding()
+            Flags.bindModelUsingRepository()
     }
 }

@@ -34,14 +34,14 @@ import java.util.stream.Collectors
  * Controller for app icons. It handles actions for the popups such as showing and dismissing
  * popups. This is used for icons and shortcuts in the workspace, hotseat, and all apps.
  */
-// CaretLauncher: derived from PopupControllerAppIcons.kt (android-17.0.0_r1); T is not bound to a
-// Context, as the Launcher stand-in is not one. Changes are marked with "CaretLauncher:".
-class PopupControllerForAppIcon<T> : PopupController<T> where T : ActivityContext {
+// CaretLauncher: derived from PopupControllerAppIcons.kt (android-17.0.0_r2). Changes are marked
+// with "CaretLauncher:".
+class PopupControllerForAppIcon : PopupController {
 
     override fun show(view: View): Popup? {
-        val container: PopupContainer<T>
+        val container: PopupContainer<ActivityContext>
         val icon = view as BubbleTextView
-        val activityContext: T = ActivityContext.lookupContext(icon.context) as T
+        val activityContext: ActivityContext = ActivityContext.lookupContext(icon.context)
         val item = icon.tag as ItemInfo
         try {
             Trace.beginSection("showPopupMenu")
@@ -50,23 +50,21 @@ class PopupControllerForAppIcon<T> : PopupController<T> where T : ActivityContex
                 icon.clearFocus()
                 return null
             }
-            if (!ShortcutUtil.supportsShortcuts(item)) {
-                return null
-            }
+            if (!ShortcutUtil.isActive(item)) return null
             val popupDataProvider = activityContext.activityComponent.popupDataProvider
             val deepShortcutCount = popupDataProvider.getShortcutCountForItem(item)
             val systemShortcuts =
                 activityContext
                     .getSupportedShortcuts(item)
-                    .map<SystemShortcut<T>> { s ->
-                        s.getShortcut(activityContext, item, icon) as SystemShortcut<T>?
+                    .map<SystemShortcut<ActivityContext>> { s ->
+                        s.getShortcut(activityContext, item, icon)
                     }
                     .filter { it != null }
                     .collect(Collectors.toList())
+            if (systemShortcuts.isEmpty() && deepShortcutCount == 0) return null
 
             container =
                 PopupContainerWithArrow.create(
-                    // CaretLauncher: the Launcher stand-in is not a Context.
                     context = activityContext.asContext(),
                     originalView = icon,
                     itemInfo = item,
@@ -86,6 +84,4 @@ class PopupControllerForAppIcon<T> : PopupController<T> where T : ActivityContex
         }
         return container
     }
-
-    override fun dismiss() {}
 }

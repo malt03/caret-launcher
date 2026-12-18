@@ -40,7 +40,7 @@ import com.android.launcher3.icons.cache.CacheLookupFlag;
 /**
  * Represents an ItemInfo which also holds an icon.
  *
- * <p>Stand-in for Launcher3's ItemInfoWithIcon (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's ItemInfoWithIcon (android-17.0.0_r2), made from
  * ItemInfoWithIcon.java by deleting what CaretLauncher does not have (install progress, archived
  * apps, multi-instance and resize flags, App Lock, automation and home screen files); changes are
  * marked with "CaretLauncher:".
@@ -141,17 +141,21 @@ public abstract class ItemInfoWithIcon extends ItemInfo {
     /**
      * Indicates that the icon is disabled because the file system is not ready.
      */
-    public static final int FLAG_DISABLED_FILE_SYSTEM_NOT_READY = 1 << 17;
-
-    public static final int FLAG_DISABLED_MASK = FLAG_DISABLED_SAFEMODE
-            | FLAG_DISABLED_NOT_AVAILABLE | FLAG_DISABLED_SUSPENDED
-            | FLAG_DISABLED_QUIET_USER | FLAG_DISABLED_BY_PUBLISHER | FLAG_DISABLED_LOCKED_USER
-            | FLAG_DISABLED_VERSION_LOWER | FLAG_DISABLED_FILE_SYSTEM_NOT_READY;
+    public static final int FLAG_DISABLED_FILE_SYSTEM_ITEM_NOT_READY = 1 << 17;
 
     /**
      * Indicates that the package is currently being automated.
      */
     public static final int FLAG_AUTOMATED = 1 << 18;
+
+    /** Flag indicating that the icon is disabled because it is a file system item placeholder. */
+    public static final int FLAG_DISABLED_FILE_SYSTEM_ITEM_PLACEHOLDER = 1 << 21;
+
+    public static final int FLAG_DISABLED_MASK = FLAG_DISABLED_SAFEMODE
+            | FLAG_DISABLED_NOT_AVAILABLE | FLAG_DISABLED_SUSPENDED
+            | FLAG_DISABLED_QUIET_USER | FLAG_DISABLED_BY_PUBLISHER | FLAG_DISABLED_LOCKED_USER
+            | FLAG_DISABLED_VERSION_LOWER | FLAG_DISABLED_FILE_SYSTEM_ITEM_NOT_READY
+            | FLAG_DISABLED_FILE_SYSTEM_ITEM_PLACEHOLDER;
 
     /**
      * Status associated with the system state of the underlying item. This is calculated every

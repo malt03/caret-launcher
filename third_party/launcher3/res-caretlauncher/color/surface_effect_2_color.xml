@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  CaretLauncher: dynamiccolors' customColorSurfaceEffect2 is the framework's private
+  color/system_surface_effect_2_light (#52FFFFFF by default, set by the system's theme).
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@android:color/white" android:alpha="0.32" />
+</selector>

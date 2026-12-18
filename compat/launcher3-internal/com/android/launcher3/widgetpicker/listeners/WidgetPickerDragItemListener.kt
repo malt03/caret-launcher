@@ -65,6 +65,7 @@ class WidgetPickerDragItemListener(
     private val widgetPreview: WidgetPreview,
     previewRect: Rect,
     previewWidth: Int,
+    private val isMouseDrag: Boolean = false,
 ) : BaseItemDragListener<Launcher>(previewRect, previewWidth, previewWidth) {
 
     private var dragStarted = false
@@ -87,6 +88,7 @@ class WidgetPickerDragItemListener(
         if (dragStarted) {
             return
         }
+        options.isMouseDrag = isMouseDrag
         val pendingAddItemInfo: PendingAddItemInfo =
             when (widgetInfo) {
                 is WidgetInfo.AppWidgetInfo -> {

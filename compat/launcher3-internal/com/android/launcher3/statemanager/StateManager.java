@@ -44,6 +44,8 @@ import com.android.launcher3.anim.PendingAnimation;
 import com.android.launcher3.states.StateAnimationConfig;
 import com.android.launcher3.states.StateAnimationConfig.AnimationFlags;
 import com.android.launcher3.states.StateAnimationConfig.AnimationPropertyFlags;
+import com.android.launcher3.util.ListenableRef;
+import com.android.launcher3.util.MutableListenableRef;
 import com.android.launcher3.util.StateManagerProtoLogProxy;
 
 import java.io.PrintWriter;
@@ -56,7 +58,7 @@ import java.util.ArrayList;
  * @param <T> container object used to manage state
  */
 /**
- * Stand-in for Launcher3's StateManager (android-17.0.0_r1), made from StateManager.java by
+ * Stand-in for Launcher3's StateManager (android-17.0.0_r2), made from StateManager.java by
  * deleting the launcher UI state (LauncherUiState); changes are marked with "CaretLauncher:".
  * CaretLauncher's all apps swipe changes the state when its hold gives way, or when the finger lifts
  * toward the state it started from, rather than when the drag starts, so it tells the state
@@ -66,6 +68,7 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
 
     public static final String TAG = "StateManager";
 
+    private final MutableListenableRef<Boolean> mIsInTransition = new MutableListenableRef<>(false);
     private final AnimationState<S> mConfig = new AnimationState<>();
     private final Handler mUiHandler;
     private final T mContainer;
@@ -162,6 +165,20 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
      */
     public boolean isInTransition() {
         return mConfig.currentAnimation != null;
+    }
+
+    /**
+     * Returns a {@link ListenableRef} indicating whether there is an active transition.
+     */
+    public ListenableRef<Boolean> getIsInTransitionRef() {
+        return mIsInTransition;
+    }
+
+    private void updateIsInTransition() {
+        boolean inTransition = isInTransition();
+        if (mIsInTransition.getValue() != inTransition) {
+            mIsInTransition.dispatchValue(inTransition);
+        }
     }
 
     /**
@@ -463,12 +480,16 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
     }
 
     public void moveToRestState(boolean isAnimated) {
+        moveToRestState(isAnimated, null);
+    }
+
+    public void moveToRestState(boolean isAnimated, @Nullable AnimatorListener listener) {
         if (mConfig.currentAnimation != null && mConfig.isUserControlled()) {
             // The user is doing something. Lets not mess it up
             return;
         }
         if (mState.shouldDisableRestore()) {
-            goToState(getRestState(), isAnimated);
+            goToState(getRestState(), isAnimated, listener);
             // Reset history
             mLastStableState = mBaseState;
         }
@@ -486,15 +507,15 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
      * Cancels the current animation.
      */
     public void cancelAnimation() {
-        StateManagerProtoLogProxy.logCancelAnimation(
-                mConfig.currentAnimation != null,
-                getTrimmedStackTrace("StateManager.cancelAnimation"));
-        mConfig.reset();
+        if (mConfig.currentAnimation != null || mConfig.playbackController != null) {
+            StateManagerProtoLogProxy.logCancelAnimation(
+                    getTrimmedStackTrace("StateManager.cancelAnimation"));
+        }
         // It could happen that a new animation is set as a result of an endListener on the
         // existing animation.
-        while (mConfig.currentAnimation != null || mConfig.playbackController != null) {
+        do {
             mConfig.reset();
-        }
+        } while (mConfig.currentAnimation != null || mConfig.playbackController != null);
     }
 
     /**
@@ -581,6 +602,7 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
         if (mConfig.currentAnimation != null) {
             mConfig.currentAnimation.removeListener(mConfig);
             mConfig.currentAnimation = null;
+            updateIsInTransition();
         }
         mConfig.playbackController = null;
     }
@@ -602,7 +624,7 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
         }
     }
 
-    private static class AnimationState<STATE_TYPE> extends StateAnimationConfig
+    private class AnimationState<STATE_TYPE> extends StateAnimationConfig
             implements AnimatorListener {
 
         private static final StateAnimationConfig DEFAULT = new StateAnimationConfig();
@@ -626,6 +648,7 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
             currentAnimation = null;
             playbackController = null;
             changeId++;
+            updateIsInTransition();
 
             if (pc != null) {
                 pc.getAnimationPlayer().cancel();
@@ -649,6 +672,7 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
             }
             if (currentAnimation == animation) {
                 currentAnimation = null;
+                updateIsInTransition();
             }
         }
 
@@ -656,10 +680,13 @@ public class StateManager<S extends BaseState<S>, T extends StatefulContainer<S>
             currentAnimation = animation;
             this.targetState = targetState;
             currentAnimation.addListener(this);
+            updateIsInTransition();
         }
 
         @Override
-        public void onAnimationStart(Animator animator) { }
+        public void onAnimationStart(Animator animator) {
+            updateIsInTransition();
+        }
 
         @Override
         public void onAnimationCancel(Animator animator) { }

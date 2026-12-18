@@ -26,6 +26,12 @@ public abstract class LauncherPreviewRenderer extends ContextThemeWrapper
         super(context, themeRes);
     }
 
+    /** BaseContext.asContext */
+    @Override
+    public Context asContext() {
+        return this;
+    }
+
     /**
      * Hides the components in the bottom row.
      *

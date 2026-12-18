@@ -45,7 +45,7 @@ import com.android.launcher3.states.StateAnimationConfig;
  * Manages the animations between each of the workspace states.
  */
 /*
- * CaretLauncher: derived from WorkspaceStateTransitionAnimation.java (android-17.0.0_r1) by deleting
+ * CaretLauncher: derived from WorkspaceStateTransitionAnimation.java (android-17.0.0_r2) by deleting
  * the hotseat (the search field, which the home screen moves with the keyboard), the page
  * indicator, the page alpha and translation (one page), the hint state's spring, the system UI
  * scrim and the ScrimView's colors (the all apps transition dims the home screen); changes are

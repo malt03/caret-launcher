@@ -31,8 +31,8 @@ import com.android.launcher3.LauncherModel.ModelUpdateTask;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.AllAppsList;
 import com.android.launcher3.model.BgDataModel;
-import com.android.launcher3.model.ModelTaskController;
 import com.android.launcher3.model.IModelWriter;
+import com.android.launcher3.model.ModelTaskController;
 import com.android.launcher3.model.WorkspaceItemSpaceFinder;
 import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.ItemInfo;
@@ -51,7 +51,7 @@ import java.util.stream.StreamSupport;
 /**
  * Task to add auto-created workspace items.
  *
- * <p>Stand-in for Launcher3's AddWorkspaceItemsTask (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's AddWorkspaceItemsTask (android-17.0.0_r2), made from
  * AddWorkspaceItemsTask.java; changes are marked with "CaretLauncher:". There is one page, which the
  * items go to, and an item that finds no space there is not added.
  */
@@ -84,9 +84,9 @@ public class AddWorkspaceItemsTask implements ModelUpdateTask {
         }
 
         final ArrayList<ItemInfo> addedItemsFinal = new ArrayList<>();
-        // CaretLauncher: one page, which is not excluded (FIRST_SCREEN_ID).
-        final IntSet excludedScreens = new IntSet();
         final Context context = taskController.getContext();
+        // CaretLauncher: one page, which is not excluded (FIRST_SCREEN_ID).
+        IntSet excludedScreens = new IntSet();
 
         synchronized (dataModel) {
             IModelWriter writer = taskController.getModelWriter();

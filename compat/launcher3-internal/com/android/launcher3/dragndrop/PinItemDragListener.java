@@ -52,7 +52,7 @@ import com.android.launcher3.widget.WidgetAddFlowHandler;
  * {@link DragSource} for handling drop from a different window. This object is initialized
  * in the source window and is passed on to the Launcher activity as an Intent extra.
  *
- * <p>Stand-in for Launcher3's PinItemDragListener (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's PinItemDragListener (android-17.0.0_r2), made from
  * PinItemDragListener.java; changes are marked with "CaretLauncher:".
  */
 @TargetApi(Build.VERSION_CODES.O)
@@ -63,6 +63,7 @@ public class PinItemDragListener extends BaseItemDragListener<Launcher> {
     private final float mPreviewScale;
     @Nullable
     private String mMimeType = null;
+    private boolean mIsMouseDrag = false;
 
     /**
      * {@link DragSource} for handling drop from a different window with the scale = 1 and a
@@ -82,6 +83,13 @@ public class PinItemDragListener extends BaseItemDragListener<Launcher> {
             @NonNull String mimeType) {
         this(request, previewRect, previewBitmapWidth, previewViewWidth, /* previewScale= */ 1f);
         mMimeType = mimeType;
+    }
+
+    public PinItemDragListener(PinItemRequest request, Rect previewRect,
+            int previewBitmapWidth, int previewViewWidth,
+            @NonNull String mimeType, boolean isMouseDrag) {
+        this(request, previewRect, previewBitmapWidth, previewViewWidth, mimeType);
+        mIsMouseDrag = isMouseDrag;
     }
 
     /**
@@ -119,6 +127,7 @@ public class PinItemDragListener extends BaseItemDragListener<Launcher> {
     @Override
     protected void startDrag(Rect previewRect, int previewBitmapWidth, int previewViewWidth,
             Point screenPos, DragOptions options) {
+        options.isMouseDrag = mIsMouseDrag;
         final PendingAddItemInfo item;
         if (mRequest.getRequestType() == PinItemRequest.REQUEST_TYPE_SHORTCUT) {
             item = new PendingAddShortcutInfo(

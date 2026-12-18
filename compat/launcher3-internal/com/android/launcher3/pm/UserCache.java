@@ -27,9 +27,12 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.LauncherApps;
 import android.content.pm.LauncherUserInfo;
+import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.UserHandle;
 import android.os.UserManager;
 import android.util.Log;
+import android.util.Pair;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.WorkerThread;
@@ -42,6 +45,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -49,14 +53,21 @@ import java.util.function.Consumer;
 /**
  * Class which manages a local cache of user handles to avoid system rpc
  *
- * <p>Stand-in for Launcher3's UserCache (android-17.0.0_r1): the serial numbers, profiles and
- * their types and quiet mode for the widget picker, asked of UserManager directly (no cache, no
+ * <p>Stand-in for Launcher3's UserCache (android-17.0.0_r2): the serial numbers, profiles and
+ * their types and quiet mode for the widget picker, whether uninstall is disabled (the drop target), asked of UserManager directly (no cache, no
  * Dagger), and the changes to the profiles, from the same broadcasts as UserCache.kt.
  */
 public class UserCache {
     private static final String TAG = "UserCache";
 
+    private static final long UNINSTALL_DISABLED_CACHE_EXPIRE_TIMEOUT = 5000L;
+
     public static final Instance INSTANCE = new Instance();
+
+    /** Returns an instance of UserCache bound to the context provided. */
+    public static UserCache getInstance(Context context) {
+        return INSTANCE.get(context);
+    }
 
     private final UserManager mUserManager;
     private final LauncherApps mLauncherApps;
@@ -150,6 +161,37 @@ public class UserCache {
                 && UserManager.USER_TYPE_PROFILE_MANAGED.equals(info.getUserType());
         return new UserIconInfo(user, isWork ? UserType.WORK : UserType.MAIN,
                 getSerialNumberForUser(user));
+    }
+
+    /**
+     * UserCache.uninstallDisabledCache: per user, whether uninstall is disabled and when it was
+     * read.
+     */
+    private final Map<UserHandle, Pair<Boolean, Long>> mUninstallDisabledCache =
+            new ConcurrentHashMap<>();
+
+    /** Returns whether uninstall is disabled for a user. */
+    public boolean isUninstallDisabled(UserHandle user) {
+        long now = SystemClock.elapsedRealtime();
+        Pair<Boolean, Long> entry = mUninstallDisabledCache.get(user);
+
+        if (entry != null && (now - entry.second) < UNINSTALL_DISABLED_CACHE_EXPIRE_TIMEOUT) {
+            return entry.first;
+        }
+
+        // CaretLauncher: fetchSafe is a try/catch of the binder's failures here.
+        Bundle restrictions;
+        try {
+            restrictions = mUserManager.getUserRestrictions(user);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Failed to fetch user restrictions", e);
+            restrictions = new Bundle();
+        }
+        boolean value =
+                restrictions.getBoolean(UserManager.DISALLOW_APPS_CONTROL, false)
+                        || restrictions.getBoolean(UserManager.DISALLOW_UNINSTALL_APPS, false);
+        mUninstallDisabledCache.put(user, new Pair<>(value, now));
+        return value;
     }
 
     /** UserManagerState: whether a profile is paused (quiet mode). */

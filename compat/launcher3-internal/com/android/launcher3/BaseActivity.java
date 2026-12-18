@@ -45,7 +45,7 @@ import java.util.ArrayList;
 /**
  * Launcher BaseActivity
  *
- * <p>Stand-in for Launcher3's BaseActivity (android-17.0.0_r1), made from BaseActivity.java by
+ * <p>Stand-in for Launcher3's BaseActivity (android-17.0.0_r2), made from BaseActivity.java by
  * deleting what CaretLauncher does not use; changes are marked with "CaretLauncher:". CaretLauncher's
  * home screen is not a BaseActivity; the widget picker is.
  */
@@ -77,10 +77,17 @@ public abstract class BaseActivity extends Activity
     // be run when the top resumed activity state changes.
     private final ArrayList<Runnable> mTopResumedChangedCallbacks = new ArrayList<Runnable>();
 
+    private final ArrayList<Runnable> mWindowFocusChangedCallbacks = new ArrayList<Runnable>();
+
     public BaseActivity() {
         mSavedStateRegistryController.performAttach();
         registerActivityLifecycleCallbacks(
                 new LifecycleHelper(this, mSavedStateRegistryController, mLifecycleRegistry));
+    }
+
+    @Override
+    public Context asContext() {
+        return this;
     }
 
     @Override
@@ -148,6 +155,16 @@ public abstract class BaseActivity extends Activity
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        // CaretLauncher: no ACTIVITY_STATE_WINDOW_FOCUSED.
+
+        for (Runnable callback : mWindowFocusChangedCallbacks) {
+            callback.run();
+        }
+    }
+
+    @Override
     public void onTopResumedActivityChanged(boolean isTopResumed) {
         super.onTopResumedActivityChanged(isTopResumed);
 
@@ -206,6 +223,16 @@ public abstract class BaseActivity extends Activity
     /** Removes a callback previously added using [addTopResumedChangedCallback]. */
     public void removeTopResumedChangedCallback(Runnable callback) {
         mTopResumedChangedCallbacks.remove(callback);
+    }
+
+    /** Adds a callback to run when window focus state changes. */
+    public void addWindowFocusChangedCallback(Runnable callback) {
+        mWindowFocusChangedCallbacks.add(callback);
+    }
+
+    /** Removes a callback previously added using [addWindowFocusChangedCallback]. */
+    public void removeWindowFocusChangedCallback(Runnable callback) {
+        mWindowFocusChangedCallbacks.remove(callback);
     }
 
     @NonNull

@@ -61,7 +61,7 @@ import java.util.ArrayList;
 /**
  * A ViewGroup that coordinates dragging across its descendants
  *
- * <p>Stand-in for Launcher3's DragLayer (android-17.0.0_r1), made from DragLayer.java by deleting
+ * <p>Stand-in for Launcher3's DragLayer (android-17.0.0_r2), made from DragLayer.java by deleting
  * what CaretLauncher does not use (everything but the drop animations and accessibility: setup,
  * touch handling, child drawing order, the focus outline, the scrim and the overlay callbacks); changes are marked with "CaretLauncher:". CaretLauncher's drag layer sits over the
  * home screen instead of holding it; see {@link BaseDragLayer}.

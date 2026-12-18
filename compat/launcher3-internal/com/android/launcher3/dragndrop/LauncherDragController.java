@@ -31,6 +31,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.launcher3.DropTarget;
 import com.android.launcher3.Launcher;
@@ -44,7 +45,7 @@ import java.util.function.Consumer;
  * Drag controller for Launcher activity
  */
 /**
- * Stand-in for Launcher3's LauncherDragController (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's LauncherDragController (android-17.0.0_r2), made from
  * LauncherDragController.java by deleting fling to delete (FlingToDeleteHelper); changes are
  * marked with "CaretLauncher:".
  */
@@ -140,7 +141,8 @@ public class LauncherDragController extends DragController {
     }
 
     @Override
-    protected void exitDrag() {
+    @VisibleForTesting(otherwise = VisibleForTesting.PROTECTED)
+    public void exitDrag() {
         // CaretLauncher: no edit mode state (EDIT_MODE).
         if (!mIsInPreDrag) {
             mLauncher.getStateManager().goToState(NORMAL, SPRING_LOADED_EXIT_DELAY);

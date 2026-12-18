@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CaretLauncher: strings copied from Launcher3 res/values-en-rCA/strings.xml (android-17.0.0_r1) that the copied code uses. -->
+<!-- CaretLauncher: strings copied from Launcher3 res/values-en-rCA/strings.xml (android-17.0.0_r2) that the copied code uses. -->
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_info_drop_target_label" msgid="692894985365717661">"App info"</string>
     <string name="action_deep_shortcut" msgid="4766835855579976045">"Shortcut Menu"</string>
     <string name="action_add_to_workspace" msgid="215894119683164916">"Add to home screen"</string>
+    <string name="action_add_shortcut_to_workspace" msgid="2840286812001926038">"Add <xliff:g id="NAME">%1$s</xliff:g> to home screen"</string>
     <string name="safemode_shortcut_error" msgid="9160126848219158407">"Downloaded app disabled in Safe mode"</string>
     <string name="shortcut_not_available" msgid="2536503539825726397">"Shortcut isn\'t available"</string>
     <string name="activity_not_available" msgid="7456344436509528827">"App isn\'t available"</string>
@@ -26,6 +27,8 @@
     <string name="resize_handle_bottom" msgid="4217171801060928429">"Bottom resize handle"</string>
     <string name="tap_to_show_resize_buttons" msgid="964815552123289232">"Show resize buttons"</string>
     <string name="widget_frame_name" msgid="8782828448471444270">"Widget Resize Frame for <xliff:g id="STRING">%1$s</xliff:g>"</string>
+    <string name="widget_resize_frame_keyboard_instruction" msgid="2199731678467096659">"Widget Resize Frame for <xliff:g id="STRING">%1$s</xliff:g>. Use arrow keys to resize, or tab to move focus to the options menu."</string>
+    <string name="widget_resize_state" msgid="6783069458699614774">"Width <xliff:g id="WIDTH">%1$d</xliff:g>, height <xliff:g id="HEIGHT">%2$d</xliff:g>"</string>
     <string name="all_apps_button_personal_label" msgid="1315764287305224468">"Personal apps list"</string>
     <string name="all_apps_button_work_label" msgid="7270707118948892488">"Work apps list"</string>
     <string name="all_apps_personal_tab" msgid="4190252696685155002">"Personal"</string>
@@ -39,13 +42,15 @@
     <string name="work_apps_paused_telephony_unavailable_body" msgid="8358872357502756790">"You won’t receive phone calls, text messages, or notifications from your work apps"</string>
     <string name="work_apps_paused_title" msgid="3040901117349444598">"Work apps are paused"</string>
     <string name="work_profile_edu_work_apps" msgid="7895468576497746520">"Work apps are badged and visible to your IT admin"</string>
+    <string name="work_profile_edu_desktop_title" msgid="766557020787234771">"Apps with badges are managed by your organization"</string>
+    <string name="work_profile_edu_subtext" msgid="2621188899257119115">"Your IT admin has visibility and control over these apps"</string>
     <string name="activity_not_found" msgid="8071924732094499514">"App isn\'t installed."</string>
     <string name="widget_category_conversations" msgid="8894438636213590446">"Conversations"</string>
-    <string name="widget_category_note_taking" msgid="3469689394504266039">"Note-taking"</string>
+    <string name="widget_category_note_taking" msgid="4114968433886142615">"Notes"</string>
     <string name="safemode_widget_error" msgid="4863470563535682004">"Widgets disabled in Safe mode"</string>
     <string name="dotted_app_label" msgid="1865617679843363410">"{count,plural, =1{{app_name} has # notification}other{{app_name} has # notifications}}"</string>
     <string name="disabled_app_label" msgid="6673129024321402780">"Disabled <xliff:g id="APP_NAME">%1$s</xliff:g>"</string>
-    <string name="notification_dots_service_title" msgid="4284221181793592871">"Show notification dots"</string>
+    <string name="notification_dots_service_title" msgid="2373758745165121567">"Notification dot on app icon"</string>
     <string name="notification_dots_title" msgid="9062440428204120317">"Notification dots"</string>
     <string name="title_missing_notification_access" msgid="7503287056163941064">"Notification access needed"</string>
     <string name="msg_missing_notification_access" msgid="281113995110910548">"To show Notification Dots, turn on app notifications for <xliff:g id="NAME">%1$s</xliff:g>"</string>
@@ -65,16 +70,15 @@
     <string name="add_to_folder_with_app_with_position" msgid="6670979489897093325">"Add to folder with <xliff:g id="NAME">%1$s</xliff:g>. Row <xliff:g id="NUMBER_0">%2$s</xliff:g>, column <xliff:g id="NUMBER_1">%3$s</xliff:g>, in <xliff:g id="STRING">%4$s</xliff:g>"</string>
     <string name="add_to_folder_with_position" msgid="4457486890869662">"Add to <xliff:g id="NAME">%1$s</xliff:g> folder. Row <xliff:g id="NUMBER_0">%2$s</xliff:g>, column <xliff:g id="NUMBER_1">%3$s</xliff:g> in <xliff:g id="STRING">%4$s</xliff:g>"</string>
     <string name="all_apps_list_label" msgid="5106226764073070906">"Apps list"</string>
-    <string name="apps_folder_name_format_exact" msgid="891345161390366700">"<xliff:g id="TYPE">%1$s</xliff:g>: <xliff:g id="NAME">%2$s</xliff:g>, <xliff:g id="SIZE">%3$d</xliff:g> items"</string>
-    <string name="apps_folder_name_format_exact_with_dot" msgid="7729062268048931718">"<xliff:g id="TYPE">%1$s</xliff:g>: <xliff:g id="NAME">%2$s</xliff:g>, <xliff:g id="SIZE">%3$d</xliff:g> items, has notifications"</string>
-    <string name="apps_folder_name_format_overflow" msgid="4614729357510054194">"<xliff:g id="TYPE">%1$s</xliff:g>: <xliff:g id="NAME">%2$s</xliff:g>, <xliff:g id="SIZE">%3$d</xliff:g> or more items"</string>
-    <string name="apps_folder_name_format_overflow_with_dot" msgid="4738681518782744688">"<xliff:g id="TYPE">%1$s</xliff:g>: <xliff:g id="NAME">%2$s</xliff:g>, <xliff:g id="SIZE">%3$d</xliff:g> or more items, has notifications"</string>
+    <string name="folder_name_format_exact" msgid="8626242716117004803">"Folder: <xliff:g id="NAME">%1$s</xliff:g>, <xliff:g id="SIZE">%2$d</xliff:g> items"</string>
+    <string name="folder_name_format_exact_with_dot" msgid="30828041991324911">"Folder: <xliff:g id="NAME">%1$s</xliff:g>, <xliff:g id="SIZE">%2$d</xliff:g> items, has notifications"</string>
+    <string name="folder_name_format_overflow" msgid="4270108890534995199">"Folder: <xliff:g id="NAME">%1$s</xliff:g>, <xliff:g id="SIZE">%2$d</xliff:g> or more items"</string>
+    <string name="folder_name_format_overflow_with_dot" msgid="9174809519194154156">"Folder: <xliff:g id="NAME">%1$s</xliff:g>, <xliff:g id="SIZE">%2$d</xliff:g> or more items, has notifications"</string>
     <string name="create_folder_with_position" msgid="3093164349445159115">"Create folder with <xliff:g id="NAME">%1$s</xliff:g>. Row <xliff:g id="NUMBER_0">%2$s</xliff:g>, column <xliff:g id="NUMBER_1">%3$s</xliff:g>, in <xliff:g id="STRING">%4$s</xliff:g>"</string>
     <string name="dismiss_prediction_label" msgid="3357562989568808658">"Don\'t suggest app"</string>
     <string name="folder_closed" msgid="4100806530910930934">"Folder closed"</string>
     <string name="folder_opened" msgid="94695026776264709">"Folder opened, <xliff:g id="WIDTH">%1$d</xliff:g> by <xliff:g id="HEIGHT">%2$d</xliff:g>"</string>
     <string name="folder_tap_to_close" msgid="4625795376335528256">"Tap to close folder"</string>
-    <string name="folder_type_name" msgid="506043307348675355">"Folder"</string>
     <string name="gadget_setup_text" msgid="8348374825537681407">"Widget settings"</string>
     <string name="home_screen" msgid="5629429142036709174">"Home"</string>
     <string name="item_moved" msgid="4606538322571412879">"Item moved"</string>

@@ -23,7 +23,7 @@ package com.android.launcher3
 import com.android.launcher3.model.data.ItemInfo
 
 /**
- * Stand-in for Launcher3's UtilitiesKt (android-17.0.0_r1), made from UtilitiesKt.kt by deleting
+ * Stand-in for Launcher3's UtilitiesKt (android-17.0.0_r2), made from UtilitiesKt.kt by deleting
  * what CaretLauncher does not use; changes are marked with "CaretLauncher:".
  */
 object UtilitiesKt {

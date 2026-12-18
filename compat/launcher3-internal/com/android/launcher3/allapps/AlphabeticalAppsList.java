@@ -46,7 +46,7 @@ import java.util.stream.Stream;
 /**
  * The alphabetically sorted list of applications.
  *
- * <p>Stand-in made from Launcher3's AlphabeticalAppsList (android-17.0.0_r1) by deleting the work
+ * <p>Stand-in made from Launcher3's AlphabeticalAppsList (android-17.0.0_r2) by deleting the work
  * profile and the private space, which CaretLauncher does not have. Changes are marked with
  * "CaretLauncher:".
  */

@@ -70,10 +70,7 @@ import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.ItemInfoWithIcon;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
-import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.popup.IconViewController;
-import com.android.launcher3.popup.Popup;
-import com.android.launcher3.popup.PopupController;
 import com.android.launcher3.util.CancellableTask;
 import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.MultiTranslateDelegate;
@@ -90,7 +87,7 @@ import java.util.Locale;
  * because we want to make the bubble taller than the text and TextView's clip is
  * too aggressive.
  *
- * <p>Stand-in for Launcher3's BubbleTextView (android-17.0.0_r1), made from BubbleTextView.java
+ * <p>Stand-in for Launcher3's BubbleTextView (android-17.0.0_r2), made from BubbleTextView.java
  * by deleting what CaretLauncher does not have (the device profile's sizes, the taskbar, two-line
  * labels, app title contrast tiles, archived, pending and automated icons, minimal popups, custom
  * touch handling and the long-press helper); changes are marked with "CaretLauncher:".
@@ -110,6 +107,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     public static final int DISPLAY_SEARCH_RESULT = 6;
     public static final int DISPLAY_SEARCH_RESULT_SMALL = 7;
     public static final int DISPLAY_SEARCH_RESULT_APP_ROW = 9;
+    public static final int DISPLAY_SEARCH_RESULT_INLINE = 10;
 
     private float mScaleForReorderBounce = 1f;
 
@@ -137,8 +135,9 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     private final boolean mIsRtl;
     private final int mIconSize;
 
+    // TODO(b/497923081): Restore back to private
     @ViewDebug.ExportedProperty(category = "launcher")
-    private boolean mHideBadge = false;
+    protected boolean mHideBadge = false;
     @ViewDebug.ExportedProperty(category = "launcher")
     private boolean mSkipUserBadge = false;
     @ViewDebug.ExportedProperty(category = "launcher")
@@ -230,8 +229,15 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 defaultIconSize);
         a.recycle();
 
+        // Icon theme is only applied to workspace icons and not for all apps menu icons,
+        // so we only apply the outline color to themed workspace icons.
+        int outlineColor = ThemeManager.INSTANCE.get(context).isIconThemeEnabled()
+                && shouldUseTheme()
+                ? context.getColor(R.color.notification_dot_outline_themed) : Color.WHITE;
+
         mDotParams = new DotRenderer.DrawParams();
         mDotParams.setDotColor(Themes.getAttrColor(context, R.attr.notificationDotColor));
+        mDotParams.setOutlineColor(outlineColor);
 
         if (mDisplay == DISPLAY_ALL_APPS) {
             // CaretLauncher: the view's icon size, which Launcher3 takes from the device profile.
@@ -246,11 +252,10 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
             mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
         }
 
-        setEllipsize(TruncateAt.END);
         // CaretLauncher: no mActivity field (getActivityAccessibilityDelegate).
         setAccessibilityDelegate(getActivityAccessibilityDelegate(context));
-
         setContainerTextVisibility(mDisplay != DISPLAY_TASKBAR);
+        updateEllipsizeBehavior();
     }
 
     public void setHideBadge(boolean hideBadge) {
@@ -274,6 +279,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         // CaretLauncher: no taskbar line indicators.
 
         setTag(null);
+        setIcon(null);
         if (mIconLoadRequest != null) {
             mIconLoadRequest.cancel();
             mIconLoadRequest = null;
@@ -359,6 +365,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     protected void setItemInfo(ItemInfoWithIcon itemInfo) {
         setTag(itemInfo);
+        updateEllipsizeBehavior();
     }
 
     // CaretLauncher: no automated or pending icons, so this is always setStandardIcon (for other
@@ -379,9 +386,8 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     public int getIconCreationFlagsForInfo(ItemInfoWithIcon info) {
         // Set nonPendingIcon acts as a restart which should refresh the flag state when applicable.
         int flags = shouldUseTheme() ? FLAG_THEMED : 0;
-        // Remove badge on icons smaller than 48dp. Except for in 2026 refresh which uses 40dp
-        // for small icon.
-        if (mHideBadge || mDisplay == DISPLAY_SEARCH_RESULT_SMALL) {
+        // Remove badge on icons smaller than 48dp.
+        if (mHideBadge) {
             flags |= FLAG_NO_BADGE;
         }
         if (mSkipUserBadge) {
@@ -389,6 +395,8 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         }
         return flags;
     }
+
+    // CaretLauncher: no home screen files, so no middle truncation (shouldUseMiddleTruncation).
 
     protected boolean shouldUseTheme() {
         return mDisplay == DISPLAY_WORKSPACE || mDisplay == DISPLAY_FOLDER
@@ -711,14 +719,6 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 || mDisplay == DISPLAY_SEARCH_RESULT_APP_ROW;
     }
 
-    /**
-     * Starts a long press action and returns the corresponding pre-drag condition
-     */
-    public DragOptions.PreDragCondition startLongPressAction(PopupController<?> popupController) {
-        Popup popup = popupController.show(this);
-        return popup != null ? popup.createPreDragCondition() : null;
-    }
-
     public int getIconDisplay() {
         return mDisplay;
     }
@@ -768,11 +768,21 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         }
     }
 
-    private void updateIcon(Drawable newIcon) {
+    protected void updateIcon(Drawable newIcon) {
         if (mLayoutHorizontal) {
             setCompoundDrawablesRelative(newIcon, null, null, null);
         } else {
             setCompoundDrawables(null, newIcon, null, null);
+        }
+    }
+
+    private void updateEllipsizeBehavior() {
+        // NOTE: Disable marquees when not focused so that updating text does not cause relayout.
+        // CaretLauncher: no home screen files, so no middle truncation.
+        if (isFocused()) {
+            setEllipsize(TruncateAt.MARQUEE);
+        } else {
+            setEllipsize(TruncateAt.END);
         }
     }
 
@@ -841,8 +851,12 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         mDisplay = display;
         mIconSize = iconSize;
 
+        int outlineColor = ThemeManager.INSTANCE.get(context).isIconThemeEnabled()
+                && shouldUseTheme()
+                ? context.getColor(R.color.notification_dot_outline_themed) : Color.WHITE;
         mDotParams = new DotRenderer.DrawParams();
         mDotParams.setDotColor(Themes.getAttrColor(context, R.attr.notificationDotColor));
+        mDotParams.setOutlineColor(outlineColor);
         mDotRenderer = new DotRenderer(mIconSize);
         if (mDisplay == DISPLAY_ALL_APPS) {
             // Do not use normalized info, as we account for normalization in iconBounds

@@ -39,7 +39,7 @@ import java.util.concurrent.Executor;
 /**
  * Binds the results of {@link com.android.launcher3.model.LoaderTask} to the Callbacks objects.
  *
- * <p>Stand-in for Launcher3's BaseLauncherBinder (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's BaseLauncherBinder (android-17.0.0_r2), made from
  * BaseLauncherBinder.java by deleting Dagger, the extra items, the string cache and the widgets;
  * changes are marked with "CaretLauncher:".
  */

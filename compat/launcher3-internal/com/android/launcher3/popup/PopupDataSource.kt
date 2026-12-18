@@ -21,49 +21,50 @@
 
 package com.android.launcher3.popup
 
+import android.appwidget.AppWidgetHostView
 import android.view.View
 import com.android.launcher3.AbstractFloatingView
-import com.android.launcher3.DropTargetHandler
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPWIDGET
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_FOLDER
 import com.android.launcher3.R
 import com.android.launcher3.model.data.ItemInfo
-import com.android.launcher3.model.data.LauncherAppWidgetInfo
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
+import com.android.launcher3.widget.LauncherAppWidgetProviderInfo
 
-// CaretLauncher: derived from PopupDataSource.kt (android-17.0.0_r1), keeping the remove action and
-// the folders' and widgets' mappers; no app pairs (AppPairSystemShortcuts), home screen files
-// (FileSystemShortcuts), custom widgets, or the app shortcuts' actions. Changes are marked with
-// "CaretLauncher:".
+// CaretLauncher: derived from PopupDataSource.kt (android-17.0.0_r2), keeping the remove action and
+// the folders' and widgets' mappers; no app pairs, home screen files (FileSystemShortcuts) or
+// custom widgets. Changes are marked with "CaretLauncher:".
 
-object PopupDataSource {
+object PopupDataSource : PopupDataMapper {
 
-    // Popup data for remove shortcut.
-    val removePopupData =
+    val removeDataSource =
         PopupData(
             iconResId = R.drawable.ic_remove_no_shadow,
             labelResId = R.string.remove_system_shortcut_label,
             category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
+            type = "remove",
         ) { activityContext: ActivityContext, itemInfo: ItemInfo, view: View ->
             AbstractFloatingView.closeAllOpenViews(activityContext)
-            val dropTargetHandler: DropTargetHandler = activityContext.dropTargetHandler
-            // CaretLauncher: no undo (prepareToUndoDelete).
-            dropTargetHandler.onDeleteComplete(itemInfo, view)
+            activityContext.activityComponent.itemDeleteHandler.apply {
+                prepareToUndoDelete(itemInfo)
+                completeDelete(itemInfo, "Item removed using popupMenu")
+            }
         }
+
+    override fun getPopupDataByItemInfo(itemInfo: ItemInfo): List<PopupData>? {
+        return when (itemInfo.itemType) {
+            // CaretLauncher: no app pairs or custom widgets.
+            ITEM_TYPE_FOLDER,
+            ITEM_TYPE_APPWIDGET -> listOf(removeDataSource)
+            else -> null
+        }
+    }
 }
 
-object FolderSystemShortcuts : PopupDataMapper {
-
-    override fun getPopupDataByItemInfo(itemInfo: ItemInfo): List<PopupData>? =
-        if (itemInfo.itemType == ITEM_TYPE_FOLDER) listOf(PopupDataSource.removePopupData) else null
-}
-
-// CaretLauncher: no app pairs (AppPairSystemShortcuts).
-
-object AppWidgetSystemShortcuts : PopupDataMapper {
-    // CaretLauncher: no TAG, as nothing is logged here.
+// CaretLauncher: not injected; the launcher makes it with itself.
+class AppWidgetSystemShortcuts(private val activity: ActivityContext) : PopupDataMapper {
 
     // Popup data for widget settings shortcut.
     private val widgetSettingsPopupData =
@@ -71,6 +72,7 @@ object AppWidgetSystemShortcuts : PopupDataMapper {
             iconResId = R.drawable.ic_setting,
             labelResId = R.string.widget_settings,
             category = PopupCategory.SYSTEM_SHORTCUT_FIXED,
+            type = "widget_configure",
         ) { activityContext: ActivityContext, itemInfo: ItemInfo, view: View ->
             if (view is LauncherAppWidgetHostView) {
                 // CaretLauncher: the home screen starts the widget's configuration and waits for
@@ -81,14 +83,14 @@ object AppWidgetSystemShortcuts : PopupDataMapper {
         }
 
     override fun getPopupDataByItemInfo(itemInfo: ItemInfo): List<PopupData>? {
-        return if (itemInfo.itemType != ITEM_TYPE_APPWIDGET) null
-        else if (itemInfo is LauncherAppWidgetInfo && itemInfo.isReconfigurable) {
-            listOf(PopupDataSource.removePopupData, widgetSettingsPopupData)
-        } else {
-            listOf(PopupDataSource.removePopupData)
-        }
+        if (itemInfo.itemType != ITEM_TYPE_APPWIDGET) return null
+        val widgetInfo =
+            (activity.content.getViewByItemId(itemInfo.id) as? AppWidgetHostView)?.appWidgetInfo
+                as? LauncherAppWidgetProviderInfo ?: return null
+        return if (widgetInfo.isReconfigurable) listOf(widgetSettingsPopupData) else null
     }
+
+    // CaretLauncher: no TAG, as nothing is logged here.
 }
 
-// CaretLauncher: no home screen files, custom widgets or the app shortcuts' actions (the rest of
-// the file).
+// CaretLauncher: no home screen files (FileSystemShortcuts, the rest of the file).

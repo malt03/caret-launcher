@@ -42,7 +42,7 @@ import java.util.List;
 /**
  * A RecyclerView with custom fast scroll support for the all apps view.
  *
- * <p>Stand-in made from Launcher3's AllAppsRecyclerView (android-17.0.0_r1) by deleting the
+ * <p>Stand-in made from Launcher3's AllAppsRecyclerView (android-17.0.0_r2) by deleting the
  * logging, the cursor-driven workflows (Flags.enableCursorDrivenWorkflows, disabled in the
  * release) and the letter list (Flags.letterFastScroller, disabled in the release). Changes are
  * marked with "CaretLauncher:".
@@ -110,10 +110,6 @@ public class AllAppsRecyclerView extends FastScrollRecyclerView {
         updatePoolSize();
     }
 
-    public void onSearchResultsChanged() {
-        // Always scroll the view to the top so the user can see the changed results
-        scrollToTop();
-    }
 
     // CaretLauncher: no cursor-driven workflows (mouse clicks and drags are not ignored).
 

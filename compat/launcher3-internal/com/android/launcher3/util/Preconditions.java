@@ -17,59 +17,43 @@
  * Modified for CaretLauncher: no taskbar.
  * See docs/launcher3-porting.md and third_party/launcher3/UPSTREAM.md.
  */
-
 package com.android.launcher3.util;
 
+import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 
 import android.os.Looper;
 
-import com.android.launcher3.config.FeatureFlags;
+import com.android.launcher3.BuildConfig;
 
-/**
- * A set of utility methods for thread verification.
- */
+/** A set of utility methods for thread verification. */
 public class Preconditions {
 
-    public static void assertNotNull(Object o) {
-        if (FeatureFlags.IS_STUDIO_BUILD && o == null) {
-            throw new IllegalStateException();
-        }
-    }
-
     public static void assertWorkerThread() {
-        if (FeatureFlags.IS_STUDIO_BUILD && !isSameLooper(MODEL_EXECUTOR.getLooper())) {
-            throw new IllegalStateException();
-        }
+        assertLooper(MODEL_EXECUTOR);
     }
 
     public static void assertUIThread() {
-        if (FeatureFlags.IS_STUDIO_BUILD && !isSameLooper(Looper.getMainLooper())) {
-            throw new IllegalStateException();
-        }
+        assertLooper(MAIN_EXECUTOR);
     }
 
     public static void assertThreadOnExecutor(LooperExecutor looperExecutor) {
-        if (FeatureFlags.IS_STUDIO_BUILD && !isSameLooper(looperExecutor.getLooper())) {
-            throw new IllegalStateException();
-        }
+        assertLooper(looperExecutor);
     }
 
     // CaretLauncher: no assertTaskbarUiThread, as there is no taskbar.
 
     public static void assertNonUiThread() {
-        if (FeatureFlags.IS_STUDIO_BUILD && isSameLooper(Looper.getMainLooper())) {
-            throw new IllegalStateException();
+        if (BuildConfig.IS_STUDIO_BUILD && Looper.getMainLooper() == Looper.myLooper()) {
+            throw new IllegalStateException("Called from wrong thread.");
         }
     }
 
-    public static void assertTrue(boolean condition) {
-        if (FeatureFlags.IS_STUDIO_BUILD && !condition) {
-            throw new IllegalStateException();
+    private static void assertLooper(LooperExecutor expected) {
+        if (!BuildConfig.IS_STUDIO_BUILD) return;
+        if (Looper.myLooper() != expected.getLooper()) {
+            throw new IllegalStateException("Called from wrong thread. Expected thread: "
+                    + expected.getLooper() + " calling thread: " + Looper.myLooper());
         }
-    }
-
-    private static boolean isSameLooper(Looper looper) {
-        return Looper.myLooper() == looper;
     }
 }

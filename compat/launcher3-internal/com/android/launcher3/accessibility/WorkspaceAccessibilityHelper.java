@@ -38,7 +38,7 @@ import com.android.launcher3.model.data.WorkspaceItemInfo;
  * Implementation of {@link DragAndDropAccessibilityDelegate} to support DnD on workspace.
  */
 /*
- * CaretLauncher: derived from WorkspaceAccessibilityHelper.java (android-17.0.0_r1) by deleting the
+ * CaretLauncher: derived from WorkspaceAccessibilityHelper.java (android-17.0.0_r2) by deleting the
  * home screen files; changes are marked with "CaretLauncher:".
  */
 public class WorkspaceAccessibilityHelper extends DragAndDropAccessibilityDelegate {

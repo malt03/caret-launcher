@@ -34,7 +34,6 @@ import android.util.Log
 import android.util.SparseArray
 import androidx.annotation.AnyThread
 import androidx.annotation.VisibleForTesting
-import com.android.launcher3.Flags
 import com.android.launcher3.LauncherSettings.Favorites
 import com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT
 import com.android.launcher3.Utilities
@@ -63,7 +62,7 @@ import java.util.function.Supplier
 /**
  * Cache of application icons. Icons can be made from any thread.
  *
- * Stand-in for Launcher3's IconCache (android-17.0.0_r1), made from IconCache.kt by deleting what
+ * Stand-in for Launcher3's IconCache (android-17.0.0_r2), made from IconCache.kt by deleting what
  * CaretLauncher does not have: Dagger, bulk loading for LoaderTask, home screen files, install
  * sessions, archived apps and instant apps. Changes are marked with
  * "CaretLauncher:".

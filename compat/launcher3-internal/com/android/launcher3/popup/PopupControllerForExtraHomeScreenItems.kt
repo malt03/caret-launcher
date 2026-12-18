@@ -25,7 +25,7 @@ import android.os.Trace
 import com.android.launcher3.Launcher
 import android.view.View
 import com.android.launcher3.AppWidgetResizeFrame
-import com.android.launcher3.dragndrop.LauncherDragController
+import com.android.launcher3.dragndrop.DragController
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
@@ -35,15 +35,16 @@ import com.android.launcher3.widget.LauncherAppWidgetHostView
  * controller does not handle apps or app shortcuts. This controller handles actions for the popups
  * such as showing and dismissing them.
  */
-// CaretLauncher: derived from PopupControllerForExtraHomeScreenItems.kt (android-17.0.0_r1); T is not
-// bound to a Context, as the Launcher stand-in is not one. Changes are marked with "CaretLauncher:".
-class PopupControllerForExtraHomeScreenItems<T>(
+// CaretLauncher: derived from PopupControllerForExtraHomeScreenItems.kt (android-17.0.0_r2).
+// Changes are marked with "CaretLauncher:".
+class PopupControllerForExtraHomeScreenItems(
     private val popupDataRepository: PopupDataRepository,
-    private val dragController: LauncherDragController,
-) : PopupController<T> where T : ActivityContext {
+    private val dragController: DragController,
+) : PopupController {
+
     override fun show(view: View): Popup {
-        val container: PopupContainer<T>
-        val activityContext: T = ActivityContext.lookupContext(view.context) as T
+        val container: PopupContainer<ActivityContext>
+        val activityContext: ActivityContext = ActivityContext.lookupContext(view.context)
         val itemInfo = view.tag as ItemInfo
         try {
             Trace.beginSection("showPopupMenu")
@@ -53,7 +54,7 @@ class PopupControllerForExtraHomeScreenItems<T>(
                     originalView = view,
                     itemInfo = itemInfo,
                 )
-            dragController.addDragListener(container)
+            dragController.addDragSessionListener(container)
             popupDataRepository.getAllSupportedPopupActions(itemInfo)?.let {
                 container.showForSystemShortcuts(it, activityContext, view)
             }
@@ -78,6 +79,4 @@ class PopupControllerForExtraHomeScreenItems<T>(
             AppWidgetResizeFrame.showForWidget(view as LauncherAppWidgetHostView?, cellLayout)
         }
     }
-
-    override fun dismiss() {}
 }

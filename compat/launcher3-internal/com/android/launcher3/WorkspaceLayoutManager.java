@@ -33,7 +33,7 @@ import com.android.launcher3.touch.ItemLongClickListener;
 import com.android.launcher3.util.IntSet;
 
 /**
- * Stand-in for Launcher3's WorkspaceLayoutManager (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's WorkspaceLayoutManager (android-17.0.0_r2), made from
  * WorkspaceLayoutManager.java by deleting the hotseat; changes are marked with "CaretLauncher:".
  */
 public interface WorkspaceLayoutManager {

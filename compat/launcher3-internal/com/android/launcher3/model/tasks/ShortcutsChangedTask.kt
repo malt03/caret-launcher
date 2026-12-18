@@ -35,7 +35,7 @@ import com.android.launcher3.util.ItemInfoMatcher
 /**
  * Handles changes due to shortcut manager updates (deep shortcut changes)
  *
- * Stand-in for Launcher3's ShortcutsChangedTask (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's ShortcutsChangedTask (android-17.0.0_r2), made from
  * ShortcutsChangedTask.kt by deleting the deep shortcut counts; changes are marked with
  * "CaretLauncher:".
  */

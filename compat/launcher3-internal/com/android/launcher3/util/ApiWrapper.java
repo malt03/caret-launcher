@@ -22,15 +22,25 @@ package com.android.launcher3.util;
 
 import android.app.ActivityOptions;
 import android.content.Context;
+import android.view.DragEvent;
+
+import androidx.annotation.Nullable;
 
 import com.android.launcher3.dagger.ApplicationContext;
+import com.android.launcher3.dagger.LauncherAppComponent;
+import com.android.launcher3.dagger.LauncherAppSingleton;
 
 import javax.inject.Inject;
 
 /**
- * Stand-in for Launcher3's ApiWrapper (android-17.0.0_r1), with what the widget picker uses.
+ * Stand-in for Launcher3's ApiWrapper (android-17.0.0_r2), with what the widget picker and
+ * BaseItemDragListener use.
  */
+@LauncherAppSingleton
 public class ApiWrapper {
+
+    public static final DaggerSingletonObject<ApiWrapper> INSTANCE = new DaggerSingletonObject<>(
+            LauncherAppComponent::getApiWrapper);
 
     private final Context mContext;
 
@@ -44,5 +54,10 @@ public class ApiWrapper {
      */
     public ActivityOptions createFadeOutAnimOptions() {
         return ActivityOptions.makeCustomAnimation(mContext, 0, android.R.anim.fade_out);
+    }
+
+    /** Returns the input source from the specified drag [event]. */
+    public @Nullable Integer getInputSource(DragEvent event) {
+        return null;
     }
 }

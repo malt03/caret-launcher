@@ -21,6 +21,7 @@
 package com.android.launcher3;
 
 import android.content.Context;
+import android.graphics.Canvas;
 import android.graphics.Point;
 import android.graphics.Rect;
 import android.os.Trace;
@@ -33,7 +34,7 @@ import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.widget.LauncherAppWidgetHostView;
 
 /**
- * Stand-in for Launcher3's ShortcutAndWidgetContainer (android-17.0.0_r1): the view that holds
+ * Stand-in for Launcher3's ShortcutAndWidgetContainer (android-17.0.0_r2): the view that holds
  * and lays out the items of a {@link CellLayout}, which holds one as in Launcher3 (the home
  * screen's page and an open folder's pages). Made from ShortcutAndWidgetContainer.java by deleting
  * what CaretLauncher does not have (the cell padding from the device profile, the QSB, widget
@@ -43,6 +44,9 @@ import com.android.launcher3.widget.LauncherAppWidgetHostView;
 // CaretLauncher: not a FolderIconParent (no folder leave-behind).
 public class ShortcutAndWidgetContainer extends ViewGroup {
 
+    private static final int WIDGET_LAYER_MANUAL = 1 << 0;
+    private static final int WIDGET_LAYER_PARENT_ALPHA = 1 << 1;
+
     private int mCellWidth;
     private int mCellHeight;
     private Point mBorderSpace;
@@ -51,6 +55,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     private int mCountY;
 
     private boolean mInvertIfRtl = false;
+    private int mWidgetLayerEnabledMask = 0;
 
     @ContainerType
     private final int mContainerType;
@@ -170,6 +175,56 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
         child.layout(childLeft, childTop, childLeft + lp.width, childTop + lp.height);
 
         // CaretLauncher: no wallpaper drop command.
+    }
+
+    @Override
+    protected void dispatchDraw(Canvas canvas) {
+        Trace.beginSection("ShortcutAndWidgetContainer#dispatchDraw");
+        try {
+            super.dispatchDraw(canvas);
+        } finally {
+            Trace.endSection();
+        }
+    }
+
+    @Override
+    public boolean hasOverlappingRendering() {
+        return !Flags.enableIndividualHwLayersOnSwipe() && super.hasOverlappingRendering();
+    }
+
+    @Override
+    protected boolean onSetAlpha(int alpha) {
+        if (Flags.enableIndividualHwLayersOnSwipe()) {
+            setWidgetLayer(WIDGET_LAYER_PARENT_ALPHA, alpha < 0xFF);
+        }
+        return super.onSetAlpha(alpha);
+    }
+
+    private void setWidgetLayer(int mask, boolean enabled) {
+        boolean hadLayers = mWidgetLayerEnabledMask != 0;
+        mWidgetLayerEnabledMask = enabled
+                ? (mWidgetLayerEnabledMask | mask)
+                : (mWidgetLayerEnabledMask & ~mask);
+        boolean hasLayers = mWidgetLayerEnabledMask != 0;
+
+        if (hadLayers == hasLayers) {
+            return;
+        }
+
+        int layerType = hasLayers ? LAYER_TYPE_HARDWARE : LAYER_TYPE_NONE;
+        for (int i = 0; i < getChildCount(); i++) {
+            View child = getChildAt(i);
+            if (child instanceof LauncherAppWidgetHostView) {
+                child.setLayerType(layerType, null);
+            }
+        }
+    }
+
+    /**
+     * Enables or disables hardware layer caching on all widget views in this container.
+     */
+    public void setWidgetLayersEnabled(boolean enabled) {
+        setWidgetLayer(WIDGET_LAYER_MANUAL, enabled);
     }
 
     @Override

@@ -43,9 +43,9 @@ import com.android.launcher3.util.TouchUtil;
 /**
  * Helper class to handle touch on empty space in workspace and show options popup on long press
  *
- * <p>Stand-in for Launcher3's WorkspaceTouchListener (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's WorkspaceTouchListener (android-17.0.0_r2), made from
  * WorkspaceTouchListener.java by deleting what CaretLauncher does not use (box selection, split
- * selection, logging); changes are marked with "CaretLauncher:". The home screen scrolls
+ * selection, double tap to sleep, logging); changes are marked with "CaretLauncher:". The home screen scrolls
  * vertically, so the listener is on the scroll view, which stands in for the paged Workspace.
  */
 public class WorkspaceTouchListener extends GestureDetector.SimpleOnGestureListener

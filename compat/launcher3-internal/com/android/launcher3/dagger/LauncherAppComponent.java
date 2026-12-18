@@ -14,7 +14,9 @@
  * limitations under the License.
  */
 /*
- * Modified for CaretLauncher: LauncherAppModule is CaretLauncher's.
+ * Modified for CaretLauncher: LauncherAppModule is CaretLauncher's. This is android-17.0.0_r1's
+ * src_no_quickstep version, which r2 removed (only quickstep/src_dagger's remains, on
+ * QuickstepBaseAppComponent).
  * See docs/launcher3-porting.md and third_party/launcher3/UPSTREAM.md.
  */
 

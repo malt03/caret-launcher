@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  CaretLauncher: resources copied from Launcher3 res/values (android-17.0.0_r1) that the copied
+  CaretLauncher: resources copied from Launcher3 res/values (android-17.0.0_r2) that the copied
   folder and drag code uses: attrs.xml, colors.xml (values-v31/launcher3.xml has their
   dynamic colors),
   config.xml, dimens.xml and id.xml, and styles.xml (FastScrollerPopup) for the all apps fast
@@ -19,6 +19,10 @@
     <attr name="notificationDotColor" format="color" />
     <color name="notification_dot_color_light">#6DD58C</color>
     <color name="notification_dot_color_dark">#C4EED0</color>
+    <!-- CaretLauncher: quickstep/res/values/colors.xml's @androidprv:color/system_on_theme_app_dark
+         (the themed icons' foreground in the dark theme), which is private: the public tone it
+         follows, as iconloaderlib's values-night-v31 themed_icon_color does. -->
+    <color name="notification_dot_outline_themed">@android:color/system_accent1_200</color>
 
     <color name="folder_background_light">#EFEDED</color>
     <color name="folder_background_dark">#1F2020</color>
@@ -110,6 +114,7 @@
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
         <item name="android:background">@drawable/drop_target_background</item>
+        <item name="android:textFontWeight">600</item>
     </style>
     <style name="DropTargetButton" parent="DropTargetButtonBase">
         <item name="android:fontFamily">variable-title-medium</item>
@@ -126,6 +131,16 @@
     <color name="materialColorSurfaceContainer">@android:color/system_surface_container_light</color>
     <color name="materialColorSecondaryFixed">@android:color/system_secondary_fixed_light</color>
     <color name="materialColorOnSecondaryFixedVariant">@android:color/system_on_secondary_fixed_variant_light</color>
+    <color name="materialColorOnPrimary">@android:color/system_on_primary_light</color>
+    <color name="materialColorOutline">@android:color/system_outline_light</color>
+    <color name="materialColorSecondary">@android:color/system_secondary_light</color>
+    <color name="materialColorSecondaryContainer">@android:color/system_secondary_container_light</color>
+    <color name="materialColorOnSecondaryContainer">@android:color/system_on_secondary_container_light</color>
+    <!-- CaretLauncher: dynamiccolors' @androidprv:color/system_surface_effect_1_light and _2_light
+         (and _dark in values-night), which are private and set by the system's theme: the public
+         colors they follow at the framework's default alphas (color/surface_effect_*_color.xml). -->
+    <color name="customColorSurfaceEffect1">@color/surface_effect_1_color</color>
+    <color name="customColorSurfaceEffect2">@color/surface_effect_2_color</color>
 
     <!-- Keyboard focus outline: keyboard/ItemFocusIndicatorHelper.java, FocusIndicatorHelper.java -->
     <attr name="focusOutlineColor" format="color" />
@@ -162,6 +177,7 @@
             <enum name="search_result_small" value="7" />
             <enum name="prediction_row" value="8" />
             <enum name="search_result_app_row" value="9" />
+            <enum name="search_result_inline" value="10" />
         </attr>
         <attr name="centerVertically" format="boolean" />
     </declare-styleable>
@@ -176,9 +192,6 @@
     <color name="popup_color_secondary_dark">#202124</color>
     <color name="popup_color_tertiary_dark">#757575</color>
     <color name="workspace_text_color_light">#FFF</color>
-    <!-- values-v34/colors.xml -->
-    <color name="system_on_surface_light">@android:color/system_on_surface_light</color>
-    <color name="system_on_surface_dark">@android:color/system_on_surface_dark</color>
     <!-- values/colors.xml -->
     <color name="popup_shade_first_light">#F9F9F9</color>
     <color name="popup_shade_second_light">#F1F1F1</color>
@@ -315,6 +328,8 @@
          dark theme) instead of AOSP's #66D9E2FF and #1AFFFFFF. -->
     <color name="blur_shade_panel_fg">@color/shade_panel_fg_color</color>
     <color name="blur_shade_panel_bg">@color/shade_panel_bg_color</color>
+    <!-- The popup panel color without blur: util/BlurBackgroundHelper.kt (colors.xml) -->
+    <color name="blur_shade_panel_fallback">@android:color/system_accent2_200</color>
     <dimen name="bottom_sheet_handle_area_height">36dp</dimen>
     <dimen name="bottom_sheet_handle_width">32dp</dimen>
     <dimen name="bottom_sheet_handle_height">4dp</dimen>
@@ -339,6 +354,10 @@
     <color name="materialColorPrimary">@android:color/system_primary_light</color>
     <color name="materialColorTertiaryContainer">@android:color/system_tertiary_container_light</color>
     <color name="materialColorOnTertiaryContainer">@android:color/system_on_tertiary_container_light</color>
+    <!-- values/widget_resize_paths.xml: the paths of drawable/ic_widget_*_increase.xml and
+         ic_widget_*_decrease.xml (the widget's long-press menu and the resize frame) -->
+    <string name="widget_resize_height_decrease_path" translatable="false">M8,19h3v3h2v-3h3l-4,-4 -4,4zM16,4h-3L13,1h-2v3L8,4l4,4 4,-4zM4,9v2h16L20,9L4,9zM4,12h16v2H4z</string>
+    <string name="widget_resize_height_increase_path" translatable="false">M4,20h16v2L4,22zM4,2h16v2L4,4zM13,9h3l-4,-4 -4,4h3v6L8,15l4,4 4,-4h-3z</string>
     <!-- The grid options of xml/device_profiles.xml, which deviceprofile/parser/GridOption.kt
          and DisplayOption.kt read for InvariantDeviceProfile: attrs.xml -->
     <declare-styleable name="GridDisplayOption">
@@ -400,7 +419,6 @@
 
         <attr name="dbFile" format="string" />
         <attr name="defaultLayoutId" format="reference" />
-        <attr name="isScalable" format="boolean" />
         <attr name="devicePaddingId" format="reference" />
 
         <!-- File that contains the specs for the workspace.
@@ -470,172 +488,6 @@
             <flag name="twoPanelLandscape" value="8" />
         </attr>
 
-    </declare-styleable>
-    <declare-styleable name="ProfileDisplayOption">
-        <attr name="name" />
-        <attr name="minWidthDps" format="float" />
-        <attr name="minHeightDps" format="float" />
-
-        <!-- These min cell values are only used if GridDisplayOption#isScalable is true -->
-        <attr name="minCellHeight" format="float" />
-        <attr name="minCellWidth" format="float" />
-        <!-- defaults to minCellHeight, if not specified -->
-        <attr name="minCellHeightLandscape" format="float" />
-        <!-- defaults to minCellWidth, if not specified -->
-        <attr name="minCellWidthLandscape" format="float" />
-        <!-- defaults to minCellHeight, if not specified -->
-        <attr name="minCellHeightTwoPanelPortrait" format="float" />
-        <!-- defaults to minCellWidth, if not specified -->
-        <attr name="minCellWidthTwoPanelPortrait" format="float" />
-        <!-- defaults to minCellHeight, if not specified -->
-        <attr name="minCellHeightTwoPanelLandscape" format="float" />
-        <!-- defaults to minCellWidth, if not specified -->
-        <attr name="minCellWidthTwoPanelLandscape" format="float" />
-
-        <!-- These border spaces are only used if GridDisplayOption#isScalable is true -->
-        <!-- space to be used horizontally and vertically -->
-        <attr name="borderSpace" format="float" />
-        <!-- space to the right of the cell, defaults to borderSpace if not specified -->
-        <attr name="borderSpaceHorizontal" format="float" />
-        <!-- space below the cell, defaults to borderSpace if not specified -->
-        <attr name="borderSpaceVertical" format="float" />
-        <!-- space to be used horizontally and vertically,
-        defaults to borderSpace if not specified -->
-        <attr name="borderSpaceLandscape" format="float" />
-        <!-- space to the right of the cell, defaults to borderSpaceLandscape if not specified -->
-        <attr name="borderSpaceLandscapeHorizontal" format="float" />
-        <!-- space below the cell, defaults to borderSpaceLandscape if not specified -->
-        <attr name="borderSpaceLandscapeVertical" format="float" />
-        <!-- space to be used horizontally and vertically in two panels,
-        defaults to borderSpace if not specified -->
-        <attr name="borderSpaceTwoPanelPortrait" format="float" />
-        <!-- space to the right of the cell in two panels, defaults to
-        borderSpaceTwoPanelPortrait if not specified -->
-        <attr name="borderSpaceTwoPanelPortraitHorizontal" format="float" />
-        <!-- space below the cell in two panels, defaults to borderSpaceTwoPanelPortrait
-        if not specified -->
-        <attr name="borderSpaceTwoPanelPortraitVertical" format="float" />
-        <!-- space to be used horizontally and vertically in two panels,
-        defaults to borderSpace if not specified -->
-        <attr name="borderSpaceTwoPanelLandscape" format="float" />
-        <!-- space to the right of the cell in two panels, defaults to
-        borderSpaceTwoPanelLandscape if not specified -->
-        <attr name="borderSpaceTwoPanelLandscapeHorizontal" format="float" />
-        <!-- space below the cell in two panels, defaults to borderSpaceTwoPanelLandscape
-        if not specified -->
-        <attr name="borderSpaceTwoPanelLandscapeVertical" format="float" />
-
-        <!-- defaults to minCellHeight if not specified when GridDisplayOption#isScalable is true.
-         Must be defined when GridDisplayOption#isScalable is false. -->
-        <attr name="allAppsCellHeight" format="float" />
-        <!-- These min cell values are only used if GridDisplayOption#isScalable is true -->
-        <!-- defaults to minCellWidth, if not specified -->
-        <attr name="allAppsCellWidth" format="float" />
-        <!-- defaults to allAppsCellHeight, if not specified -->
-        <attr name="allAppsCellHeightLandscape" format="float" />
-        <!-- defaults to allAppsCellWidth, if not specified -->
-        <attr name="allAppsCellWidthLandscape" format="float" />
-        <!-- defaults to allAppsCellHeight, if not specified -->
-        <attr name="allAppsCellHeightTwoPanelPortrait" format="float" />
-        <!-- defaults to allAppsCellWidth, if not specified -->
-        <attr name="allAppsCellWidthTwoPanelPortrait" format="float" />
-        <!-- defaults to allAppsCellHeight, if not specified -->
-        <attr name="allAppsCellHeightTwoPanelLandscape" format="float" />
-        <!-- defaults to allAppsCellWidth, if not specified -->
-        <attr name="allAppsCellWidthTwoPanelLandscape" format="float" />
-        <!-- The following values are only enabled if grid is supported. -->
-        <!-- defaults to iconImageSize, if not specified -->
-        <attr name="allAppsIconSize" format="float" />
-        <!-- defaults to allAppsIconSize, if not specified -->
-        <attr name="allAppsIconSizeLandscape" format="float" />
-        <!-- defaults to allAppsIconSize, if not specified -->
-        <attr name="allAppsIconSizeTwoPanelPortrait" format="float" />
-        <!-- defaults to allAppsIconSize, if not specified -->
-        <attr name="allAppsIconSizeTwoPanelLandscape" format="float" />
-        <!-- defaults to iconTextSize, if not specified -->
-        <attr name="allAppsIconTextSize" format="float" />
-        <!-- defaults to allAppsIconTextSize, if not specified -->
-        <attr name="allAppsIconTextSizeTwoPanelPortrait" format="float" />
-        <!-- defaults to allAppsIconTextSize, if not specified -->
-        <attr name="allAppsIconTextSizeTwoPanelLandscape" format="float" />
-
-        <!-- defaults to borderSpace, if not specified -->
-        <!-- space to be used horizontally and vertically -->
-        <attr name="allAppsBorderSpace" format="float" />
-        <!-- space to the right of the cell, defaults to allAppsBorderSpace if not specified -->
-        <attr name="allAppsBorderSpaceHorizontal" format="float" />
-        <!-- space below the cell, defaults to allAppsBorderSpace if not specified -->
-        <attr name="allAppsBorderSpaceVertical" format="float" />
-        <!-- space to be used horizontally and vertically,
-        defaults to allAppsBorderSpace if not specified -->
-        <attr name="allAppsBorderSpaceLandscape" format="float" />
-        <!-- space to the right of the cell, defaults to allAppsBorderSpaceLandscape
-        if not specified -->
-        <attr name="allAppsBorderSpaceLandscapeHorizontal" format="float" />
-        <!-- space below the cell, defaults to allAppsBorderSpaceLandscape if not specified -->
-        <attr name="allAppsBorderSpaceLandscapeVertical" format="float" />
-        <!-- space to be used horizontally and vertically in two panels,
-        defaults to allAppsBorderSpace if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelPortrait" format="float" />
-        <!-- space to the right of the cell in two panels, defaults to
-        allAppsBorderSpaceTwoPanelPortrait if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelPortraitHorizontal" format="float" />
-        <!-- space below the cell in two panels, defaults to allAppsBorderSpaceTwoPanelPortrait
-        if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelPortraitVertical" format="float" />
-        <!-- space to be used horizontally and vertically in two panels,
-        defaults to allAppsBorderSpace if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelLandscape" format="float" />
-        <!-- space to the right of the cell in two panels, defaults to
-        allAppsBorderSpaceTwoPanelLandscape if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelLandscapeHorizontal" format="float" />
-        <!-- space below the cell in two panels, defaults to allAppsBorderSpaceTwoPanelLandscape
-        if not specified -->
-        <attr name="allAppsBorderSpaceTwoPanelLandscapeVertical" format="float" />
-
-        <!-- defaults to res.hotseat_bar_bottom_space_default, if not specified -->
-        <attr name="hotseatBarBottomSpace" format="float" />
-        <!-- defaults to hotseatBarBottomSpace, if not specified -->
-        <attr name="hotseatBarBottomSpaceLandscape" format="float" />
-        <!-- defaults to hotseatBarBottomSpace, if not specified -->
-        <attr name="hotseatBarBottomSpaceTwoPanelLandscape" format="float" />
-        <!-- defaults to hotseatBarBottomSpace, if not specified -->
-        <attr name="hotseatBarBottomSpaceTwoPanelPortrait" format="float" />
-
-        <!-- defaults to res.hotseat_qsb_space_default, if not specified -->
-        <attr name="hotseatQsbSpace" format="float" />
-        <!-- defaults to hotseatQsbSpace, if not specified -->
-        <attr name="hotseatQsbSpaceLandscape" format="float" />
-        <!-- defaults to hotseatQsbSpace, if not specified -->
-        <attr name="hotseatQsbSpaceTwoPanelLandscape" format="float" />
-        <!-- defaults to hotseatQsbSpace, if not specified -->
-        <attr name="hotseatQsbSpaceTwoPanelPortrait" format="float" />
-
-        <!-- defaults to res.taskbar_icon_size, if not specified -->
-        <attr name="transientTaskbarIconSize" format="float" />
-        <!-- defaults to transientTaskbarIconSize, if not specified -->
-        <attr name="transientTaskbarIconSizeLandscape" format="float" />
-        <!-- defaults to transientTaskbarIconSize, if not specified -->
-        <attr name="transientTaskbarIconSizeTwoPanelLandscape" format="float" />
-        <!-- defaults to transientTaskbarIconSize, if not specified -->
-        <attr name="transientTaskbarIconSizeTwoPanelPortrait" format="float" />
-
-        <attr name="iconImageSize" format="float" />
-        <!-- defaults to iconImageSize, if not specified -->
-        <attr name="iconSizeLandscape" format="float" />
-        <!-- defaults to iconSize, if not specified -->
-        <attr name="iconSizeTwoPanelPortrait" format="float" />
-        <!-- defaults to iconSize, if not specified -->
-        <attr name="iconSizeTwoPanelLandscape" format="float" />
-
-        <attr name="iconTextSize" format="float" />
-        <!-- defaults to iconTextSize, if not specified -->
-        <attr name="iconTextSizeLandscape" format="float" />
-        <!-- defaults to iconTextSize, if not specified -->
-        <attr name="iconTextSizeTwoPanelPortrait" format="float" />
-        <!-- defaults to iconTextSize, if not specified -->
-        <attr name="iconTextSizeTwoPanelLandscape" format="float" />
-
         <!-- If true, used to layout taskbar in 3 button navigation mode. -->
         <!-- defaults to false if not specified -->
         <attr name="startAlignTaskbar" format="boolean" />
@@ -645,23 +497,29 @@
         <attr name="startAlignTaskbarTwoPanelLandscape" format="boolean" />
         <!-- defaults to startAlignTaskbar, if not specified -->
         <attr name="startAlignTaskbarTwoPanelPortrait" format="boolean" />
+    </declare-styleable>
+    <declare-styleable name="ProfileDisplayOption">
+        <attr name="name" />
+        <attr name="minWidthDps" format="float" />
+        <attr name="minHeightDps" format="float" />
+
+        <attr name="iconImageSize" format="float" />
+        <!-- defaults to iconImageSize, if not specified -->
+        <attr name="iconSizeLandscape" format="float" />
+        <!-- defaults to iconSize, if not specified -->
+        <attr name="iconSizeTwoPanelPortrait" format="float" />
+        <!-- defaults to iconSize, if not specified -->
+        <attr name="iconSizeTwoPanelLandscape" format="float" />
 
         <!-- If set, this display option is used to determine the default grid -->
         <attr name="canBeDefault" format="boolean" />
 
-        <!-- Margin on left and right of the workspace when GridDisplayOption#isScalable is true -->
-        <attr name="horizontalMargin" format="float"/>
-        <!-- defaults to horizontalMargin if not specified -->
-        <attr name="horizontalMarginLandscape" format="float"/>
-        <!-- defaults to horizontalMargin if not specified -->
-        <attr name="horizontalMarginTwoPanelLandscape" format="float"/>
-        <!-- defaults to horizontalMargin if not specified -->
-        <attr name="horizontalMarginTwoPanelPortrait" format="float"/>
-
     </declare-styleable>
     <!-- CaretLauncher: what xml/device_profiles.xml points to that GridSpec does not read (the
          default layouts, the taskbar's margins, the scalable grids' paddings, the fixed landscape
-         mode's specs and folder style): declared empty instead of copied. -->
+         mode's and the desktop grid's specs and folder style), and the fallback specs that
+         deviceprofile/parser/DisplayOptionSpec.kt's ensureValid puts in place of missing ones:
+         declared empty instead of copied. -->
     <item type="xml" name="default_workspace_3x3">@null</item>
     <item type="xml" name="default_workspace_4x4">@null</item>
     <item type="xml" name="default_workspace_5x5">@null</item>
@@ -676,6 +534,19 @@
     <item type="xml" name="spec_handheld_hotseat_3_row">@null</item>
     <item type="xml" name="spec_handheld_workspace_3_row">@null</item>
     <item type="xml" name="spec_handheld_workspace_cell_3_row">@null</item>
+    <item type="xml" name="spec_desktop_all_apps">@null</item>
+    <item type="xml" name="spec_desktop_all_apps_size">@null</item>
+    <item type="xml" name="spec_desktop_folder">@null</item>
+    <item type="xml" name="spec_desktop_grid_size">@null</item>
+    <item type="xml" name="spec_desktop_hotseat">@null</item>
+    <item type="xml" name="spec_desktop_workspace">@null</item>
+    <item type="xml" name="spec_desktop_workspace_cell">@null</item>
+    <item type="xml" name="spec_fallback_all_apps">@null</item>
+    <item type="xml" name="spec_fallback_all_apps_cell">@null</item>
+    <item type="xml" name="spec_fallback_folder">@null</item>
+    <item type="xml" name="spec_fallback_hotseat">@null</item>
+    <item type="xml" name="spec_fallback_workspace">@null</item>
+    <item type="xml" name="spec_fallback_workspace_cell">@null</item>
     <dimen name="taskbar_button_margin_split">0dp</dimen>
     <dimen name="taskbar_button_margin_6_5">0dp</dimen>
     <style name="FolderStyleDefault" />
@@ -706,13 +577,10 @@
     <style name="AllAppsStyleDefault">
         <item name="horizontalPadding">16dp</item>
     </style>
-    <dimen name="hotseat_bar_bottom_space_default">48</dimen>
-    <dimen name="hotseat_qsb_space_default">0</dimen>
-    <item name="taskbar_icon_size" type="dimen" format="float">44</item>
     <dimen name="taskbar_button_margin_default">48dp</dimen>
     <!-- Folder pages: PagedView, pageindicators/PageIndicatorDots.java and PaginationArrow.kt, and
-         the folder footer (drawable/ic_circle.xml and drawable/ic_chevron_left_rounded_700.xml are
-         copied as is) -->
+         the folder footer (drawable/ic_circle.xml is copied as is; ic_chevron_left_rounded_700.xml
+         is modules/composelib's) -->
     <declare-styleable name="PagedView">
         <!-- The page indicator for this workspace -->
         <attr name="pageIndicator" format="reference" />
@@ -729,6 +597,11 @@
     <dimen name="min_page_snap_velocity">1500dp</dimen>
     <dimen name="page_indicator_dot_size">6dp</dimen>
     <dimen name="page_indicator_gap_width">4dp</dimen>
+    <dimen name="page_indicator_dots_horizontal_padding">0dp</dimen>
+    <!-- pageindicators/PageIndicatorDotsWithArrows.kt (layout/page_indicator_dots_with_arrows.xml,
+         drawable/page_indicator_rounded_background.xml): colors.xml -->
+    <color name="page_indicator_rounded_background_color">#4D000000</color>
+    <color name="workspace_page_indicator_arrow_color">#FFFFFFFF</color>
     <dimen name="folder_title_min_width">100dp</dimen>
     <dimen name="folder_footer_height_default">56dp</dimen>
     <dimen name="folder_arrow_icon_length">24dp</dimen>
@@ -739,6 +612,26 @@
     <!-- values/config.xml: the signers LauncherCustomizationProvider accepts (the app's
          provider/CustomizationProvider.kt and the GRID_CONTROL permission in its manifest) -->
     <string-array name="grid_control_known_signers" translatable="false" />
+    <!-- values/config.xml and id.xml: whether widgets are on (WidgetManagerHelper, WidgetsModel,
+         the long-press menus) and the order and ids of the long-press menu's system shortcuts
+         (popup/PopupDataRepository.kt, popup/SystemShortcut.java) -->
+    <bool name="config_widgets_enabled">true</bool>
+    <string-array name="sorted_popup_types" translatable="false">
+        <item>app_info</item>
+        <item>wellbeing</item>
+        <item>pin_prediction</item>
+        <item>split_screen</item>
+        <item>widgets</item>
+        <item>remove</item>
+        <item>add_to_home</item>
+        <item>do_not_suggest</item>
+        <item>install_to_private</item>
+        <item>uninstall</item>
+        <item>bubble</item>
+        <item>app_lock</item>
+        <item>widget_configure</item>
+    </string-array>
+    <item type="id" name="menu_option_app_info" />
     <!-- The pin request sheet (dragndrop/AddItemActivity.kt): values/styles.xml.
          CaretLauncher: without widgetsTheme, which only the View widget picker reads. -->
     <style name="AddItemActivityTheme" parent="@android:style/Theme.Translucent.NoTitleBar">

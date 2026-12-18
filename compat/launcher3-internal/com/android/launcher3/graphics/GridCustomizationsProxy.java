@@ -185,7 +185,7 @@ public class GridCustomizationsProxy {
             case WORKSPACE_ITEMS_LABEL_HIDDEN:
                 // CaretLauncher: offered whatever com.android.systemui.shared.Flags
                 // .workspaceItemsLabelHidden says (disabled in the cp1a release config of
-                // android-17.0.0_r1, enabled from cp2a).
+                // android-17.0.0_r2, enabled from cp2a).
                 MatrixCursor cursor = new MatrixCursor(new String[]{BOOLEAN_VALUE});
                 // CaretLauncher: the app's setting (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN).
                 boolean isWorkspaceItemsLabelHidden = mDelegate.isWorkspaceItemsLabelHidden();

@@ -39,7 +39,7 @@ import com.android.launcher3.views.ActivityContext;
 /**
  * Adapter for all the apps.
  *
- * <p>Stand-in made from Launcher3's BaseAllAppsAdapter (android-17.0.0_r1) by deleting the work
+ * <p>Stand-in made from Launcher3's BaseAllAppsAdapter (android-17.0.0_r2) by deleting the work
  * profile, the private space, the section decorations, the empty search message and the custom
  * accessibility actions, which CaretLauncher does not have. Changes are marked with
  * "CaretLauncher:".

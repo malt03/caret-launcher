@@ -21,7 +21,6 @@
 package com.android.launcher3;
 
 import static com.android.launcher3.Flags.enableMouseInteractionChanges;
-import static com.android.launcher3.Flags.reduceWorkspaceBlurUsage;
 import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR;
 
 import android.app.ActivityOptions;
@@ -60,7 +59,7 @@ import android.text.TextUtils;
 /**
  * Various utilities shared amongst the Launcher's classes.
  *
- * <p>Stand-in for Launcher3's Utilities (android-17.0.0_r1), made from Utilities.java by deleting
+ * <p>Stand-in for Launcher3's Utilities (android-17.0.0_r2), made from Utilities.java by deleting
  * what CaretLauncher does not use. Nothing else is changed; a change would be marked with
  * "CaretLauncher:".
  */
@@ -399,8 +398,7 @@ public final class Utilities {
      * "All apps" panel or the widget picker.
      */
     public static boolean shouldReduceWorkspaceBlurUsage(Context context) {
-        return reduceWorkspaceBlurUsage() && context.getResources().getBoolean(
-                R.bool.reduce_workspace_blur_usage);
+        return context.getResources().getBoolean(R.bool.reduce_workspace_blur_usage);
     }
 
     /**

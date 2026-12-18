@@ -22,6 +22,7 @@ package com.android.launcher3.touch;
 import static com.android.app.animation.Interpolators.ACCELERATE;
 import static com.android.app.animation.Interpolators.DECELERATED_EASE;
 import static com.android.app.animation.Interpolators.EMPHASIZED;
+import static com.android.app.animation.Interpolators.EMPHASIZED_DECELERATE;
 import static com.android.app.animation.Interpolators.FINAL_FRAME;
 import static com.android.app.animation.Interpolators.INSTANT;
 import static com.android.app.animation.Interpolators.LINEAR;
@@ -48,7 +49,7 @@ import com.android.launcher3.states.StateAnimationConfig;
  * TouchController to switch between NORMAL and ALL_APPS state.
  */
 /**
- * Stand-in for Launcher3's AllAppsSwipeController (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's AllAppsSwipeController (android-17.0.0_r2), made from
  * AllAppsSwipeController.java; changes are marked with "CaretLauncher:". The swipe also starts only
  * where the app lets it ({@link Callbacks}: the search field, or the home screen at its bottom),
  * not while an item is dragged, and the list is CaretLauncher's sheet under the search field.
@@ -137,9 +138,9 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
         StateAnimationConfig config = super.getConfigForStates(fromState, toState);
         config.animProps |= StateAnimationConfig.USER_CONTROLLED;
         if (fromState == NORMAL && toState == ALL_APPS) {
-            applyNormalToAllAppsAnimConfig(config);
+            applyNormalToAllAppsAnimConfig(config, mIsDesktop);
         } else if (fromState == ALL_APPS && toState == NORMAL) {
-            applyAllAppsToNormalConfig(config);
+            applyAllAppsToNormalConfig(config, mIsDesktop);
         }
         return config;
     }
@@ -147,13 +148,17 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
     /**
      * Applies Animation config values for transition from all apps to home.
      */
-    public static void applyAllAppsToNormalConfig(StateAnimationConfig config) {
+    public static void applyAllAppsToNormalConfig(StateAnimationConfig config,
+            boolean isDesktop) {
         config.setInterpolator(ANIM_SCRIM_FADE,
                 Interpolators.reverse(ALL_APPS_SCRIM_RESPONDER));
         config.setInterpolator(ANIM_ALL_APPS_FADE, FINAL_FRAME);
         if (!config.isUserControlled()) {
-            config.duration = 200;
-            config.setInterpolator(ANIM_VERTICAL_PROGRESS, ACCELERATE);
+            if (!isDesktop) {
+                config.duration = 200;
+            }
+            config.setInterpolator(ANIM_VERTICAL_PROGRESS,
+                    isDesktop ? EMPHASIZED : ACCELERATE);
         }
         config.setInterpolator(ANIM_WORKSPACE_SCALE,
                 Interpolators.reverse(ALL_APPS_SHEET_DEPTH));
@@ -164,11 +169,13 @@ public class AllAppsSwipeController extends AbstractStateChangeTouchController {
     /**
      * Applies Animation config values for transition from home to all apps.
      */
-    public static void applyNormalToAllAppsAnimConfig(StateAnimationConfig config) {
+    public static void applyNormalToAllAppsAnimConfig(
+            StateAnimationConfig config, boolean isDesktop) {
         config.setInterpolator(ANIM_ALL_APPS_FADE, INSTANT);
         config.setInterpolator(ANIM_SCRIM_FADE, ALL_APPS_SCRIM_RESPONDER);
         if (!config.isUserControlled()) {
-            config.setInterpolator(ANIM_VERTICAL_PROGRESS, EMPHASIZED);
+            config.setInterpolator(ANIM_VERTICAL_PROGRESS,
+                    isDesktop ? EMPHASIZED_DECELERATE : EMPHASIZED);
         }
         config.setInterpolator(ANIM_WORKSPACE_SCALE, ALL_APPS_SHEET_DEPTH);
         config.setInterpolator(ANIM_HOTSEAT_SCALE, ALL_APPS_SHEET_DEPTH);

@@ -59,7 +59,7 @@ import com.android.launcher3.util.IntSparseArrayMap
 
 /** Extension of [Cursor] with utility methods for workspace loading. */
 /**
- * Stand-in for Launcher3's LoaderCursor (android-17.0.0_r1), made from LoaderCursor.kt by deleting
+ * Stand-in for Launcher3's LoaderCursor (android-17.0.0_r2), made from LoaderCursor.kt by deleting
  * Dagger, the restore (restored and archived items, the restore event logger), the package manager
  * helper and the automation repository; changes are marked with "CaretLauncher:". The folders are
  * FolderInfo (no CollectionInfo).

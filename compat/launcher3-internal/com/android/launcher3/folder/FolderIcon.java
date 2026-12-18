@@ -30,6 +30,7 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.Property;
@@ -38,6 +39,7 @@ import android.view.ViewDebug;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Alarm;
@@ -77,7 +79,7 @@ import java.util.function.Predicate;
 /**
  * An icon that can appear on in the workspace representing an {@link Folder}.
  *
- * <p>Stand-in for Launcher3's FolderIcon (android-17.0.0_r1), made from FolderIcon.java by
+ * <p>Stand-in for Launcher3's FolderIcon (android-17.0.0_r2), made from FolderIcon.java by
  * deleting what CaretLauncher does not use (the folder name and its suggestions, touch handling,
  * floating icons, leave-behinds, accessibility titles); changes are marked
  * with "CaretLauncher:". CaretLauncher's folder icon view extends this. Folders have no names
@@ -149,8 +151,15 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
 
         mPreviewLayoutRule = new ClippedFolderIconLayoutRule();
         mPreviewItemManager = new PreviewItemManager(this);
+
         mDotParams = new DotRenderer.DrawParams();
+
+        // Using themed outline color if icon theme is enabled.
+        int outlineColor = ThemeManager.INSTANCE.get(context).isIconThemeEnabled()
+            ? context.getColor(R.color.notification_dot_outline_themed) : Color.WHITE;
+
         mDotParams.setDotColor(Themes.getAttrColor(context, R.attr.notificationDotColor));
+        mDotParams.setOutlineColor(outlineColor);
         // CaretLauncher: the ThemeManager stand-in gives the shape info itself (no IconState).
         mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
 
@@ -189,12 +198,13 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
         return mFolder;
     }
 
-    // CaretLauncher: not private; Folder.bindToIcon calls it (inflateFolderAndIcon in Launcher3).
+    @VisibleForTesting
     public void setFolder(Folder folder) {
         mFolder = folder;
     }
 
     private boolean willAcceptItem(ItemInfo item) {
+        // CaretLauncher: no system drags (SystemDragItemInfo).
         return (willAcceptItemType(item.itemType) && item != mInfo && !mFolder.isOpen());
     }
 
@@ -594,23 +604,22 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
     }
 
     public String getAccessiblityTitle(CharSequence title) {
+        // CaretLauncher: no home screen files (HomeScreenFilesUtils.isFeatureEnabled).
         if (title == null) {
             // Avoids "Talkback -> Folder: null" announcement.
             title = getContext().getString(R.string.unnamed_folder);
         }
         int size = mInfo.getContents().size();
-        // CaretLauncher: no home screen files (HomeScreenFilesUtils.isFeatureEnabled).
-        String folder_type = getContext().getString(R.string.folder_type_name);
         if (size < MAX_NUM_ITEMS_IN_PREVIEW) {
             return getContext().getString(hasDot()
-                            ? R.string.apps_folder_name_format_exact_with_dot
-                            : R.string.apps_folder_name_format_exact,
-                    folder_type, title, size);
+                            ? R.string.folder_name_format_exact_with_dot
+                            : R.string.folder_name_format_exact,
+                    title, size);
         } else {
             return getContext().getString(hasDot()
-                            ? R.string.apps_folder_name_format_overflow_with_dot
-                            : R.string.apps_folder_name_format_overflow,
-                    folder_type, title, MAX_NUM_ITEMS_IN_PREVIEW);
+                            ? R.string.folder_name_format_overflow_with_dot
+                            : R.string.folder_name_format_overflow,
+                    title, MAX_NUM_ITEMS_IN_PREVIEW);
         }
     }
 

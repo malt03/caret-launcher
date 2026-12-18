@@ -62,15 +62,12 @@ import com.android.launcher3.Workspace;
 import com.android.launcher3.dragndrop.DragOptions;
 import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.folder.Folder;
-import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
-import com.android.launcher3.popup.Popup;
 import com.android.launcher3.popup.PopupContainer;
-import com.android.launcher3.popup.PopupController;
 import com.android.launcher3.popup.PopupData;
 import com.android.launcher3.shortcuts.DeepShortcutView;
 import com.android.launcher3.touch.ItemLongClickListener;
@@ -79,6 +76,7 @@ import com.android.launcher3.util.ShortcutUtil;
 import com.android.launcher3.util.Thunk;
 import com.android.launcher3.views.BubbleTextHolder;
 import com.android.launcher3.widget.LauncherAppWidgetHostView;
+import com.android.launcher3.widget.LauncherAppWidgetProviderInfo;
 import com.android.launcher3.widget.PendingAddWidgetInfo;
 
 import java.util.ArrayList;
@@ -87,7 +85,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Stand-in for Launcher3's LauncherAccessibilityDelegate (android-17.0.0_r1), made from
+ * Stand-in for Launcher3's LauncherAccessibilityDelegate (android-17.0.0_r2), made from
  * LauncherAccessibilityDelegate.java by deleting app pairs, home screen files, automation and the
  * keyboard drag; changes are marked with "CaretLauncher:".
  */
@@ -107,6 +105,7 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
     protected static final int RESIZE = R.id.action_resize;
     public static final int DEEP_SHORTCUTS = R.id.action_deep_shortcuts;
     public static final int CLOSE = R.id.action_close;
+    // CaretLauncher: no home screen files (COPY, PASTE).
 
     public LauncherAccessibilityDelegate(Launcher launcher) {
         super(launcher);
@@ -138,7 +137,13 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
     }
 
     @Override
-    protected void getSupportedActions(View host, ItemInfo item, List<LauncherAction> out) {
+    protected void getSupportedActions(
+            @Nullable View host, @Nullable ItemInfo item, List<LauncherAction> out) {
+        // CaretLauncher: no home screen files (PASTE without an item).
+        if (host == null || item == null) {
+            return;
+        }
+
         // If the request came from keyboard, do not add custom shortcuts as that is already
         // exposed as a direct shortcut
         if (isNotInShortcutMenu(host) && ShortcutUtil.supportsShortcuts(item)) {
@@ -174,6 +179,8 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
         if (supportAddToWorkSpace(item)) {
             out.add(mActions.get(ADD_TO_WORKSPACE));
         }
+
+        // CaretLauncher: no home screen files (COPY, PASTE).
     }
 
     private boolean supportAddToWorkSpace(ItemInfo item) {
@@ -192,42 +199,30 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
      * Returns all the accessibility actions that can be handled by the host.
      */
     public static List<LauncherAction> getSupportedActions(Launcher launcher, View host) {
-        if (host == null || !(host.getTag() instanceof  ItemInfo)) {
-            return Collections.emptyList();
-        }
-        PopupContainer<?> container = PopupContainer.getOpen(launcher);
-        LauncherAccessibilityDelegate delegate = container != null
+        final @Nullable PopupContainer<?> container = PopupContainer.getOpen(launcher);
+        final @Nullable LauncherAccessibilityDelegate delegate = container != null
                 ? (LauncherAccessibilityDelegate) container.getAccessibilityDelegate()
                 : launcher.getAccessibilityDelegate();
+
+        if (delegate == null) {
+            return Collections.emptyList();
+        }
+
+        final @Nullable ItemInfo item =
+                host != null && host.getTag() instanceof ItemInfo info
+                        ? info : null;
+
         List<LauncherAction> result = new ArrayList<>();
-        delegate.getSupportedActions(host, (ItemInfo) host.getTag(), result);
+        delegate.getSupportedActions(host, item, result);
         return result;
     }
 
     @Override
-    protected boolean performAction(final View host, final ItemInfo item, int action,
+    protected boolean performAction(
+            final @Nullable View host, final @Nullable ItemInfo item, int action,
             boolean fromKeyboard) {
         if (action == ACTION_LONG_CLICK) {
-            PopupController<Launcher> popupController = null;
-            // Long press should be consumed for workspace items, and it should invoke the
-            // Shortcuts / Notifications / Actions pop-up menu, and not start a drag as the
-            // standard long press path does.
-            if (host instanceof BubbleTextView || (host instanceof BubbleTextHolder
-                    && ((BubbleTextHolder) host).getBubbleText() != null)) {
-                popupController = ShortcutUtil.supportsShortcuts(item)
-                        ? mContext.getPopupControllerForAppIcons()
-                        : mContext.getPopupControllerForHomeScreenItems();
-            // CaretLauncher: no app pairs, and the widgets' view is LauncherAppWidgetHostView.
-            } else if (host instanceof FolderIcon || host instanceof LauncherAppWidgetHostView) {
-                popupController = mContext.getPopupControllerForHomeScreenItems();
-            }
-
-            if (popupController == null) {
-                return false;
-            }
-
-            Popup popup = popupController.show(host);
-            return popup != null && popup.createPreDragCondition() != null;
+            return ItemLongClickListener.showPopupItemContextMenu(mContext, host, item);
         } else if (action == MOVE) {
             final View itemView = (host instanceof AppWidgetResizeFrameBase)
                     ? ((AppWidgetResizeFrameBase) host).getViewForAccessibility() : host;
@@ -267,7 +262,8 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
                 AbstractFloatingView.closeOpenViews(mContext, /* animate= */ false,
                         TYPE_WIDGET_RESIZE_FRAME);
             }
-        } else {
+        // CaretLauncher: no home screen files (COPY, PASTE).
+        } else if (host != null && item != null) {
             for (ButtonDropTarget dropTarget : mContext.getDropTargetBar().getDropTargets()) {
                 int dropTargetAction = dropTarget.getSupportedAccessibilityAction(item, host);
                 if (action == dropTargetAction) {
@@ -285,9 +281,16 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
             return getSupportedResizeActions(
                     ((AppWidgetResizeFrameBase) host).getViewForAccessibility(), info);
         }
-        AppWidgetProviderInfo providerInfo = ((LauncherAppWidgetHostView) host).getAppWidgetInfo();
-        if (providerInfo == null) {
-            return actions;
+        LauncherAppWidgetProviderInfo providerInfo;
+        {
+            AppWidgetProviderInfo widgetInfo =
+                    ((LauncherAppWidgetHostView) host).getAppWidgetInfo();
+            if (widgetInfo == null) {
+                return actions;
+            }
+            // CaretLauncher: the Launcher stand-in is not a Context.
+            providerInfo = LauncherAppWidgetProviderInfo.fromProviderInfo(
+                    mContext.asContext(), widgetInfo);
         }
 
         ViewParent contentParent = host.getParent() instanceof DragView dragView
@@ -306,7 +309,7 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
                 actions.add(increaseWidthAction());
             }
 
-            if (info.spanX > info.minSpanX && info.spanX > 1) {
+            if (info.spanX > providerInfo.minSpanX && info.spanX > 1) {
                 actions.add(decreaseWidthAction());
             }
         }
@@ -317,7 +320,7 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
                 actions.add(increaseHeightAction());
             }
 
-            if (info.spanY > info.minSpanY && info.spanY > 1) {
+            if (info.spanY > providerInfo.minSpanY && info.spanY > 1) {
                 actions.add(decreaseHeightAction());
             }
         }
@@ -348,7 +351,7 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
 
         Rect pos = new Rect();
         mContext.getDragLayer().getDescendantRectRelativeToSelf(item, pos);
-        mContext.getDragController().addDragListener(this);
+        mContext.getDragController().addDragSessionListener(this);
 
         DragOptions options = new DragOptions();
         options.isAccessibleDrag = true;
@@ -365,6 +368,8 @@ public class LauncherAccessibilityDelegate extends BaseAccessibilityDelegate<Lau
      * Find empty space on the workspace and returns the screenId.
      */
     protected int findSpaceOnWorkspace(ItemInfo info, int[] outCoordinates) {
+        // CaretLauncher: kept here (upstream moved it to FindSpaceOnWorkspace.findSpace), as it is
+        // changed below.
         Workspace<?> workspace = mContext.getWorkspace();
         IntArray workspaceScreens = workspace.getScreenOrder();
         int screenId;

@@ -67,6 +67,7 @@ import com.android.launcher3.accessibility.LauncherAccessibilityDelegate;
 import com.android.launcher3.anim.PropertyListBuilder;
 import com.android.launcher3.celllayout.CellPosMapper.CellPos;
 import com.android.launcher3.dragndrop.DragLayer;
+import com.android.launcher3.dragndrop.DragOnLongClickListener;
 import com.android.launcher3.folder.Folder;
 import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.logging.StatsLogManager;
@@ -79,7 +80,7 @@ import com.android.launcher3.model.data.WorkspaceItemInfo;
 import com.android.launcher3.popup.PopupContainer;
 import com.android.launcher3.dragndrop.LauncherDragController;
 import com.android.launcher3.popup.AppWidgetSystemShortcuts;
-import com.android.launcher3.popup.FolderSystemShortcuts;
+import com.android.launcher3.popup.PopupDataSource;
 import com.android.launcher3.popup.PopupController;
 import com.android.launcher3.popup.PopupDataRepository;
 import com.android.launcher3.popup.SystemShortcut;
@@ -103,7 +104,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Stand-in for Launcher3's Launcher (android-17.0.0_r1). As in Launcher3, the launcher is the
+ * Stand-in for Launcher3's Launcher (android-17.0.0_r2). As in Launcher3, the launcher is the
  * ActivityContext of the home screen, so copied code can use {@link #getLauncher(Context)} and
  * {@code instanceof Launcher}. CaretLauncher's home screen extends this; the launcher is not an
  * Activity here, and only the members copied code uses are declared.
@@ -114,6 +115,13 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
     @VisibleForTesting public static final int NEW_APPS_ANIMATION_DELAY = 500;
 
     private static final float BOUNCE_ANIMATION_TENSION = 1.3f;
+
+    /**
+     * CaretLauncher: the home screen does not read it; the widget picker is opened from the home
+     * screen's own context ({@link #asContext()} is the activity), so
+     * WorkspaceLongPressOptions.openWidgetPicker never sends it.
+     */
+    public static final String EXTRA_OPEN_WIDGET_PICKER = "extra_open_widget_picker";
 
     /**
      * CaretLauncher: a ContextTracker rather than ContextTracker.ActivityTracker, since the launcher
@@ -196,31 +204,31 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
 
     // CaretLauncher: made on first use (Launcher.setupViews makes them), as the home screen makes
     // the drag controller after this launcher.
-    private PopupController<Launcher> mPopupControllerForHomeScreenItems;
-    private PopupController<Launcher> mPopupControllerForAppIcons;
+    private PopupController mPopupControllerForHomeScreenItems;
+    private PopupController mPopupControllerForAppIcons;
 
-    public PopupController<Launcher> getPopupControllerForHomeScreenItems() {
+    public PopupController getPopupControllerForHomeScreenItems() {
         if (mPopupControllerForHomeScreenItems == null) {
             // CaretLauncher: LauncherModelModule's mappers, without Dagger.
             mPopupControllerForHomeScreenItems =
                     PopupController.PopupControllerFactory.createPopupController(
-                            new PopupDataRepository(Set.of(FolderSystemShortcuts.INSTANCE,
-                                    AppWidgetSystemShortcuts.INSTANCE)),
+                            new PopupDataRepository(Set.of(PopupDataSource.INSTANCE,
+                                    new AppWidgetSystemShortcuts(this)), asContext()),
                             (LauncherDragController) getDragController());
         }
         return mPopupControllerForHomeScreenItems;
     }
 
-    public PopupController<Launcher> getPopupControllerForAppIcons() {
+    public PopupController getPopupControllerForAppIcons() {
         if (mPopupControllerForAppIcons == null) {
-            mPopupControllerForAppIcons =
-                    PopupController.PopupControllerFactory.createPopupController();
+            mPopupControllerForAppIcons = PopupController.PopupControllerFactory
+                    .createPopupControllerForAppIcons(this);
         }
         return mPopupControllerForAppIcons;
     }
 
     @Override
-    public View.OnLongClickListener getAllAppsItemLongClickListener() {
+    public DragOnLongClickListener getAllAppsItemLongClickListener() {
         return ItemLongClickListener.INSTANCE_ALL_APPS;
     }
 
@@ -330,75 +338,6 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
 
     /** CaretLauncher: the home screen's widget host (LauncherWidgetHolder). */
     public abstract AppWidgetHost getAppWidgetHolder();
-
-    /**
-     * Unbinds the view for the specified item, and removes the item and all its children.
-     *
-     * @param v the view being removed.
-     * @param itemInfo the {@link ItemInfo} for this view.
-     * @param deleteFromDb whether or not to delete this item from the db.
-     */
-    public boolean removeItem(View v, final ItemInfo itemInfo, boolean deleteFromDb) {
-        return removeItem(v, itemInfo, deleteFromDb, null);
-    }
-
-    /**
-     * Unbinds the view for the specified item, and removes the item and all its children.
-     *
-     * @param v the view being removed.
-     * @param itemInfo the {@link ItemInfo} for this view.
-     * @param deleteFromDb whether or not to delete this item from the db.
-     * @param reason the resaon for removal.
-     */
-    public boolean removeItem(View v, final ItemInfo itemInfo, boolean deleteFromDb,
-            @Nullable final String reason) {
-        if (itemInfo instanceof WorkspaceItemInfo) {
-            if (!removeItemFromCollectionIfNecessary(itemInfo, deleteFromDb)) {
-                getWorkspace().removeWorkspaceItem(v);
-            }
-            if (deleteFromDb) {
-                getModelWriter().deleteItemFromDatabase(itemInfo, reason);
-            }
-        } else if (itemInfo instanceof FolderInfo ci) {
-            // CaretLauncher: FolderInfo is the only CollectionInfo.
-            if (!removeItemFromCollectionIfNecessary(itemInfo, deleteFromDb)) {
-                getWorkspace().removeWorkspaceItem(v);
-            }
-            if (deleteFromDb) {
-                getModelWriter().deleteCollectionAndContentsFromDatabase(ci);
-            }
-        } else if (itemInfo instanceof LauncherAppWidgetInfo) {
-            final LauncherAppWidgetInfo widgetInfo = (LauncherAppWidgetInfo) itemInfo;
-            getWorkspace().removeWorkspaceItem(v);
-            if (deleteFromDb) {
-                getModelWriter().deleteWidgetInfo(widgetInfo, getAppWidgetHolder(), reason);
-            }
-        } else {
-            return false;
-        }
-        return true;
-    }
-
-    /**
-     * Removes an item from a collection if the item is in a collection. In the case of collection
-     * being folder, we simply remove the item from the folder.
-     *
-     * @param itemInfo the {@link ItemInfo} for the view we're looking to remove from a collection
-     * @param deleteFromDb whether or not to delete this item from the db.
-     *
-     * @return true if we removed an item from a collection, false otherwise.
-     */
-    private boolean removeItemFromCollectionIfNecessary(ItemInfo itemInfo, boolean deleteFromDb) {
-        View collectionIcon = getWorkspace().getViewByItemId(itemInfo.container);
-        if (collectionIcon instanceof FolderIcon folderIcon) {
-            // Remove the shortcut from the folder before removing it from launcher
-            Folder folder = folderIcon.getFolder();
-            folder.removeFolderContent(true, itemInfo);
-            return true;
-        }
-        // CaretLauncher: no app pairs.
-        return false;
-    }
 
     /**
      * CaretLauncher: WidgetManagerHelper.getLauncherAppWidgetInfo, with the spans the widget takes
@@ -671,8 +610,6 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
                 new LauncherAppWidgetInfo(appWidgetId, appWidgetInfo.provider);
         launcherInfo.spanX = itemInfo.spanX;
         launcherInfo.spanY = itemInfo.spanY;
-        launcherInfo.minSpanX = itemInfo.minSpanX;
-        launcherInfo.minSpanY = itemInfo.minSpanY;
         launcherInfo.user = appWidgetInfo.getProfile();
         CellPos presenterPos = getCellPosMapper().mapModelToPresenter(itemInfo);
         // CaretLauncher: no pending widget view (FLAG_ENABLE_ADD_APP_WIDGET_VIA_CONFIG_ACTIVITY_V2).
@@ -1000,11 +937,6 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
      * with its own label, icon and dialog.
      */
     public abstract com.android.launcher3.popup.PopupData getShareTextOption();
-
-    @Override
-    public DropTargetHandler getDropTargetHandler() {
-        return new DropTargetHandler(this);
-    }
 
     private final RunnableList mResumedCallbacks = new RunnableList();
 

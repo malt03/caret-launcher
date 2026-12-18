@@ -22,6 +22,7 @@ package com.android.launcher3.model.tasks;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_APPLICATION;
 import static com.android.launcher3.LauncherSettings.Favorites.ITEM_TYPE_DEEP_SHORTCUT;
 import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_DISABLED_NOT_AVAILABLE;
+import static com.android.launcher3.model.data.ItemInfoWithIcon.FLAG_SHOW_DOWNLOAD_PROGRESS_MASK;
 
 import static java.util.Collections.emptyList;
 
@@ -54,7 +55,7 @@ import java.util.Set;
 /**
  * Handles model changes due to installation or update of an app
  *
- * <p>Stand-in for Launcher3's PackageUpdatedTask (android-17.0.0_r1), made from
+ * <p>Stand-in for Launcher3's PackageUpdatedTask (android-17.0.0_r2), made from
  * PackageUpdatedTask.java by deleting the promise and archived shortcuts, the shortcuts with a web
  * UI, the widget restore and the widgets model; changes are marked with "CaretLauncher:".
  */
@@ -157,6 +158,7 @@ public class PackageUpdatedTask implements ModelUpdateTask {
 
                     // Restore if it's a promise icon. CaretLauncher: no promise status.
                     itemInfo.runtimeStatusFlags &= ~FLAG_DISABLED_NOT_AVAILABLE;
+                    itemInfo.runtimeStatusFlags &= ~FLAG_SHOW_DOWNLOAD_PROGRESS_MASK;
                     // CaretLauncher: without the user info, API wrapper, package manager helper and
                     // automation repository.
                     AppInfo.updateRuntimeFlagsForActivityTarget(itemInfo, activityInfo);

@@ -20,6 +20,7 @@ import com.android.launcher3.PendingAddItemInfo
 import com.android.launcher3.ShortcutAndWidgetContainer
 import com.android.launcher3.Utilities
 import com.android.launcher3.dagger.ActivityComponent
+import com.android.launcher3.dragndrop.ItemDeleteHandler
 import com.android.launcher3.dagger.LauncherComponentProvider
 import com.android.launcher3.deviceprofile.DropTargetProfile
 import com.android.launcher3.dragndrop.DragController
@@ -82,6 +83,8 @@ internal class HomeActivityContext(private val home: HomeController) :
                 LauncherComponentProvider.get(context).notificationRepository, appsStore,
             ),
         )
+        // ItemDeleteHandler: removes items from the home screen and the model (drop target, menu).
+        setItemDeleteHandler(ItemDeleteHandler(this@HomeActivityContext))
     }
 
     /** Launcher.getContent (Workspace): the home screen's items, for the notification dots. */
@@ -186,10 +189,11 @@ internal class HomeActivityContext(private val home: HomeController) :
      */
     override fun createAtomicAnimationFactory() = object : StateManager.AtomicAnimationFactory<LauncherState>(0) {
         override fun prepareForAtomicAnimation(fromState: LauncherState, toState: LauncherState, config: StateAnimationConfig) {
+            // RecentsAtomicAnimationFactory passes isDesktop; CaretLauncher has no desktop mode.
             if (fromState == LauncherState.ALL_APPS && toState == LauncherState.NORMAL) {
-                AllAppsSwipeController.applyAllAppsToNormalConfig(config)
+                AllAppsSwipeController.applyAllAppsToNormalConfig(config, false)
             } else if (fromState == LauncherState.NORMAL && toState == LauncherState.ALL_APPS) {
-                AllAppsSwipeController.applyNormalToAllAppsAnimConfig(config)
+                AllAppsSwipeController.applyNormalToAllAppsAnimConfig(config, false)
             }
         }
     }

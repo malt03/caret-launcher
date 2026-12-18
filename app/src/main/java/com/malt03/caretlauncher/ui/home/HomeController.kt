@@ -271,6 +271,7 @@ class HomeController(
         root.overlay.setDragController(dragController)
         workspace.setup(dragController)
         dragController.addDragListener(workspace)
+        dragController.addDragSessionListener(workspace)
         root.attachDropTargetBar(dropTargetBar)
         dropTargetBar.setup(dragController)
         // DragLayer.recreateControllers: the activity sets them (Launcher.createTouchControllers).
@@ -630,7 +631,7 @@ class HomeController(
                 }
 
                 // Remove the folder
-                launcher.removeItem(folderView, info, true /* deleteFromDb */, "folder removed because there's only 1 item in it")
+                launcher.activityComponent.itemDeleteHandler.removeItem(info, true /* deleteFromDb */, "folder removed because there's only 1 item in it")
 
                 if (newIcon != null && finalItem != null) {
                     // We add the child after removing the folder to prevent both from existing

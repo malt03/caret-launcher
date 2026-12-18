@@ -33,7 +33,7 @@ import com.android.launcher3.Launcher;
  * implementation in ProgressBar.
  */
 /*
- * CaretLauncher: derived from DragViewStateAnnouncer.java (android-17.0.0_r1); changes are marked
+ * CaretLauncher: derived from DragViewStateAnnouncer.java (android-17.0.0_r2); changes are marked
  * with "CaretLauncher:".
  */
 public class DragViewStateAnnouncer implements Runnable {

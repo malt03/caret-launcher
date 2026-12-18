@@ -20,14 +20,12 @@
 
 package com.android.launcher3.util;
 
-import static com.android.launcher3.BuildConfig.WIDGETS_ENABLED;
-
 import com.android.launcher3.LauncherSettings;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.WorkspaceItemInfo;
 
 /**
- * Stand-in for Launcher3's ShortcutUtil (android-17.0.0_r1). The checks the long-press menu uses
+ * Stand-in for Launcher3's ShortcutUtil (android-17.0.0_r2). The checks the long-press menu uses
  * are copied from ShortcutUtil.java.
  */
 public class ShortcutUtil {
@@ -36,7 +34,7 @@ public class ShortcutUtil {
     }
 
     public static boolean supportsDeepShortcuts(ItemInfo info) {
-        return isActive(info) && isApp(info) && !!WIDGETS_ENABLED;
+        return isActive(info) && isApp(info);
     }
 
     /**
@@ -56,9 +54,9 @@ public class ShortcutUtil {
                 : com.android.launcher3.Utilities.EMPTY_STRING_ARRAY;
     }
 
-    private static boolean isActive(ItemInfo info) {
-        boolean isLoading = info instanceof WorkspaceItemInfo
-                && ((WorkspaceItemInfo) info).hasPromiseIconUi();
+    /** Returns true if the item is not showing a disabled or loading UI */
+    public static boolean isActive(ItemInfo info) {
+        boolean isLoading = (info instanceof WorkspaceItemInfo ws) && ws.hasPromiseIconUi();
         return !isLoading && !info.isDisabled();
     }
 
