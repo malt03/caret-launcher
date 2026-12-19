@@ -80,4 +80,4 @@
 
 行数を数えるのは Caret Launcher のロジックなので、ホームを出さない向きまで数える理由はない。スマートフォン（折りたたみの外側を含む）はホームが縦向きのまま回らない（`RotationHelper` の `SCREEN_ORIENTATION_NOSENSOR`）ので、縦向き（回転 0）のウィンドウだけで数えることにした。大画面は回るので全部の向きで数える。列数は上流の選び方のまま（全部の向き）。
 
-これで行数は最初の表（[result-natural-only.txt](result-natural-only.txt)）のとおりになる。エミュレータでは Pixel 10 が 5,9、Pixel Tablet が 6,8 になった（10 Pro Fold は内側の画面で決まるので変わらない。エミュレータの空き容量が足りず、入れ直しては確かめていない）。
+これで行数は最初の表（[result-natural-only.txt](result-natural-only.txt)）のとおりになる。エミュレータでは Pixel 10 が 5,9、Pixel Tablet が 6,8 になった、10 Pro Fold が 5,8 になった（内側の画面で決まるので変わらない）。
