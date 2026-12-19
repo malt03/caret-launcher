@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.hardware.display.DisplayManager
 import android.view.Display
+import android.view.Surface
 import android.view.WindowManager
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.InvariantDeviceProfile
@@ -191,10 +192,13 @@ data class GridSpec(
         }
 
         /**
-         * InvariantDeviceProfile.invDistWeightedInterpolate: the smallest available width and
-         * height over the window bounds of the displays in each rotation. A large screen of a
-         * device with several displays shows two panels, so a panel has half its width; a phone in
-         * landscape uses the transposed layout, so its sizes are swapped.
+         * The smallest available width and height over the windows the home screen is shown in
+         * (docs/spec.md 5.1): a large screen in each rotation, as
+         * InvariantDeviceProfile.invDistWeightedInterpolate (a device with several displays shows
+         * two panels there, so a panel has half its width); a phone only upright, as RotationHelper
+         * keeps the home there (SCREEN_ORIENTATION_NOSENSOR). Upside down, a phone's cutout is at
+         * the bottom and its window is smaller (817dp, not 845dp, on a Pixel 10), which would cost
+         * it a row it never shows.
          */
         private fun minAvailableSize(displayInfo: LauncherDisplayInfo, isMultiDisplay: Boolean): Pair<Int, Int> {
             var minWidthPx = Int.MAX_VALUE
@@ -205,9 +209,8 @@ data class GridSpec(
                     // For split displays, take half width per page
                     minWidthPx = min(minWidthPx, bounds.availableSize.x / 2)
                     minHeightPx = min(minHeightPx, bounds.availableSize.y)
-                } else if (!isLargeScreen && bounds.isLandscape) {
-                    minWidthPx = min(minWidthPx, bounds.availableSize.y)
-                    minHeightPx = min(minHeightPx, bounds.availableSize.x)
+                } else if (!isLargeScreen && bounds.rotationHint != Surface.ROTATION_0) {
+                    continue
                 } else {
                     minWidthPx = min(minWidthPx, bounds.availableSize.x)
                     minHeightPx = min(minHeightPx, bounds.availableSize.y)

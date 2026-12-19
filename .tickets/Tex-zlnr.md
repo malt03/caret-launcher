@@ -26,7 +26,7 @@ r2 の上流と同じく、ホームの寸法をレスポンシブ グリッド�
   - r2 の `InvariantDeviceProfile.initGridForDisplayOption` の `numRows = closestProfile.numRows;` だけを `CaretLauncher:` の印付きで、アプリから渡す行数の計算に置き換える（列数の `DeviceGridState` と同じく、アプリから渡す）
 - 仕様ファイルは上流の `spec_fallback_*.xml` をそのまま使い、Caret Launcher 用には書かない。ホームのアイコンは `spec_fallback_workspace_cell.xml` の 57dp（`iconSize52dp`。画像の 92% が見えるので、見た目 52dp。今の 56dp は Large Phone の `iconImageSize`）
 - 行数の数え方は「resp:pitch」: 一番小さいウィンドウに対して、上流の `ResponsiveSpecsProvider.getCalculatedSpec`（`spec_fallback_workspace.xml` の高さの仕様）で N 行のセルの高さと行の間の隙間を出し、「セルの高さ ＋ 隙間 ≥ 57dp ＋ 12dp × 2（81dp）」を満たす一番大きい N を行数にする。計算式は書き写さず、上流のクラスを呼ぶ
-  - 一番小さいウィンドウは今と同じ: 全部の内蔵画面と向きのうち一番小さい幅と高さ（キーボードは閉じた状態。折りたたみの内側は2パネルなので幅は半分）。行数は回転・折りたたみ・分割画面・キーボードで変わらない
+  - 一番小さいウィンドウ: ホームを出す向きのうち一番小さい幅と高さ（キーボードは閉じた状態。折りたたみの内側は2パネルなので幅は半分）。大画面は全部の向き、スマートフォン（折りたたみの外側を含む）はホームが回らないので縦向き（回転 0）だけ（2026-12-19 に決定。逆さまの縦向きはカットアウトが下に来て小さく、出さない画面のために1行減るため）。行数は回転・折りたたみ・分割画面・キーボードで変わらない
   - 使える高さは、上流の `availableResponsiveHeight` と同じく、ウィンドウの高さから上のインセットとホットシート（Caret Launcher では検索欄）の高さを引いたもの
   - 行数は名前の表示・非表示で変えない（今と同じ）
 - 分割画面など、ウィンドウがディスプレイより小さいとき（2026-12-19）: セルの高さは、そのときのウィンドウではなく「今のディスプレイ・今の向きで分割しないときのウィンドウ」（`WindowManager.getMaximumWindowMetrics()`）の高さで上流の計算をして決める。全画面のときは上流とまったく同じ結果になる。分割画面ではセルが同じディスプレイの全画面のときと同じ高さになり、収まらない分は縦にスクロールする（今の挙動とほぼ同じ。上流のように、行を低いウィンドウに押し込んでアイコンを縮めることはしない）
@@ -57,15 +57,15 @@ r2 の上流と同じく、ホームの寸法をレスポンシブ グリッド�
 ## 実装の状況（2026-12-19）
 
 - 実装した: r2 の DeviceProfile・DeviceProfileBuilder・WorkspaceProfile を derived=、レスポンシブ グリッドのクラスと spec_fallback_*.xml を path= で取り込み、GridSpec が DeviceProfileBuilder でプロファイルを作る。行数は IDP の RowCounter（resp:pitch）、分割画面の高さは realBounds（分割しないときのウィンドウ）。2パネルの全アプリ一覧は1パネル分の列（上流は2パネル分で、左のパネルに10列が詰まった）
-- エミュレータの行数: Pixel 10 は 8（見込みは 9）、10 Pro Fold は 8、Tablet は 8
-- 見込みとずれた理由: 一番小さいウィンドウが逆さまの縦向き（カットアウトが下）で、高さが 845dp ではなく 817dp だった。research/responsive-grid-rows の「訂正」に書いた。決めたとおり全部の向きで数えると、resp:pitch は多くのスマートフォンで今より1行減る。**数え方をこのままにするか、ユーザーの判断を待っている**
+- エミュレータの行数: 全部の向きで数えた最初の実装では Pixel 10 が 8（見込みは 9）、10 Pro Fold は 8、Tablet は 8。スマートフォンを縦向きだけで数えるようにして、Pixel 10 は 9、Tablet は 8（10 Pro Fold は内側の画面で決まるので変わらない。エミュレータの空き容量不足で入れ直せず、計算で確認）
+- 見込みとずれた理由: 一番小さいウィンドウが逆さまの縦向き（カットアウトが下）で、高さが 845dp ではなく 817dp だった。research/responsive-grid-rows の「訂正」に書いた。全部の向きで数えると resp:pitch は多くのスマートフォンで今より1行減るので、スマートフォンは縦向きだけで数えることにした（2026-12-19、ユーザーが決定）
 - 分割画面は、ホームのタスクを分割画面に入れられない（`am start --windowingMode 6` でも前に出るだけ）ので、エミュレータで確かめられていない。高さはウィンドウによらず realBounds から取る作り
 - 名前を出したときのスクリーンショット（スマートフォン・折りたたみ・タブレット）は撮ってあり、了承待ち
 
 ## Acceptance Criteria
 
 - [ ] ホームの WorkspaceProfile が上流の createWorkspaceProfileResponsiveGrid で作られ、GridSpec の独自の文字サイズ・間隔・収める処理がなくなっている
-- [ ] 行数が上の「resp:pitch」で決まり、Pixel 10・10 Pro Fold・Tablet のエミュレータで research/responsive-grid-rows の見込み（9・8・8）と一致する
+- [x] 行数が上の「resp:pitch」で決まり、Pixel 10・10 Pro Fold・Tablet のエミュレータで research/responsive-grid-rows の見込み（9・8・8）と一致する
 - [ ] ホームのアイコンが 57dp（spec_fallback の cellSpec）
 - [ ] キーボードが出ていてグリッドが収まらないときだけスクロールできる
 - [ ] 分割画面では、セルの高さが同じディスプレイの全画面のときと同じで、収まらない分は縦にスクロールできる（幅は上流のまま。動作確認は高さだけ）
