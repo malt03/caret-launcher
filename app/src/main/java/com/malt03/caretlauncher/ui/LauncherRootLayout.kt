@@ -295,13 +295,10 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
         overlayBottomCut = imeBottom
         onBottomInsetsChanged?.invoke(navBottom, imeBottom)
         overlay.setInsets(android.graphics.Rect(0, statusBarTop, 0, if (imeBottom > 0) 0 else navBottom))
-        // BaseDragLayer.dispatchApplyWindowInsets: the edges where the system's gestures start (an
-        // open folder does not take them while its name is edited). CaretLauncher: with the back
-        // gesture's edges too (systemGestures, not the mandatory ones). Its touch down reaches the
-        // app, and taken as a touch outside the name field it would end the editing, so that the
-        // back that follows would close the folder (docs/spec.md 5.2: it only ends the editing).
-        // The bottom one is the overlay's only when it reaches the screen's bottom.
-        val gestures = insets.getInsets(WindowInsets.Type.systemGestures())
+        // BaseDragLayer.dispatchApplyWindowInsets: the edges where the system's mandatory gestures
+        // start (an open folder does not take them while its name is edited). The bottom one is
+        // the overlay's only when it reaches the screen's bottom.
+        val gestures = insets.getInsets(WindowInsets.Type.mandatorySystemGestures())
         overlay.setSystemGestureInsets(
             Insets.of(gestures.left, gestures.top, gestures.right, if (imeBottom > 0) 0 else gestures.bottom),
         )
