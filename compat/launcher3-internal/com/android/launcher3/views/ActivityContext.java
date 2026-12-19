@@ -24,6 +24,7 @@ import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.View.AccessibilityDelegate;
 
@@ -80,6 +81,26 @@ public interface ActivityContext {
 
     default AccessibilityDelegate getAccessibilityDelegate() {
         return null;
+    }
+
+    default Rect getFolderBoundingBox() {
+        // CaretLauncher: the stand-in DeviceProfile has no open folder bounds
+        // (getAbsoluteOpenFolderBounds); the drag layer.
+        BaseDragLayer dragLayer = getDragLayer();
+        return new Rect(0, 0, dragLayer.getWidth(), dragLayer.getHeight());
+    }
+
+    /**
+     * After calling {@link #getFolderBoundingBox()}, we calculate a (left, top) position for a
+     * Folder of size width x height to be within those bounds. However, the chosen position may
+     * not be visually ideal (e.g. uncanny valley of centeredness), so here's a chance to update it.
+     * @param inOutPosition A 2-size array where the first element is the left position of the open
+     *     folder and the second element is the top position. Should be updated in place if desired.
+     * @param bounds The bounds that the open folder should fit inside.
+     * @param width The width of the open folder.
+     * @param height The height of the open folder.
+     */
+    default void updateOpenFolderPosition(int[] inOutPosition, Rect bounds, int width, int height) {
     }
 
     /**

@@ -199,9 +199,8 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
     @Thunk
     FolderIcon mFolderIcon;
 
-    // CaretLauncher: protected, for HomeFolder (the content's padding).
     @Thunk
-    protected FolderPagedView mContent;
+    FolderPagedView mContent;
     private FolderNameEditText mFolderName;
     private PageIndicator mPageIndicator;
     private PaginationArrow mLeftArrow;
@@ -277,11 +276,19 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         mBackground.setColor(getBackgroundColor());
 
         // CaretLauncher: the views of layout/user_folder_icon_normalized and what onFinishInflate
-        // does with them, made here. The content's padding is the app's (HomeFolder); the stand-in
-        // FolderProfile has none. No keyboard inset callback: the keyboard is always shown, and
+        // does with them, made here. No keyboard inset callback: the keyboard is always shown, and
         // the app places the folder above it.
         setOrientation(VERTICAL);
+        final DeviceProfile dp = mActivityContext.getDeviceProfile();
+        final int paddingLeftRight = dp.getFolderProfile().getContentPaddingLeftRight();
+
         mContent = new FolderPagedView(context, activityContext);
+        mContent.setPadding(
+                paddingLeftRight,
+                dp.getFolderProfile().getContentPaddingTop(),
+                paddingLeftRight,
+                0
+        );
         mContent.setClipToPadding(false);
         mFooter = (LinearLayout) LayoutInflater.from(context)
                 .inflate(R.layout.folder_footer, this, false);
@@ -322,9 +329,7 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         }
 
         mContent.setFolder(this);
-        // CaretLauncher: FolderProfile.getFooterHeightPx is folder_footer_height_default, scaled
-        // to the device in Launcher3; CaretLauncher's folder cells are not scaled.
-        mFooterHeight = getResources().getDimensionPixelSize(R.dimen.folder_footer_height_default);
+        mFooterHeight = dp.getFolderProfile().getFooterHeightPx();
         mFolderName = findViewById(R.id.folder_name);
         mFolderName.setTypeface(Typeface.create("google-sans-flex", Typeface.NORMAL));
         mFolderName.setTextSize(TypedValue.COMPLEX_UNIT_PX,
@@ -706,6 +711,8 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
             requestFocus();
         AnimatorSet animatorSet = getFolderAnimationManager()
                 .createAnimatorSet(/* isOpening */ true);
+        // CaretLauncher: from the icon's size to the scale that fits (centerAboutIcon).
+        playFitScaleAnimation(animatorSet, /* isOpening */ true);
 
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -878,6 +885,8 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         cancelRunningAnimations();
         AnimatorSet animatorSet = getFolderAnimationManager()
                 .createAnimatorSet(/* isOpening */ false);
+        // CaretLauncher: back from the scale that fits (centerAboutIcon) to the icon's size.
+        playFitScaleAnimation(animatorSet, /* isOpening */ false);
 
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -967,6 +976,9 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         mSuppressFolderDeletion = false;
         clearDragInfo();
         setState(STATE_CLOSED);
+        // CaretLauncher: unscaled when closed (centerAboutIcon scales it as it opens).
+        setScaleX(1f);
+        setScaleY(1f);
         mContent.setCurrentPage(0);
 
         if (Flags.enableExpressiveFolderExpansion()) {
@@ -1230,6 +1242,17 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         BaseDragLayer parent = mActivityContext.getDragLayer();
         int width = getFolderWidth();
         int height = getFolderHeight();
+        // CaretLauncher: a folder that does not fit in the bounding box (the home grid above the
+        // keyboard) is scaled down evenly, about its top left, and placed with its scaled size;
+        // the opening animation scales it (playFitScaleAnimation).
+        int layoutWidth = width;
+        int layoutHeight = height;
+        Rect bounds = mActivityContext.getFolderBoundingBox();
+        mPlacedBoundingBox.set(bounds);
+        mFitScale = Math.min(1f, Math.min(
+                (float) bounds.width() / width, (float) bounds.height() / height));
+        width = (int) (width * mFitScale);
+        height = (int) (height * mFitScale);
 
         parent.getDescendantRectRelativeToSelf(mFolderIcon, sTempRect);
         int centerX = sTempRect.centerX();
@@ -1237,24 +1260,25 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         int centeredLeft = centerX - width / 2;
         int centeredTop = centerY - height / 2;
 
-        // CaretLauncher: no folder bounding box or open folder position from the activity: the
-        // folder is centered horizontally in the drag layer and kept inside it vertically, with
-        // the content's top padding as the margin.
-        int margin = mContent.getPaddingTop();
-        int left = (parent.getWidth() - width) / 2;
-        int top = Utilities.boundToRange(centeredTop, margin, parent.getHeight() - height - margin);
+        sTempRect.set(mActivityContext.getFolderBoundingBox());
+        int left = Utilities.boundToRange(centeredLeft, sTempRect.left, sTempRect.right - width);
+        int top = Utilities.boundToRange(centeredTop, sTempRect.top, sTempRect.bottom - height);
+        int[] inOutPosition = new int[]{left, top};
+        mActivityContext.updateOpenFolderPosition(inOutPosition, sTempRect, width, height);
+        left = inOutPosition[0];
+        top = inOutPosition[1];
 
-        int folderPivotX = width / 2 + (centeredLeft - left);
-        int folderPivotY = height / 2 + (centeredTop - top);
-        setPivotX(folderPivotX);
-        setPivotY(folderPivotY);
+        // CaretLauncher: the pivot stays at the top left, where the opening animation puts it
+        // (FolderSpringAnimatorSet), as the folder is scaled about it.
+        setPivotX(0);
+        setPivotY(0);
 
-        lp.width = width;
-        lp.height = height;
+        lp.width = layoutWidth;
+        lp.height = layoutHeight;
         lp.x = left;
         lp.y = top;
 
-        mBackground.setBounds(0, 0, width, height);
+        mBackground.setBounds(0, 0, layoutWidth, layoutHeight);
     }
 
     protected int getContentAreaHeight() {
@@ -1446,8 +1470,9 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
                 // correctly.
                 float scaleX = getScaleX();
                 float scaleY = getScaleY();
-                setScaleX(1.0f);
-                setScaleY(1.0f);
+                // CaretLauncher: the open folder's scale is the one that fits (centerAboutIcon).
+                setScaleX(mFitScale);
+                setScaleY(mFitScale);
                 launcher.getDragLayer().animateViewIntoPosition(d.dragView, currentDragView, null);
                 setScaleX(scaleX);
                 setScaleY(scaleY);
@@ -1822,6 +1847,54 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
     }
 
     // CaretLauncher: members CaretLauncher adds.
+
+    /**
+     * The open folder's scale: below 1 when it does not fit in the folder bounding box
+     * (centerAboutIcon).
+     */
+    private float mFitScale = 1f;
+
+    /** The folder bounding box the folder was last placed in (centerAboutIcon). */
+    private final Rect mPlacedBoundingBox = new Rect();
+
+    /**
+     * Scales the folder from 1 to {@link #mFitScale} as it opens, and back as it closes, with the
+     * opening animation: that animation (FolderAnimationData) is laid out for an unscaled folder,
+     * which is where it starts and ends at the icon.
+     */
+    private void playFitScaleAnimation(AnimatorSet animatorSet, boolean isOpening) {
+        float from = isOpening ? 1f : mFitScale;
+        float to = isOpening ? mFitScale : 1f;
+        setScaleX(from);
+        setScaleY(from);
+        if (from == to) return;
+        android.animation.ValueAnimator animator = android.animation.ValueAnimator.ofFloat(from, to);
+        animator.addUpdateListener(a -> {
+            float scale = (float) a.getAnimatedValue();
+            setScaleX(scale);
+            setScaleY(scale);
+        });
+        animator.setDuration(animatorSet.getTotalDuration());
+        animator.setInterpolator(com.android.app.animation.Interpolators.EMPHASIZED);
+        animatorSet.play(animator);
+    }
+
+    /** The folder bounding box the folder was last placed in. */
+    protected Rect getPlacedBoundingBox() {
+        return mPlacedBoundingBox;
+    }
+
+    /**
+     * Places the open folder again and scales it to fit, as when it opened (centerAboutIcon), when
+     * the folder bounding box has changed (the keyboard came back); not while it opens or closes.
+     */
+    protected void placeAgain() {
+        if (!mIsOpen || mState != STATE_OPEN) return;
+        centerAboutIcon();
+        setScaleX(mFitScale);
+        setScaleY(mFitScale);
+        requestLayout();
+    }
 
     /** The folder's item view (R.layout.folder_application in Launcher3), which the app makes. */
     protected abstract BubbleTextView inflateIcon();

@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.graphics.Point
+import android.graphics.Rect
 import android.content.pm.ShortcutInfo
 import android.util.TypedValue
 import android.view.View
@@ -121,6 +122,55 @@ internal class HomeActivityContext(private val home: HomeController) :
     override fun hideKeyboard() = Unit
 
     override fun getDragController(): DragController = home.dragController
+
+    /**
+     * Launcher.getFolderBoundingBox, the page's cells (Workspace.getPageAreaRelativeToDragLayer).
+     * The page scrolls and goes on behind the search field and the keyboard, so this is the home
+     * screen seen above the search field, inside the page's padding (docs/spec.md 5.2). An open
+     * folder that does not fit is scaled down (Folder.centerAboutIcon). It is laid out as in the
+     * normal state: the home screen's scale and translation while editing (spring loaded) are left
+     * out, as the folder is not placed again during a drag (HomeFolder).
+     */
+    override fun getFolderBoundingBox(): Rect {
+        val scrollView = home.scrollView
+        val box = Rect(0, 0, scrollView.width, scrollView.height)
+        var view: View = scrollView
+        while (view !== home.root) {
+            val parent = view.parent as? View ?: break
+            box.offset(view.left - parent.scrollX, view.top - parent.scrollY)
+            view = parent
+        }
+        box.offset(-dragLayer.left, -dragLayer.top)
+        val page = home.cellLayout
+        box.left += page.paddingLeft
+        box.top += page.paddingTop
+        box.right -= page.paddingRight
+        box.bottom -= page.paddingBottom
+        return box
+    }
+
+    /**
+     * Launcher.updateOpenFolderPosition, without the open folder bounds
+     * (DeviceProfile.getAbsoluteOpenFolderBounds) the stand-in DeviceProfile does not have: the
+     * folder fits in the bounding box.
+     */
+    override fun updateOpenFolderPosition(inOutPosition: IntArray, bounds: Rect, width: Int, height: Int) {
+        var left = inOutPosition[0]
+        var top = inOutPosition[1]
+        val distFromEdgeOfScreen = deviceProfile.workspaceProfile.workspacePadding.left
+        val availableWidth = deviceProfile.deviceProperties.availableWidthPx
+        if (deviceProfile.deviceProperties.isPhone && availableWidth - width < 4 * distFromEdgeOfScreen) {
+            // Center the folder if it is very close to being centered anyway.
+            left = (availableWidth - width) / 2
+        } else if (width >= bounds.width()) {
+            left = bounds.left + (bounds.width() - width) / 2
+        }
+        if (height >= bounds.height()) {
+            top = bounds.top + (bounds.height() - height) / 2
+        }
+        inOutPosition[0] = left
+        inOutPosition[1] = top
+    }
 
     override fun getWorkspace(): Workspace<*> = home.workspace
 

@@ -5,19 +5,18 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.FocusFinder
 import android.view.View
+import android.view.ViewTreeObserver
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.folder.Folder
 import com.android.launcher3.folder.LauncherDelegate
 import com.android.launcher3.views.ActivityContext
-import com.android.launcher3.views.BaseDragLayer
-import kotlin.math.max
 
 /**
- * The folder of a folder icon on the home screen (docs/spec.md 5.2): the apps and shortcuts inside,
- * icons only. Launcher3's Folder (the stand-in) opens, closes, pages, drags, reorders and takes
+ * The folder of a folder icon on the home screen (docs/spec.md 5.2): the apps and shortcuts inside.
+ * Launcher3's Folder (the stand-in) opens, closes, pages, drags, reorders and takes
  * drops with the copied code and its expressive folder animation; this class gives it
- * CaretLauncher's look, its item views, its focus rules and keeps it inside the drag layer as the
- * keyboard comes back.
+ * CaretLauncher's look, its item views, its focus rules and places it again as the keyboard comes
+ * back.
  */
 @SuppressLint("ViewConstructor")
 class HomeFolder(
@@ -28,36 +27,36 @@ class HomeFolder(
 ) : Folder(context, activityContext, launcherDelegate) {
 
     /**
-     * CaretLauncher: the drag layer ends above the keyboard (LauncherRootLayout), so it gets shorter
-     * when the keyboard comes back while the folder is open, e.g. after a drop into a folder that
-     * opened during the drag with the keyboard down (docs/spec.md 5.4). The folder then moves up to
-     * stay inside it, as centerAboutIcon keeps it when it opens. Launcher3's drag layer keeps its
-     * size, and the folder stays where it is while the workspace changes behind it, as it does here
-     * when the drag layer grows (the keyboard goes down).
+     * CaretLauncher: the folder bounding box (HomeActivityContext.getFolderBoundingBox, the home
+     * screen above the search field) changes while the folder is open when the keyboard comes back
+     * and the home screen leaves edit mode after a drop into or inside the folder (docs/spec.md
+     * 5.4). The folder is then placed and scaled again to fit, as it is when it opens
+     * (Folder.centerAboutIcon). During a drag it stays where it is, as Launcher3's does while the
+     * workspace shrinks behind it: a moved folder would leave the finger outside and close.
      */
-    private val dragLayerSizeListener =
-        View.OnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top < oldBottom - oldTop) post(::keepInsideDragLayer)
+    private val boundingBoxListener = ViewTreeObserver.OnGlobalLayoutListener {
+        if (mActivityContext.folderBoundingBox != placedBoundingBox &&
+            !mActivityContext.dragController.isDragging
+        ) {
+            post(::placeAgain)
         }
+    }
 
     init {
         // Folder is focusable in touch mode, so that it takes the focus back from its name field.
         // Here the search field takes it back (onBackKey), and a touch must not take the focus from
         // the search field (docs/spec.md 1, 2.6): only keys give it the focus.
         isFocusableInTouchMode = false
-
-        val padding = (16 * resources.displayMetrics.density).toInt()
-        mContent.setPadding(padding, padding, padding, padding)
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        mActivityContext.dragLayer.addOnLayoutChangeListener(dragLayerSizeListener)
+        viewTreeObserver.addOnGlobalLayoutListener(boundingBoxListener)
     }
 
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        mActivityContext.dragLayer.removeOnLayoutChangeListener(dragLayerSizeListener)
+        viewTreeObserver.removeOnGlobalLayoutListener(boundingBoxListener)
     }
 
     /**
@@ -106,17 +105,5 @@ class HomeFolder(
     ).apply {
         isFocusable = true
         defaultFocusHighlightEnabled = false
-    }
-
-    /** Moves the open folder up into the drag layer, with centerAboutIcon's margin below it. */
-    private fun keepInsideDragLayer() {
-        if (!isOpen) return
-        val lp = layoutParams as? BaseDragLayer.LayoutParams ?: return
-        val margin = mContent.paddingTop
-        val maxTop = mActivityContext.dragLayer.height - lp.height - margin
-        if (lp.y > maxTop) {
-            lp.y = max(margin, maxTop)
-            requestLayout()
-        }
     }
 }
