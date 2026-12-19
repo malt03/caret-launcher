@@ -373,10 +373,14 @@ public class InvariantDeviceProfile {
         return mDeviceProfile;
     }
 
-    /** CaretLauncher: set by the home screen with its profile (DeviceProfileBuilder). */
+    /**
+     * CaretLauncher: set by the home screen with its profile, which DeviceProfileBuilder built on
+     * this IDP after initGrid (GridSpec), as Launcher3's one IDP holds the grid of its profiles.
+     */
     public void setDeviceProfile(DeviceProfile deviceProfile) {
-        numColumns = deviceProfile.inv.numColumns;
-        numRows = deviceProfile.inv.numRows;
+        if (deviceProfile.inv != this) {
+            throw new IllegalArgumentException("The profile is of another InvariantDeviceProfile");
+        }
         mDeviceProfile = deviceProfile;
         supportedProfiles = Collections.singletonList(deviceProfile);
     }

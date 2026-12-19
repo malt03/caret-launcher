@@ -18,6 +18,7 @@ import java.util.function.Predicate
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.AppWidgetResizeFrame
 import com.android.launcher3.CellLayout
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherState
 import com.android.launcher3.statemanager.StateManager.StateHandler
 import com.android.launcher3.DragSource
@@ -125,7 +126,7 @@ class HomeController(
 
     internal val context = root.context
     internal val model = app.model
-    internal val gridSpec = GridSpec.from(context)
+    internal val gridSpec = GridSpec.from(context, idp = LauncherAppState.getIDP(context))
 
     /** The home screen's page in its vertical scroll container (docs/spec.md 5.1). */
     val scrollView = HomeScrollView(context, gridSpec).apply {

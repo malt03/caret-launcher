@@ -70,8 +70,8 @@ internal class HomeActivityContext(private val home: HomeController) :
     private val gridSpec = home.gridSpec
 
     private val deviceProfile = gridSpec.deviceProfile.also {
-        // InvariantDeviceProfile: the grid and its profile, for the widget picker and the widget
-        // sizes (LauncherAppWidgetProviderInfo.initSpans).
+        // InvariantDeviceProfile: the profile of the grid GridSpec set up on the app's IDP, for
+        // the widget picker and the widget sizes (LauncherAppWidgetProviderInfo.initSpans).
         LauncherAppState.getIDP(context).setDeviceProfile(it)
     }
     private val activityComponent = ActivityComponent().apply {
@@ -235,7 +235,7 @@ internal class HomeActivityContext(private val home: HomeController) :
  */
 internal object HomeGridInitializer : InvariantDeviceProfile.GridInitializer {
     override fun initGrid(context: Context, idp: InvariantDeviceProfile) {
-        idp.setDeviceProfile(GridSpec.from(context).deviceProfile)
+        idp.setDeviceProfile(GridSpec.from(context, idp = idp).deviceProfile)
     }
 }
 

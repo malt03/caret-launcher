@@ -76,9 +76,16 @@ data class GridSpec(
     companion object {
         /**
          * [itemsLabelHidden] is the preview's (the "Wallpaper & style" app's request); otherwise
-         * the setting is read.
+         * the setting is read. The grid is set up on [idp]: the home screen passes the app's
+         * (LauncherAppState.getIDP), so that, as in Launcher3, the profile's IDP is the one the
+         * copied code reads (the widget sizes, WidgetSizeHandler); the preview and the checks for
+         * a changed grid use one of their own, which leaves the app's as it is.
          */
-        fun from(context: Context, itemsLabelHidden: Boolean? = null): GridSpec {
+        fun from(
+            context: Context,
+            itemsLabelHidden: Boolean? = null,
+            idp: InvariantDeviceProfile = InvariantDeviceProfile(),
+        ): GridSpec {
             // DisplayInfoContainer.getNewInfo: the display info of a window context, with the
             // estimated bounds of the internal displays.
             val windowContext = windowContext(context)
@@ -88,7 +95,6 @@ data class GridSpec(
                 wmProxy,
                 perDisplayBoundsCache = wmProxy.estimateInternalDisplayBounds(windowContext),
             )
-            val idp = InvariantDeviceProfile()
             idp.initGrid(displayInfo, GridSizeMigration.getColumns(context), ::countRows)
 
             // CaretLauncher: the window's width, and the height of the window it has without the

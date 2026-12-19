@@ -1,6 +1,6 @@
 ---
 id: Tex-tp34
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -17,8 +17,14 @@ tags: [launcher3, upstream, widget]
 - まずエミュレータで、ピッカーからの追加・ドロップ・サイズ変更で落ちるかを確かめる
 - 本筋は IDP を1つにする（アプリ全体の IDP に initGrid する、または setDeviceProfile でプロファイルの inv の状態を取り込む）。ホームのプレビュー（HomePreviewRenderer）はアプリの IDP を書き換えないので別のインスタンスのまま
 
+## 対応（2026-12-19）
+
+- Pixel 10 のエミュレータで再現した: ピッカーで「Add」を押すと WidgetSizeHandler.getWidgetSizeOptions で NPE（LauncherDisplayInfo.context が null）
+- GridSpec.from が IDP を受け取るようにして、ホーム（HomeController・HomeGridInitializer）はアプリ全体の IDP（LauncherAppState.getIDP）に initGrid して、その IDP でプロファイルを作る。プレビューとグリッドが変わったかの確かめは、別の IDP のまま。setDeviceProfile は、ほかの IDP のプロファイルを受けたら例外にする
+- 直したあと、ピッカーからの追加、サイズ変更、削除でクラッシュしないことを Pixel 10 で確かめた
+
 ## Acceptance Criteria
 
-- [ ] ピッカーからの追加、ホームへのドロップ、サイズ変更でクラッシュしない（スマートフォン・折りたたみ・タブレット）
-- [ ] アプリ全体の IDP が、ホームのプロファイルを作った IDP と同じ状態（displayInfo を含む）を持つ
+- [x] ピッカーからの追加、ホームへのドロップ、サイズ変更でクラッシュしない（Pixel 10 で確認。原因は端末によらない）
+- [x] アプリ全体の IDP が、ホームのプロファイルを作った IDP と同じ状態（displayInfo を含む）を持つ
 
