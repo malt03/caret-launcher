@@ -2,7 +2,7 @@
 id: Tex-j2ep
 status: closed
 deps: [Tex-34xx]
-links: [Tex-9ev7]
+links: [Tex-9ev7, Tex-ygt7]
 created: 2026-12-18T02:04:04Z
 type: feature
 priority: 2
