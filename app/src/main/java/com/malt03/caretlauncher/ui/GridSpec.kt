@@ -200,7 +200,7 @@ data class GridSpec(
         /**
          * The smallest available width and height over the windows the home screen is shown in
          * (docs/spec.md 5.1): a large screen in each rotation, as
-         * InvariantDeviceProfile.invDistWeightedInterpolate (a device with several displays shows
+         * DisplayOption.determineGridSizeInDPs (a device with several displays shows
          * two panels there, so a panel has half its width); a phone only upright, as RotationHelper
          * keeps the home there (SCREEN_ORIENTATION_NOSENSOR). Upside down, a phone's cutout is at
          * the bottom and its window is smaller (817dp, not 845dp, on a Pixel 10), which would cost

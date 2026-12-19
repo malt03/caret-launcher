@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025 The Android Open Source Project
+ * Copyright (C) 2026 The Android Open Source Project
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ class ItemDeleteHandler(
 
     /**
      * Removes an item from a collection if the item is in a collection. In the case of collection
-     * being folder, we simply remove the item from the folder.
+     * being folder, we simply remove the item from the folder. CaretLauncher: no app pairs.
      *
      * @param itemInfo the [ItemInfo] for the view we're looking to remove from a collection
      * @param deleteFromDb whether or not to delete this item from the db.

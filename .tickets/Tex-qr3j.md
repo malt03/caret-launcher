@@ -1,6 +1,6 @@
 ---
 id: Tex-qr3j
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,5 +16,5 @@ tags: [launcher3, upstream, docs]
 
 ## Acceptance Criteria
 
-- [ ] UPSTREAM.md に ref=src/com/android/launcher3/deviceprofile/parser/DisplayOption.kt の GridSpec の行があり、InvariantDeviceProfile の行を外すか残す理由が書いてある
+- [x] UPSTREAM.md に ref=src/com/android/launcher3/deviceprofile/parser/DisplayOption.kt の GridSpec の行があり、InvariantDeviceProfile の行を外すか残す理由が書いてある
 

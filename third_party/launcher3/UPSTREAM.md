@@ -6,6 +6,8 @@
 
 上流のコードを抱える互換クラス（`Folder`、`FolderIcon`、`FolderPagedView`、`PagedView`、`BubbleTextView`、`CellLayout`、`ShortcutAndWidgetContainer`、`DragLayer`、`ItemInfo`・`ItemInfoWithIcon`・`WorkspaceItemInfo`・`AppInfo`、`AllAppsStore`、`PopupDataProvider`、`SystemShortcut`、`BaseActivity`、`ActivityContext`、`LauncherAnimUtils`、`Utilities`、`DropTargetBar`・`ButtonDropTarget`・`DeleteDropTarget`・`SecondaryDropTarget`・`ItemDeleteHandler`、`WorkspaceTouchListener`、`WorkspaceLongPressOptions`）も `derived=` にしてある。どれも上流のファイルを上流の順と書き方のまま削ったもので、変えたところには `CaretLauncher:` の印を付け、CaretLauncher だけのメンバーはクラスの最後の `// CaretLauncher: members CaretLauncher adds.` の下にまとめた。こちらで削った部分を上流が変えると、マージでは衝突になる（16_r4 → 17_r1 では、こうした衝突がファイルごとに数か所〜30か所ほど出る）。名前とシグネチャだけの互換クラス（`Launcher`、`Workspace` など）は `ref=` で追う。上流で Kotlin に書き直された `LauncherAppWidgetHostView` と、上流では quickstep の `protolog/` にしか残っていない `StateManagerProtoLogProxy`（17_r1 の `src_no_quickstep` 版を写したもの）も `ref=` で追う。17_r2 で写したコードが使うようになった `DefaultsValueProvider`（デスクトップでないときの値だけ。Caret Launcher にデスクトップモードはない）・`PackageManagerHelper`（`parseTargetForAppInfo` だけ）・`SystemDragListener`（`DragController` が見る名前だけ。システムのドラッグ `Flags.enableSystemDrag` はリリース設定で無効）も `ref=` で追う。`ic_chevron_left_rounded_700.xml` は 17_r2 で `res/` から composelib に移った（大きさは `@dimen/folder_arrow_icon_length` から同じ 24dp の直書きに）が、コピーした `PaginationArrow` は `com.android.launcher3.R` で引く（Gradle の R クラスは依存先のリソースを含まない）ので、composelib のものと同じ内容を `res-caretlauncher/` に置き、`ref=` で追う。
 
+`responsive/HotseatSpecsProvider.kt` は、ホットシートの仕様を使わないので呼ばないが、取り込んだ `ResponsiveSpecGroup.kt` が `HotseatSpec`（このファイルにある）を参照するので取り込む。`GridSpec` が書き写しているのは、`DisplayOption.kt` の `determineGridSizeInDPs`（全部の向きのうち一番小さい大きさ。行数を数える大きさに使う）で、その上流の差分を `ref=` で追う（`availableResponsiveHeight` の式は `derived=` の `DeviceProfileBuilder` で追う）。
+
 ブロックのほかの行は `scripts/check-upstream.py` が読み、マージの対象にならないものを上流と突き合わせる（使い方は docs/launcher3-porting.md の「更新の手順」）。
 
 - `path=` はファイルかディレクトリ。ディレクトリ（`modules/widgetpicker/src` など）は中のファイルをすべて対象にし、上流で増えたファイルも取り込む
@@ -515,7 +517,7 @@ ref=src/com/android/launcher3/dragndrop/SimpleDragLayer.java compat/launcher3-in
 ref=src/com/android/launcher3/settings/NotificationDotsPreference.java app/src/main/java/com/malt03/caretlauncher/ui/home/NotificationAccessConfirmation.kt
 ref=src/com/android/launcher3/model/GridSizeMigrationLogic.kt app/src/main/java/com/malt03/caretlauncher/ui/home/GridSizeMigration.kt
 ref=src/com/android/launcher3/model/DbReader.kt app/src/main/java/com/malt03/caretlauncher/ui/home/GridSizeMigration.kt
-ref=src/com/android/launcher3/InvariantDeviceProfile.java app/src/main/java/com/malt03/caretlauncher/ui/GridSpec.kt
+ref=src/com/android/launcher3/deviceprofile/parser/DisplayOption.kt app/src/main/java/com/malt03/caretlauncher/ui/GridSpec.kt
 ref=src/com/android/launcher3/ModelCallbacks.kt app/src/main/java/com/malt03/caretlauncher/ui/home/HomeController.kt
 ref=src/com/android/launcher3/widget/LauncherWidgetHolder.kt app/src/main/java/com/malt03/caretlauncher/ui/home/HomeWidgets.kt
 ref=src/com/android/launcher3/model/DatabaseHelper.java app/src/main/java/com/malt03/caretlauncher/ui/home/HomeWidgets.kt

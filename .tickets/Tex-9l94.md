@@ -1,6 +1,6 @@
 ---
 id: Tex-9l94
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -19,6 +19,6 @@ tags: [launcher3, upstream]
 
 ## Acceptance Criteria
 
-- [ ] 挙げた3ファイルの上流との差が、すべて印付きで、上流の並びと書き方に沿っている
-- [ ] check-upstream.py が r2 と一致すると言う
+- [x] 挙げた3ファイルの上流との差が、すべて印付きで、上流の並びと書き方に沿っている
+- [x] check-upstream.py が r2 と一致すると言う
 

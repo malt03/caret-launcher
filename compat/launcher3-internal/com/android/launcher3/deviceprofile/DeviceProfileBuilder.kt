@@ -296,7 +296,7 @@ class DeviceProfileBuilder(
                 iconSizeSteps, /*isVerticalLayout*/
                 isVerticalBarLayout, /*isScalableGrid*/
                 isScalableGrid, /*isQsbInline*/
-                false, /*mResponsiveWorkspaceWidthSpec*/
+                false /* CaretLauncher: no hotseat (hotseatProfileInitialValues.isQsbInline) */, /*mResponsiveWorkspaceWidthSpec*/
                 responsiveWorkspaceWidthSpec, /*mResponsiveWorkspaceHeightSpec*/
                 responsiveWorkspaceHeightSpec, /*mResponsiveWorkspaceCellSpec*/
                 responsiveWorkspaceCellSpec, /*metrics*/

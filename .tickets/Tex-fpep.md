@@ -1,6 +1,6 @@
 ---
 id: Tex-fpep
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,6 +16,12 @@ tags: [launcher3, upstream]
 
 ## Acceptance Criteria
 
-- [ ] HotseatSpecsProvider.kt が取り込まれていないか、残す理由が UPSTREAM.md に書いてある
-- [ ] ビルドと check-upstream.py が通る
+- [x] HotseatSpecsProvider.kt が取り込まれていないか、残す理由が UPSTREAM.md に書いてある
+- [x] ビルドと check-upstream.py が通る
 
+
+## Notes
+
+**2026-12-19T14:09:47Z**
+
+取り込んだ ResponsiveSpecGroup.kt（path=）が HotseatSpec（HotseatSpecsProvider.kt にある）を参照していて外せないので、残す理由を UPSTREAM.md に書いた（レビューの「自分自身だけが参照」は誤り）

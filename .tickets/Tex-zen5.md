@@ -1,6 +1,6 @@
 ---
 id: Tex-zen5
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,5 +16,5 @@ tags: [docs]
 
 ## Acceptance Criteria
 
-- [ ] spec.md 5.1 の書き方が、上流との違いの範囲を正しく言っている（範囲を限るか、ほかの違いを参照する）
+- [x] spec.md 5.1 の書き方が、上流との違いの範囲を正しく言っている（範囲を限るか、ほかの違いを参照する）
 

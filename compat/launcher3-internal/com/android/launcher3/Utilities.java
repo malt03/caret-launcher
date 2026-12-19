@@ -21,6 +21,7 @@
 package com.android.launcher3;
 
 import static com.android.launcher3.Flags.enableMouseInteractionChanges;
+import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.ICON_OVERLAP_FACTOR;
 import static com.android.launcher3.icons.IconNormalizer.ICON_VISIBLE_AREA_FACTOR;
 
 import android.app.ActivityOptions;
@@ -41,8 +42,6 @@ import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 
-import com.android.launcher3.testing.shared.ResourceUtils;
-
 
 import android.view.View;
 import android.view.animation.Interpolator;
@@ -54,6 +53,7 @@ import androidx.annotation.NonNull;
 import java.util.Objects;
 import java.util.Arrays;
 import java.util.stream.Collectors;
+import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.IntArray;
 import java.util.Locale;
 import java.lang.reflect.Method;
@@ -274,20 +274,6 @@ public final class Utilities {
         return Math.round(ICON_VISIBLE_AREA_FACTOR * iconSizePx);
     }
 
-    public static int pxFromSp(float size, DisplayMetrics metrics) {
-        return pxFromSp(size, metrics, 1f);
-    }
-
-    public static int getIconSizeWithOverlap(int iconSize) {
-        return (int) Math.ceil(iconSize
-                * com.android.launcher3.folder.ClippedFolderIconLayoutRule.ICON_OVERLAP_FACTOR);
-    }
-
-    public static int pxFromSp(float size, DisplayMetrics metrics, float scale) {
-        float value = scale * TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics);
-        return ResourceUtils.roundPxValueFromFloat(value);
-    }
-
     public static int getNormalizedIconDrawablePadding(int iconSizePx, int iconDrawablePadding) {
         return Math.max(
                 0,
@@ -339,6 +325,19 @@ public final class Utilities {
     /** Converts a dp value to pixels for the current device. */
     public static int dpToPx(float dp) {
         return (int) (dp * Resources.getSystem().getDisplayMetrics().density);
+    }
+
+    public static int pxFromSp(float size, DisplayMetrics metrics) {
+        return pxFromSp(size, metrics, 1f);
+    }
+
+    public static int getIconSizeWithOverlap(int iconSize) {
+        return (int) Math.ceil(iconSize * ICON_OVERLAP_FACTOR);
+    }
+
+    public static int pxFromSp(float size, DisplayMetrics metrics, float scale) {
+        float value = scale * TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics);
+        return ResourceUtils.roundPxValueFromFloat(value);
     }
 
     /**

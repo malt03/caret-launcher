@@ -1,6 +1,6 @@
 ---
 id: Tex-kzv0
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,5 +16,5 @@ tags: [launcher3, docs]
 
 ## Acceptance Criteria
 
-- [ ] docs とコメントに r2 にない上流の名前が残っていない
+- [x] docs とコメントに r2 にない上流の名前が残っていない
 

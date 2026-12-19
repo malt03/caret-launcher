@@ -33,7 +33,7 @@ internal object GridSizeMigration {
     /**
      * DeviceGridState(LauncherPrefs).getColumns: the columns of the grid the items were placed
      * in, or -1 before any grid was saved. InvariantDeviceProfile.initGrid keeps them if it can
-     * (filterByColumnCount).
+     * (DisplayOption.parseWeightedPredefinedDisplayOption, filterColumnCount).
      */
     fun getColumns(context: Context): Int {
         val gridSizeString = context.getSharedPreferences(SHARED_PREFERENCES_KEY, Context.MODE_PRIVATE)
