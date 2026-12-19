@@ -31,11 +31,14 @@ import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.util.Property;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewDebug;
+import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -43,6 +46,7 @@ import androidx.annotation.VisibleForTesting;
 
 import com.android.app.animation.Interpolators;
 import com.android.launcher3.Alarm;
+import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.CellLayout;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.DropTarget.DragObject;
@@ -80,16 +84,16 @@ import java.util.function.Predicate;
  * An icon that can appear on in the workspace representing an {@link Folder}.
  *
  * <p>Stand-in for Launcher3's FolderIcon (android-17.0.0_r2), made from FolderIcon.java by
- * deleting what CaretLauncher does not use (the folder name and its suggestions, touch handling,
- * floating icons, leave-behinds, accessibility titles); changes are marked
- * with "CaretLauncher:". CaretLauncher's folder icon view extends this. Folders have no names
- * (docs/spec.md 5.2). As in Launcher3, a {@link Folder} is bound to the icon
+ * deleting what CaretLauncher does not use (the folder name suggestions, touch handling, floating
+ * icons, leave-behinds, accessibility titles); changes are marked with "CaretLauncher:".
+ * CaretLauncher's folder icon view extends this and gives it the name view, which
+ * folder_icon.xml inflates in Launcher3. As in Launcher3, a {@link Folder} is bound to the icon
  * ({@link Folder#bindToIcon}).
  */
-// CaretLauncher: a View with no name label, which the app's folder icon view extends; no floating
-// icons or custom touch handling.
-public abstract class FolderIcon extends View implements DraggableView, Reorderable, Poppable,
-        IconViewController {
+// CaretLauncher: the app's folder icon view extends this; no floating icons or custom touch
+// handling.
+public abstract class FolderIcon extends FrameLayout implements DraggableView, Reorderable,
+        Poppable, IconViewController {
 
     private final MultiTranslateDelegate mTranslateDelegate = new MultiTranslateDelegate(this);
     @Thunk ActivityContext mActivity;
@@ -103,6 +107,8 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
 
     // Delay when drag enters until the folder opens, in miliseconds.
     private static final int ON_OPEN_DELAY = 800;
+
+    @Thunk BubbleTextView mFolderName;
 
     PreviewBackground mBackground = new PreviewBackground(getContext());
     private boolean mBackgroundIsVisible = true;
@@ -144,9 +150,10 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
 
 
     // CaretLauncher: FolderIcon(Context, AttributeSet) and inflateIcon in one, since the app's view
-    // extends this instead of being inflated. The app sets the click listener; there is no
-    // custom actions listener.
-    public FolderIcon(Context context, ActivityContext activity, FolderInfo folderInfo) {
+    // extends this instead of being inflated; the app gives the name view (folder_icon_name). The
+    // app sets the click listener; there is no custom actions listener.
+    public FolderIcon(Context context, ActivityContext activity, FolderInfo folderInfo,
+            BubbleTextView folderName) {
         super(context);
 
         mPreviewLayoutRule = new ClippedFolderIconLayoutRule();
@@ -163,8 +170,21 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
         // CaretLauncher: the ThemeManager stand-in gives the shape info itself (no IconState).
         mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
 
-        // CaretLauncher: from inflateIcon.
+        // CaretLauncher: from inflateIcon, and folder_icon.xml's name view (top, match_parent, not
+        // focusable).
         DeviceProfile grid = activity.getDeviceProfile();
+
+        setClipToPadding(false);
+        mFolderName = folderName;
+        mFolderName.setFocusable(false);
+        mFolderName.applyLabel(folderInfo.title);
+        mFolderName.setCompoundDrawablePadding(0);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.TOP);
+        lp.topMargin = grid.getWorkspaceProfile().getIconSizePx()
+                + grid.getWorkspaceProfile().getIconDrawablePaddingPx();
+        addView(mFolderName, lp);
+
         setTag(folderInfo);
         mInfo = folderInfo;
         mActivity = activity;
@@ -185,6 +205,10 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
     public void animateBgShadowAndStroke() {
         mBackground.fadeInBackgroundShadow();
         mBackground.animateBackgroundStroke();
+    }
+
+    public BubbleTextView getFolderName() {
+        return mFolderName;
     }
 
     public void getPreviewBounds(Rect outBounds) {
@@ -512,24 +536,26 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        // CaretLauncher: the home screen's items center themselves in their cells, as with
-        // iconCenterVertically (ShortcutAndWidgetContainer adds no cellYPaddingPx).
-        boolean shouldCenterIcon = true;
+        boolean shouldCenterIcon = mActivity.getDeviceProfile().getWorkspaceProfile()
+                .getIconCenterVertically();
         if (shouldCenterIcon) {
             int iconSize = mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx();
-            // CaretLauncher: no folder name view; the space its line takes, as the home screen's
-            // app icons have it (none when the names are hidden).
-            com.android.launcher3.deviceprofile.WorkspaceProfile workspaceProfile =
-                    mActivity.getDeviceProfile().getWorkspaceProfile();
-            int cellHeightPx = iconSize;
-            if (!workspaceProfile.isItemsLabelHidden()) {
-                cellHeightPx += workspaceProfile.getIconDrawablePaddingPx()
-                        + Utilities.calculateTextHeight(workspaceProfile.getIconTextSizePx());
-            }
+            Paint.FontMetrics fm = mFolderName.getPaint().getFontMetrics();
+            int cellHeightPx = iconSize + mFolderName.getCompoundDrawablePadding()
+                    + (int) Math.ceil(fm.bottom - fm.top);
             setPadding(getPaddingLeft(), (MeasureSpec.getSize(heightMeasureSpec)
                     - cellHeightPx) / 2, getPaddingRight(), getPaddingBottom());
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    /** Sets the visibility of the icon's title text */
+    public void setTextVisible(boolean visible) {
+        if (visible) {
+            mFolderName.setVisibility(VISIBLE);
+        } else {
+            mFolderName.setVisibility(INVISIBLE);
+        }
     }
 
     @Override
@@ -630,11 +656,9 @@ public abstract class FolderIcon extends View implements DraggableView, Reordera
         return PoppableType.FOLDER;
     }
 
-    // CaretLauncher: no folder name, so there is no text alpha to animate.
-    @Nullable
     @Override
     public MultiPropertyFactory<AnimatedFloat>.MultiProperty getFloatingViewTextAlpha() {
-        return null;
+        return mFolderName.getFloatingViewTextAlpha();
     }
 
     // CaretLauncher: members CaretLauncher adds.

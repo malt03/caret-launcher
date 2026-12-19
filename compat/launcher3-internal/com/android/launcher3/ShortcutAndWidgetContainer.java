@@ -20,6 +20,9 @@
 
 package com.android.launcher3;
 
+import static com.android.launcher3.CellLayout.FOLDER;
+import static com.android.launcher3.CellLayout.WORKSPACE;
+
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Point;
@@ -30,16 +33,16 @@ import android.view.ViewGroup;
 
 import com.android.launcher3.CellLayout.ContainerType;
 import com.android.launcher3.celllayout.CellLayoutLayoutParams;
-import com.android.launcher3.testing.shared.ResourceUtils;
+import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.widget.LauncherAppWidgetHostView;
 
 /**
  * Stand-in for Launcher3's ShortcutAndWidgetContainer (android-17.0.0_r2): the view that holds
  * and lays out the items of a {@link CellLayout}, which holds one as in Launcher3 (the home
  * screen's page and an open folder's pages). Made from ShortcutAndWidgetContainer.java by deleting
- * what CaretLauncher does not have (the cell padding from the device profile, the QSB, widget
- * scaling and centering, the translation provider, the wallpaper drop command, folder
- * leave-behinds); changes are marked with "CaretLauncher:".
+ * what CaretLauncher does not have (the hotseat and the QSB, widget scaling, the translation
+ * provider, the wallpaper drop command, folder leave-behinds); changes are marked with
+ * "CaretLauncher:".
  */
 // CaretLauncher: not a FolderIconParent (no folder leave-behind).
 public class ShortcutAndWidgetContainer extends ViewGroup {
@@ -54,6 +57,7 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
     private int mCountX;
     private int mCountY;
 
+    private final ActivityContext mActivity;
     private boolean mInvertIfRtl = false;
     private int mWidgetLayerEnabledMask = 0;
 
@@ -62,8 +66,8 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
 
     public ShortcutAndWidgetContainer(Context context, @ContainerType int containerType) {
         super(context);
-        // CaretLauncher: no activity or wallpaper manager (the device profile's cell padding and
-        // the wallpaper drop command are not used).
+        mActivity = ActivityContext.lookupContext(context);
+        // CaretLauncher: no wallpaper manager (no wallpaper drop command).
         mContainerType = containerType;
         setClipChildren(false);
     }
@@ -109,12 +113,13 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
 
     public void setupLp(View child) {
         CellLayoutLayoutParams lp = (CellLayoutLayoutParams) child.getLayoutParams();
-        // CaretLauncher: widgets are not scaled (DeviceProfile.getAppWidgetScale is 1 outside
-        // multi-window) and get the workspace's widget padding from getWidgetPadding.
         if (child instanceof LauncherAppWidgetHostView) {
+            DeviceProfile profile = mActivity.getDeviceProfile();
+            // CaretLauncher: widgets are not scaled (DeviceProfile.getAppWidgetScale is 1 outside
+            // multi-window).
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     1f, 1f, mBorderSpace,
-                    getWidgetPadding(getContext(), mBorderSpace));
+                    profile.getWorkspaceProfile().getWidgetPadding());
         } else {
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     mBorderSpace);
@@ -126,20 +131,45 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
         mInvertIfRtl = invert;
     }
 
+    public int getCellContentHeight() {
+        return Math.min(getMeasuredHeight(),
+                mActivity.getDeviceProfile().getCellContentHeight(mContainerType));
+    }
+
     public void measureChild(View child) {
         CellLayoutLayoutParams lp = (CellLayoutLayoutParams) child.getLayoutParams();
+        final DeviceProfile dp = mActivity.getDeviceProfile();
 
-        // CaretLauncher: widgets are not scaled (DeviceProfile.getAppWidgetScale is 1 outside
-        // multi-window) and get the workspace's widget padding from getWidgetPadding.
         if (child instanceof LauncherAppWidgetHostView) {
+            // CaretLauncher: widgets are not scaled (DeviceProfile.getAppWidgetScale is 1 outside
+            // multi-window).
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     1f, 1f, mBorderSpace,
-                    getWidgetPadding(getContext(), mBorderSpace));
+                    dp.getWorkspaceProfile().getWidgetPadding());
+        // CaretLauncher: no QSB (isChildQsb).
         } else {
             lp.setup(mCellWidth, mCellHeight, invertLayoutHorizontally(), mCountX, mCountY,
                     mBorderSpace);
-            // CaretLauncher: no cell padding; the icons center themselves in their cells
-            // (iconCenterVertically).
+            // Center the icon/folder
+            int cHeight = getCellContentHeight();
+            int cellPaddingY =
+                    dp.getWorkspaceProfile().getCellYPaddingPx() >= 0 && mContainerType == WORKSPACE
+                            ? dp.getWorkspaceProfile().getCellYPaddingPx()
+                            : (int) Math.max(0, ((lp.height - cHeight) / 2f));
+
+            // No need to add padding when cell layout border spacing is present.
+            boolean noPaddingX =
+                    (dp.getWorkspaceProfile().getCellLayoutBorderSpacePx().x > 0
+                            && mContainerType == WORKSPACE)
+                            || (dp.getFolderProfile().getCellLayoutBorderSpacePx().x > 0
+                                && mContainerType == FOLDER);
+                            // CaretLauncher: no hotseat.
+            int cellPaddingX = noPaddingX
+                    ? 0
+                    : mContainerType == WORKSPACE
+                            ? dp.getWorkspaceProfile().getWorkspaceCellPaddingXPx()
+                            : (int) (dp.getWorkspaceProfile().getEdgeMarginPx() / 2f);
+            child.setPadding(cellPaddingX, cellPaddingY, cellPaddingX, 0);
         }
         int childWidthMeasureSpec = MeasureSpec.makeMeasureSpec(lp.width, MeasureSpec.EXACTLY);
         int childheightMeasureSpec = MeasureSpec.makeMeasureSpec(lp.height, MeasureSpec.EXACTLY);
@@ -252,28 +282,5 @@ public class ShortcutAndWidgetContainer extends ViewGroup {
             final View child = getChildAt(i);
             child.cancelLongPress();
         }
-    }
-
-    // CaretLauncher: members CaretLauncher adds.
-
-    /** WorkspaceProfile.MIN_WIDGET_PADDING_DP */
-    private static final float MIN_WIDGET_PADDING_DP = 6f;
-
-    /**
-     * WorkspaceProfile's widgetPadding (there is no DeviceProfile to hold it): when the cells have
-     * less than MIN_WIDGET_PADDING_DP between them, the widgets keep that much space from each
-     * other.
-     */
-    public static Rect getWidgetPadding(Context context, Point borderSpace) {
-        float minSpacing = ResourceUtils.pxFromDp(MIN_WIDGET_PADDING_DP,
-                context.getResources().getDisplayMetrics());
-        Rect widgetPadding = new Rect();
-        if (borderSpace.x < minSpacing || borderSpace.y < minSpacing) {
-            widgetPadding.right = Math.round(Math.max(0f, minSpacing - borderSpace.x));
-            widgetPadding.left = widgetPadding.right;
-            widgetPadding.bottom = Math.round(Math.max(0f, minSpacing - borderSpace.y));
-            widgetPadding.top = widgetPadding.bottom;
-        }
-        return widgetPadding;
     }
 }

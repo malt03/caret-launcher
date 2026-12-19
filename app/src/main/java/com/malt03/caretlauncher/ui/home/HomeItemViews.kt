@@ -29,7 +29,9 @@ fun View.setFocusableAsLauncher3Icon(focusListener: View.OnFocusChangeListener) 
  * An app icon on the home screen ([DISPLAY_WORKSPACE]) or in an open folder ([DISPLAY_FOLDER]):
  * Launcher3's BubbleTextView draws the icon, with the app's name below it unless the names are
  * hidden (docs/spec.md 5.1; the device profile's maxIconTextLineCount / maxChildTextLineCount),
- * centered vertically in the cell (DeviceProfile's iconCenterVertically), and passes the pressed
+ * placed in the cell as Launcher3's (in a folder centered vertically, folder_application.xml; on
+ * the home screen by the cell's top padding, ShortcutAndWidgetContainer, or centered vertically
+ * where the profile says so, iconCenterVertically), and passes the pressed
  * state to it, so iconloaderlib's FastBitmapDrawable plays Launcher3's click feedback.
  */
 @SuppressLint("ViewConstructor")
@@ -38,18 +40,19 @@ class AppIconView(context: Context, iconSizePx: Int, display: Int = DISPLAY_WORK
     private val maxTextLineCount: Int
 
     init {
-        setCenterVertically(true)
         // BubbleTextView's constructor: the text size and the space below the icon of the device
         // profile.
         val deviceProfile = ActivityContext.lookupContext(context).deviceProfile
         if (display == DISPLAY_FOLDER) {
             val folderProfile = deviceProfile.folderProfile
             maxTextLineCount = folderProfile.maxChildTextLineCount
+            setCenterVertically(true)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, folderProfile.childTextSizePx.toFloat())
             compoundDrawablePadding = folderProfile.childDrawablePaddingPx
         } else {
             val workspaceProfile = deviceProfile.workspaceProfile
             maxTextLineCount = workspaceProfile.maxIconTextLineCount
+            setCenterVertically(workspaceProfile.iconCenterVertically)
             setTextSize(TypedValue.COMPLEX_UNIT_PX, workspaceProfile.iconTextSizePx.toFloat())
             compoundDrawablePadding = workspaceProfile.iconDrawablePaddingPx
         }
@@ -101,16 +104,20 @@ class AppIconView(context: Context, iconSizePx: Int, display: Int = DISPLAY_WORK
 }
 
 /**
- * A folder on the home screen: no name (docs/spec.md 5.2). The background, the preview and the
- * drop and create animations come from the FolderIcon stand-in, which runs Launcher3's copied
- * PreviewItemManager.
+ * A folder on the home screen. The background, the preview and the drop and create animations
+ * come from the FolderIcon stand-in, which runs Launcher3's copied PreviewItemManager. Its name
+ * view (folder_icon.xml's folder_icon_name) is a home screen icon's: the name's size and space
+ * below the icon, empty while folders have no names (docs/spec.md 5.2).
  */
 @SuppressLint("ViewConstructor")
 class FolderIconView(
     context: Context,
     activityContext: ActivityContext,
     folderInfo: FolderInfo,
-) : FolderIcon(context, activityContext, folderInfo) {
+) : FolderIcon(
+    context, activityContext, folderInfo,
+    AppIconView(context, activityContext.deviceProfile.workspaceProfile.iconSizePx),
+) {
     /** The apps and shortcuts in the folder, in order. */
     val contents: List<WorkspaceItemInfo> get() = folderInfo.contents.map { it as WorkspaceItemInfo }
 }

@@ -1,6 +1,6 @@
 ---
 id: Tex-pbze
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,6 +16,12 @@ tags: [launcher3, upstream, widget]
 
 ## Acceptance Criteria
 
-- [ ] ShortcutAndWidgetContainer が上流どおりプロファイルの getWidgetPadding() を使い、getWidgetPadding と MIN_WIDGET_PADDING_DP がなくなっている
-- [ ] ウィジェットの余白が変わらない
+- [x] ShortcutAndWidgetContainer が上流どおりプロファイルの getWidgetPadding() を使い、getWidgetPadding と MIN_WIDGET_PADDING_DP がなくなっている
+- [x] ウィジェットの余白が変わらない
 
+
+## Notes
+
+**2026-12-19T14:19:47Z**
+
+ShortcutAndWidgetContainer の setupLp と measureChild が上流どおり dp.getWorkspaceProfile().getWidgetPadding() を読み、写し（getWidgetPadding、MIN_WIDGET_PADDING_DP）を消した。式も入力（ホームのセルの間隔 = cellLayoutBorderSpacePx）も同じなので余白は変わらない

@@ -420,6 +420,14 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
                 false, info.isDisabled());
     }
 
+    /**
+     * Directly sets the item label, without applying the icon.
+     */
+    @UiThread
+    public void applyLabel(CharSequence label) {
+        applyLabel(label, null, false, false);
+    }
+
     private void applyLabel(@Nullable CharSequence label, @Nullable CharSequence contentDescription,
             boolean isTextWithArchivingIcon, boolean isItemDisabled) {
         if (label != null) {

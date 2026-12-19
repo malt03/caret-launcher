@@ -24,7 +24,6 @@ import com.android.launcher3.util.window.WindowManagerProxy
 import com.malt03.caretlauncher.CaretLauncherApplication
 import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.ui.home.GridSizeMigration
-import kotlin.math.min
 
 /**
  * The home screen's grid and its dimensions (docs/spec.md 5.1): Launcher3's InvariantDeviceProfile
@@ -160,18 +159,18 @@ data class GridSpec(
          */
         private fun countRows(displayInfo: LauncherDisplayInfo, idp: InvariantDeviceProfile): Int {
             val context = displayInfo.context
-            val isMultiDisplay = idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY
-            val (minWidthPx, minHeightPx) = minAvailableSize(displayInfo, isMultiDisplay)
+            val window = smallestWindow(displayInfo)
             // DeviceProfileBuilder: availableResponsiveHeight, the height less the top inset and
-            // the hotseat (here, the search field above the bottom inset).
-            val availableHeightPx = minHeightPx - searchBarHeight(context)
-            val aspectRatio = minWidthPx.toFloat() / minHeightPx
+            // the hotseat (here, the search field above the bottom inset), and
+            // responsiveAspectRatio and the cell spec's height, from the whole window.
+            val availableHeightPx = window.availableSize.y - searchBarHeight(context)
+            val aspectRatio = window.bounds.width().toFloat() / window.bounds.height()
             val spec = idp.displayOptionSpec
             val workspaceSpecs = ResponsiveSpecsProvider.create(
                 ResourceHelper(context, spec.workspaceSpecsId), ResponsiveSpecType.Workspace,
             )
             val cellSpec = ResponsiveCellSpecsProvider.create(ResourceHelper(context, spec.workspaceCellSpecsId))
-                .getCalculatedSpec(aspectRatio, availableHeightPx)
+                .getCalculatedSpec(aspectRatio, window.bounds.height())
             val minPitchPx = cellSpec.iconSize +
                 ResourceUtils.pxFromDp(ROW_ICON_MARGIN_DP, context.resources.displayMetrics) * 2
             var rows = 1
@@ -198,31 +197,17 @@ data class GridSpec(
         }
 
         /**
-         * The smallest available width and height over the windows the home screen is shown in
-         * (docs/spec.md 5.1): a large screen in each rotation, as
-         * DisplayOption.determineGridSizeInDPs (a device with several displays shows
-         * two panels there, so a panel has half its width); a phone only upright, as RotationHelper
-         * keeps the home there (SCREEN_ORIENTATION_NOSENSOR). Upside down, a phone's cutout is at
-         * the bottom and its window is smaller (817dp, not 845dp, on a Pixel 10), which would cost
-         * it a row it never shows.
+         * The window with the smallest available height of those the home screen is shown in
+         * (docs/spec.md 5.1), as DisplayOption.determineGridSizeInDPs takes the smallest size over
+         * the displays' windows: a large screen in each rotation; a phone only upright, as
+         * RotationHelper keeps the home there (SCREEN_ORIENTATION_NOSENSOR). Upside down, a phone's
+         * cutout is at the bottom and its window is smaller (817dp, not 845dp, on a Pixel 10),
+         * which would cost it a row it never shows. The rows depend on the height only, so the
+         * half width of a panel on two panels does not matter here.
          */
-        private fun minAvailableSize(displayInfo: LauncherDisplayInfo, isMultiDisplay: Boolean): Pair<Int, Int> {
-            var minWidthPx = Int.MAX_VALUE
-            var minHeightPx = Int.MAX_VALUE
-            for (bounds in displayInfo.supportedBounds) {
-                val isLargeScreen = displayInfo.isLargeScreen(bounds)
-                if (isLargeScreen && isMultiDisplay) {
-                    // For split displays, take half width per page
-                    minWidthPx = min(minWidthPx, bounds.availableSize.x / 2)
-                    minHeightPx = min(minHeightPx, bounds.availableSize.y)
-                } else if (!isLargeScreen && bounds.rotationHint != Surface.ROTATION_0) {
-                    continue
-                } else {
-                    minWidthPx = min(minWidthPx, bounds.availableSize.x)
-                    minHeightPx = min(minHeightPx, bounds.availableSize.y)
-                }
-            }
-            return minWidthPx to minHeightPx
-        }
+        private fun smallestWindow(displayInfo: LauncherDisplayInfo): WindowBounds =
+            displayInfo.supportedBounds
+                .filter { displayInfo.isLargeScreen(it) || it.rotationHint == Surface.ROTATION_0 }
+                .minBy { it.availableSize.y }
     }
 }

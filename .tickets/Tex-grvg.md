@@ -1,6 +1,6 @@
 ---
 id: Tex-grvg
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-19T13:48:27Z
@@ -16,6 +16,12 @@ tags: [launcher3, home]
 
 ## Acceptance Criteria
 
-- [ ] countRows の入力が DeviceProfileBuilder と同じ式になっているか、違える理由がコメントに書いてある
-- [ ] Pixel 10・10 Pro Fold・Tablet の行数が変わらない（9・8・8）
+- [x] countRows の入力が DeviceProfileBuilder と同じ式になっているか、違える理由がコメントに書いてある
+- [x] Pixel 10・10 Pro Fold・Tablet の行数が変わらない（9・8・8）
 
+
+## Notes
+
+**2026-12-19T14:19:47Z**
+
+countRows は、使える高さがいちばん小さい窓（大画面は各回転、スマートフォンは縦だけ）を選び、縦横比は窓全体の幅/高さ（responsiveAspectRatio）、セル spec の高さは窓全体の高さ（deviceProperties.heightPx）、行の高さの spec は availableResponsiveHeight と同じ式にした。2パネルの幅の半分は行数に効かないので使わない。行数は Pixel 10・Fold・Tablet で 9・8・8 のまま

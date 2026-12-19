@@ -1,6 +1,6 @@
 ---
 id: Tex-34xx
-status: open
+status: closed
 deps: []
 links: [Tex-3354]
 created: 2026-12-18T02:04:04Z
@@ -20,7 +20,13 @@ tags: [launcher3, upstream, home]
 
 ## Acceptance Criteria
 
-- [ ] FolderIcon が名前の View を持ち、onMeasure が上流と同じ
-- [ ] 名前を出す設定でも隠す設定でも、ホームのフォルダのアイコンがアプリのアイコンと同じ高さにそろう
-- [ ] UPSTREAM.md の FolderIcon の削った部分の記述が直っている
+- [x] FolderIcon が名前の View を持ち、onMeasure が上流と同じ
+- [x] 名前を出す設定でも隠す設定でも、ホームのフォルダのアイコンがアプリのアイコンと同じ高さにそろう
+- [x] UPSTREAM.md の FolderIcon の削った部分の記述が直っている
 
+
+## Notes
+
+**2026-12-19T14:19:47Z**
+
+FolderIcon を上流と同じ FrameLayout にし、名前の View（mFolderName、folder_icon_name と同じく上寄せ・match_parent・フォーカスなし、topMargin はアイコン+間隔）を持たせた。View はアプリの FolderIconView が AppIconView で作って渡す（DoubleShadowBubbleTextView は Tex-pggn）。onMeasure、setTextVisible、getFolderName、getFloatingViewTextAlpha は上流どおり。BubbleTextView に applyLabel(CharSequence) を戻した。名前付け（Tex-j2ep）はこの View に名前を入れればよい
