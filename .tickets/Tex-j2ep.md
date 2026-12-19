@@ -1,6 +1,6 @@
 ---
 id: Tex-j2ep
-status: open
+status: closed
 deps: [Tex-34xx]
 links: [Tex-9ev7]
 created: 2026-12-18T02:04:04Z
@@ -28,10 +28,16 @@ tags: [launcher3, upstream, home]
 
 ## Acceptance Criteria
 
-- [ ] docs/spec.md のフォルダの項が名前付けに合わせて直っている
-- [ ] 開いたフォルダの下の欄で名前を付け・変え・消せる。空のときは上流と同じヒントが出る
-- [ ] 名前を出す設定のとき、ホームのフォルダアイコンの下に名前が出る
-- [ ] 名前が再起動後も残る
-- [ ] 名前の入力を終えると、キーボードが検索欄に戻る
-- [ ] TalkBack の読み上げが上流と同じ
+- [x] docs/spec.md のフォルダの項が名前付けに合わせて直っている
+- [x] 開いたフォルダの下の欄で名前を付け・変え・消せる。空のときは上流と同じヒントが出る
+- [x] 名前を出す設定のとき、ホームのフォルダアイコンの下に名前が出る
+- [x] 名前が再起動後も残る
+- [x] 名前の入力を終えると、キーボードが検索欄に戻る
+- [x] TalkBack の読み上げが上流と同じ
 
+
+## Notes
+
+**2026-12-19T15:14:44Z**
+
+上流の FolderNameProvider（候補）ごと取り込んだ（CollectionInfo・FolderNameInfos・FolderNameSuggestionLoader・FolderNameEditText・ExtendedEditText は path=、FolderInfo は上流に寄せた）。名前は favorites の TITLE 列（既存）に ModelWriter で保存。フッターは常に出す（上流と同じ）。キーボードは HomeFolder.onBackKey で検索欄に戻す。タッチで開いたときは HomeFolder.requestFocus で名前の欄にもフォーカスを渡さない。戻るジェスチャーの左右の端を BaseDragLayer の system gesture region に入れ、ジェスチャーの押し下げで編集が終わってフォルダが閉じるのを防いだ。戻るは上流と同じくトップの floating view の onBackInvoked へ。Pixel 10 で、付ける・変える・消す、ヒント、完了・戻るキー・戻るジェスチャー・外側のタッチで確定、再起動後に残る、名前を隠す設定での非表示、TalkBack の「Folder: Tools, 2 items」を確かめた。

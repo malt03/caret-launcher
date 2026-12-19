@@ -37,6 +37,7 @@ import com.malt03.caretlauncher.data.ShareTarget
 import com.malt03.caretlauncher.data.ShareTargetStore
 import com.malt03.caretlauncher.search.Normalizer
 import com.android.launcher3.Launcher
+import com.android.launcher3.folder.FolderNameEditText
 import com.android.launcher3.Utilities
 import com.android.launcher3.states.RotationHelper
 import com.android.launcher3.states.RotationHelper.REQUEST_LOCK
@@ -269,7 +270,7 @@ class LauncherActivity :
                 home.cancelDrag()
                 return@registerOnBackInvokedCallback
             }
-            if (home.closeTopFloatingView()) return@registerOnBackInvokedCallback
+            if (home.backToTopFloatingView()) return@registerOnBackInvokedCallback
             // docs/spec.md 6.6: back closes the all apps list.
             if (allAppsTransition.isAllAppsShown()) {
                 closeAllApps(animate = true)
@@ -441,9 +442,12 @@ class LauncherActivity :
     private fun clearQuery() = root.searchBar.clearSearchResult()
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        root.searchBar.preDispatchKeyEvent(event)
+        // docs/spec.md 5.2: keys typed into a folder's name stay there.
+        if (currentFocus !is FolderNameEditText) root.searchBar.preDispatchKeyEvent(event)
         return super.dispatchKeyEvent(event)
     }
+
+    override fun onFolderNameEditingEnded() = focusSearch()
 
     /** docs/spec.md 1.4: closing the keyboard with back clears the query and shows it again. */
     private fun onKeyboardHidden() {
@@ -457,12 +461,19 @@ class LauncherActivity :
         if (isEditMode || allAppsTransition.isAllAppsShown() || isLaunching ||
             !isResumedState || !hasWindowFocus()
         ) return
+        // docs/spec.md 5.2: back navigation while a folder's name is edited ends the editing (the
+        // keyboard took the back gesture), as Folder.onBackInvoked does; the keyboard then comes
+        // back for the search field.
+        (currentFocus as? FolderNameEditText)?.let {
+            it.dispatchBackKey()
+            return
+        }
         // Keyboard focus moved from the field to a search result (arrow keys), which hides the
         // keyboard.
         if (!root.searchBar.editText.hasFocus()) return
         // The keyboard takes the back gesture while it is shown, so closing it also closes what
         // Launcher3 closes on back: the top floating view (the long-press menu or the folder).
-        home.closeTopFloatingView()
+        home.backToTopFloatingView()
         clearQuery()
         focusSearch()
     }

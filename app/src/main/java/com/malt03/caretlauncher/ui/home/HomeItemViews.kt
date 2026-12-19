@@ -97,6 +97,11 @@ class AppIconView(context: Context, iconSizePx: Int, display: Int = DISPLAY_WORK
         }
     }
 
+    /** BubbleTextView.applyLabel for a folder's name (FolderIcon): no text when names are hidden. */
+    override fun applyLabel(label: CharSequence?) {
+        if (maxTextLineCount > 0) super.applyLabel(label)
+    }
+
     private companion object {
         /** BaseIcon.Workspace.Shadows: android:shadowRadius. */
         const val SHADOW_RADIUS = 2f
@@ -119,5 +124,5 @@ class FolderIconView(
     AppIconView(context, activityContext.deviceProfile.workspaceProfile.iconSizePx),
 ) {
     /** The apps and shortcuts in the folder, in order. */
-    val contents: List<WorkspaceItemInfo> get() = folderInfo.contents.map { it as WorkspaceItemInfo }
+    val contents: List<WorkspaceItemInfo> get() = folderInfo.getAppContents()
 }

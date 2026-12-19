@@ -122,6 +122,11 @@ class HomeController(
         val rotationHelper: RotationHelper
         /** Launcher.getDepthController */
         val depthController: DepthController
+        /**
+         * docs/spec.md 5.2: a folder's name is no longer being edited (Folder.onBackKey), and the
+         * keyboard goes back to the search field.
+         */
+        fun onFolderNameEditingEnded()
     }
 
     internal val context = root.context
@@ -415,10 +420,15 @@ class HomeController(
         AbstractFloatingView.closeAllOpenViews(activityContext, animate)
     }
 
-    /** The back gesture closes the long-press menu first, like Launcher3's floating views. */
-    fun closeTopFloatingView(): Boolean {
+    /**
+     * The back gesture goes to the top floating view first (Launcher.getOnBackAnimationCallback's
+     * view handler): it closes the long-press menu or the folder, or ends the editing of the
+     * folder's name (Folder.onBackInvoked).
+     */
+    fun backToTopFloatingView(): Boolean {
         val top = AbstractFloatingView.getTopOpenView(activityContext) ?: return false
-        top.close(true)
+        if (!top.canHandleBack()) return false
+        top.onBackInvoked()
         return true
     }
 
@@ -587,7 +597,7 @@ class HomeController(
         val dragInfo = dragObject.dragInfo
         val sourceFolder = dragObject.dragSource as? Folder
         if ((dragInfo is WorkspaceItemInfo && matcher.test(dragInfo)) ||
-            sourceFolder?.info?.contents?.any(matcher::test) == true
+            sourceFolder?.info?.getContents()?.any(matcher::test) == true
         ) {
             dragController.cancelDrag()
         }
@@ -607,7 +617,7 @@ class HomeController(
         // Add the last remaining child to the workspace in place of the folder
         val onCompleteRunnable = Runnable {
             val info = folderView.folderInfo
-            val itemCount = info.contents.size
+            val itemCount = info.getContents().size
             // CaretLauncher: unless the model dropped the folder during the animation, and its view
             // left the home screen (Tex-a8os).
             if (itemCount <= 1 && folderView.parent != null) {
@@ -616,7 +626,7 @@ class HomeController(
                 if (itemCount == 1) {
                     // Move the item from the folder to the workspace, in the position of the
                     // folder
-                    finalItem = info.contents.removeAt(0)
+                    finalItem = info.getContents().removeAt(0)
                     newIcon = itemInflater.inflateItem(finalItem)
                     modelWriter.addOrMoveItemInDatabase(finalItem, info.container, info.screenId, info.cellX, info.cellY)
                 }
@@ -631,7 +641,7 @@ class HomeController(
                 }
             }
         }
-        if (folderView.folderInfo.contents.isNotEmpty()) {
+        if (folderView.folderInfo.getContents().isNotEmpty()) {
             folderView.performDestroyAnimation(onCompleteRunnable)
         } else {
             onCompleteRunnable.run()

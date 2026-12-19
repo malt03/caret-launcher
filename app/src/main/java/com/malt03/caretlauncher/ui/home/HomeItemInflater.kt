@@ -86,7 +86,8 @@ internal class HomeItemInflater(private val home: HomeController) {
     /** FolderIcon.inflateIcon */
     private fun createFolderView(folderInfo: FolderInfo): FolderIconView =
         FolderIconView(context, home.activityContext, folderInfo).apply {
-            HomeFolder(context, home.activityContext, home.launcherDelegate).bindToIcon(this)
+            HomeFolder(context, home.activityContext, home.launcherDelegate, home.host::onFolderNameEditingEnded)
+                .bindToIcon(this)
             setFocusableAsLauncher3Icon(scrollView.focusIndicatorHelper)
             for (item in contents) {
                 loadIcon(item) { updatePreviewItems { it === item } }

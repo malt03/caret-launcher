@@ -25,6 +25,7 @@ import static android.view.MotionEvent.ACTION_OUTSIDE;
 import static android.view.MotionEvent.ACTION_UP;
 
 import android.content.Context;
+import android.graphics.Insets;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.util.AttributeSet;
@@ -182,7 +183,7 @@ public class BaseDragLayer<T> extends InsettableFrameLayout {
 
     protected boolean findActiveController(MotionEvent ev) {
         mActiveController = null;
-        // CaretLauncher: no gesture region or proxy dispatching, so a controller is always looked for.
+        // CaretLauncher: no proxy dispatching, so a controller is always looked for.
         mActiveController = findControllerToHandleTouch(ev);
         return mActiveController != null;
     }
@@ -361,6 +362,20 @@ public class BaseDragLayer<T> extends InsettableFrameLayout {
     @androidx.annotation.Nullable
     protected ActivityContext getContainer() {
         return ActivityContext.lookupContextNoThrow(getContext());
+    }
+
+    // CaretLauncher: no dispatchApplyWindowInsets; the window insets stop at the app's root layout,
+    // which sets the gesture region (setSystemGestureInsets). No taskbar.
+
+    // CaretLauncher: members CaretLauncher adds.
+
+    /**
+     * dispatchApplyWindowInsets's system gesture region, set by the app's root layout, which keeps
+     * the window insets.
+     */
+    public void setSystemGestureInsets(Insets gestureInsets) {
+        mSystemGestureRegion.set(gestureInsets.left, gestureInsets.top, gestureInsets.right,
+                gestureInsets.bottom);
     }
 
     public static class LayoutParams extends InsettableFrameLayout.LayoutParams {

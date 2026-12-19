@@ -64,7 +64,9 @@ import com.android.launcher3.dragndrop.DragView;
 import com.android.launcher3.dragndrop.DraggableView;
 import com.android.launcher3.graphics.ThemeManager;
 import com.android.launcher3.icons.DotRenderer;
+import com.android.launcher3.logging.InstanceId;
 import com.android.launcher3.model.data.FolderInfo;
+import com.android.launcher3.model.data.FolderInfo.LabelState;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.popup.IconViewController;
 import com.android.launcher3.popup.Poppable;
@@ -372,11 +374,40 @@ public abstract class FolderIcon extends FrameLayout implements DraggableView, R
             mFolder.hideItem(item);
 
             if (!itemAdded) mPreviewItemManager.hidePreviewItem(index, true);
-            // CaretLauncher: no folder name suggestions.
+            d.folderNameSuggestionLoader.getSuggestedFolderName(mInfo.getAppContents(),
+                    folderNameInfos -> postDelayed(() -> {
+                        setLabelSuggestion(folderNameInfos, d.logInstanceId);
+                        invalidate();
+                    }, DROP_IN_ANIMATION_DURATION));
 
         } else {
             getFolder().addFolderContent(item);
         }
+    }
+
+    /**
+     * Set the suggested folder name.
+     */
+    public void setLabelSuggestion(FolderNameInfos nameInfos, InstanceId instanceId) {
+        if (!mInfo.getLabelState().equals(LabelState.UNLABELED)) {
+            return;
+        }
+        if (nameInfos == null || !nameInfos.hasSuggestions()) {
+            // CaretLauncher: no logs (LAUNCHER_FOLDER_AUTO_LABELING_SKIPPED_EMPTY_SUGGESTIONS).
+            return;
+        }
+        if (!nameInfos.hasPrimary()) {
+            // CaretLauncher: no logs (LAUNCHER_FOLDER_AUTO_LABELING_SKIPPED_EMPTY_PRIMARY).
+            return;
+        }
+        CharSequence newTitle = nameInfos.getLabels()[0];
+        // CaretLauncher: no logs (getFromLabelState).
+
+        mInfo.setTitle(newTitle, mActivity.getModelWriter());
+        onTitleChanged(mInfo.title);
+        mFolder.getFolderName().setText(mInfo.title);
+
+        // CaretLauncher: no logs (LAUNCHER_FOLDER_AUTO_LABELED).
     }
 
     public void onDrop(DragObject d, boolean itemReturnedOnFailedDrop) {
@@ -597,6 +628,11 @@ public abstract class FolderIcon extends FrameLayout implements DraggableView, R
         updatePreviewItems(animate);
         invalidate();
         requestLayout();
+    }
+
+    public void onTitleChanged(CharSequence title) {
+        mFolderName.applyLabel(title);
+        setContentDescription(getAccessiblityTitle(title));
     }
 
     public void onFolderClose(int currentPage) {

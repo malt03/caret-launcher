@@ -101,6 +101,8 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.androidx.dynamicanimation)
     implementation(project(":launcher3"))
+    // javax.inject.Provider, which LoaderTask takes (the folder name suggestions).
+    implementation(libs.dagger)
     implementation(project(":intentresolver"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)

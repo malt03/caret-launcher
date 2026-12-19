@@ -48,10 +48,7 @@ public interface LauncherBaseAppComponent {
     ScreenOnTracker getScreenOnTracker();
     InvariantDeviceProfile getIDP();
 
-    /** CaretLauncher: folders have no names (docs/spec.md 5.2), so there is no loader. */
-    default FolderNameSuggestionLoader getFolderNameSuggestionLoader() {
-        return null;
-    }
+    FolderNameSuggestionLoader getFolderNameSuggestionLoader();
 
     WidgetPickerComposeWrapper getWidgetPickerComposeWrapper();
     WidgetCreatorAppPackageProvider getWidgetCreatorAppPackageProvider();

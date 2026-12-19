@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.content.ComponentName
 import android.content.pm.LauncherApps
+import com.android.launcher3.folder.FolderNameProvider
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherModel
@@ -91,7 +92,7 @@ class CaretLauncherApplication : Application() {
             { name, binder ->
                 LoaderTask(
                     this, LauncherAppState.getIDP(this), model, iconCache, allAppsList, bgDataModel,
-                    name, binder, hooks,
+                    { FolderNameProvider() }, name, binder, hooks,
                 )
             },
             ModelDbController(this, database),

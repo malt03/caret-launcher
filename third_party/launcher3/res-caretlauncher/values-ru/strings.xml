@@ -88,4 +88,7 @@
     <string name="unnamed_folder" msgid="2420192029474044442">"Папка без названия"</string>
     <string name="workspace_scroll_format" msgid="8458889198184077399">"Главный экран %1$d из %2$d"</string>
     <string name="added_to_home_screen_accessibility_text" msgid="4451545765448884415">"Виджет \"<xliff:g id="WIDGET_NAME">%1$s</xliff:g>\" добавлен на главный экран"</string>
+    <string name="work_folder_name" msgid="3753320833950115786">"Работа"</string>
+    <string name="folder_hint_text" msgid="5174843001373488816">"Измените название"</string>
+    <string name="folder_renamed" msgid="1794088362165669656">"Папка переименована в \"<xliff:g id="NAME">%1$s</xliff:g>\""</string>
 </resources>

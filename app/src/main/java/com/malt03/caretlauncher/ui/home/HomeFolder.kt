@@ -2,6 +2,7 @@ package com.malt03.caretlauncher.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
 import android.view.FocusFinder
 import android.view.View
 import com.android.launcher3.BubbleTextView
@@ -23,6 +24,7 @@ class HomeFolder(
     context: Context,
     activityContext: ActivityContext,
     launcherDelegate: LauncherDelegate,
+    private val onNameEditingEnded: () -> Unit,
 ) : Folder(context, activityContext, launcherDelegate) {
 
     /**
@@ -40,8 +42,8 @@ class HomeFolder(
 
     init {
         // Folder is focusable in touch mode, so that it takes the focus back from its name field.
-        // CaretLauncher's folders have no name, and a touch must not take the focus from the search
-        // field (docs/spec.md 1, 2.6): only keys give it the focus.
+        // Here the search field takes it back (onBackKey), and a touch must not take the focus from
+        // the search field (docs/spec.md 1, 2.6): only keys give it the focus.
         isFocusableInTouchMode = false
 
         val padding = (16 * resources.displayMetrics.density).toInt()
@@ -64,6 +66,22 @@ class HomeFolder(
      * then does it go back to the icon.
      */
     override fun shouldFocusIconOnClose(hadFocus: Boolean): Boolean = hadFocus
+
+    /**
+     * Launcher3's requestFocus on opening puts the focus on the folder itself. Here the folder
+     * takes it only from keys (not in touch mode); in touch mode it would go to the name field
+     * instead, so the search field keeps it (docs/spec.md 2.6). The same keeps the name field
+     * from taking it back when the focus is cleared from it. A tap on the name field still
+     * focuses it (that is the field's own requestFocus).
+     */
+    override fun requestFocus(direction: Int, previouslyFocusedRect: Rect?): Boolean =
+        !isInTouchMode && super.requestFocus(direction, previouslyFocusedRect)
+
+    /**
+     * The name is saved and no longer edited (docs/spec.md 5.2): Launcher3 hides the keyboard,
+     * which here goes back to the search field instead.
+     */
+    override fun onBackKey(): Boolean = super.onBackKey().also { onNameEditingEnded() }
 
     /**
      * Arrow keys move the focus among the folder's views only (docs/spec.md 2.6), as

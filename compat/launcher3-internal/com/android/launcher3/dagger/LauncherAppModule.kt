@@ -24,6 +24,7 @@ import android.content.Context
 import android.net.Uri
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherAppState
+import com.android.launcher3.LauncherModel
 import com.android.launcher3.concurrent.annotations.Background
 import com.android.launcher3.concurrent.annotations.BackgroundContext
 import com.android.launcher3.concurrent.annotations.LightweightBackground
@@ -69,7 +70,7 @@ object SettingsModule {
  * CaretLauncher: what the widget picker needs from modules that are not ported. The executors are
  * those of LauncherExecutorsModule (@Background is Executors.ORDERED_BG_EXECUTOR, and its
  * dispatcher is the @BackgroundContext of ExecutorsModule). The rest are the objects that are
- * made without Dagger in CaretLauncher: the grid and the icon cache, which the home screen sets
+ * made without Dagger in CaretLauncher: the grid, the icon cache and the model, which the app sets
  * (LauncherAppState), and the users and the screen state, one per process.
  */
 @Module
@@ -98,6 +99,11 @@ object CaretLauncherAppModule {
     @Provides
     fun provideIconCache(@ApplicationContext context: Context): IconCache =
         LauncherAppState.getInstance(context).iconCache
+
+    /** FolderNameSuggestionLoader: the app's model (LauncherAppState). */
+    @Provides
+    fun provideModel(@ApplicationContext context: Context): LauncherModel =
+        LauncherAppState.getInstance(context).model
 
     @Provides
     fun provideUserCache(@ApplicationContext context: Context): UserCache =

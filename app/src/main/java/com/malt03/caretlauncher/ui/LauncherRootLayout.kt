@@ -1,5 +1,6 @@
 package com.malt03.caretlauncher.ui
 
+import android.graphics.Insets
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
@@ -294,6 +295,16 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
         overlayBottomCut = imeBottom
         onBottomInsetsChanged?.invoke(navBottom, imeBottom)
         overlay.setInsets(android.graphics.Rect(0, statusBarTop, 0, if (imeBottom > 0) 0 else navBottom))
+        // BaseDragLayer.dispatchApplyWindowInsets: the edges where the system's gestures start (an
+        // open folder does not take them while its name is edited). CaretLauncher: with the back
+        // gesture's edges too (systemGestures, not the mandatory ones). Its touch down reaches the
+        // app, and taken as a touch outside the name field it would end the editing, so that the
+        // back that follows would close the folder (docs/spec.md 5.2: it only ends the editing).
+        // The bottom one is the overlay's only when it reaches the screen's bottom.
+        val gestures = insets.getInsets(WindowInsets.Type.systemGestures())
+        overlay.setSystemGestureInsets(
+            Insets.of(gestures.left, gestures.top, gestures.right, if (imeBottom > 0) 0 else gestures.bottom),
+        )
         // KeyboardInsetAnimationCallback animates from the old to this value.
         targetBarTranslation = -(imeBottom - navBottom).coerceAtLeast(0).toFloat()
         if (imeBottom > 0) keyboardShownTranslation = targetBarTranslation

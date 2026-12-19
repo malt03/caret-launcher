@@ -44,6 +44,8 @@ import androidx.annotation.WorkerThread;
 import com.android.launcher3.InvariantDeviceProfile;
 import com.android.launcher3.LauncherModel;
 import com.android.launcher3.Utilities;
+import com.android.launcher3.folder.FolderNameInfos;
+import com.android.launcher3.folder.FolderNameProvider;
 import com.android.launcher3.icons.CacheableShortcutCachingLogic;
 import com.android.launcher3.icons.CacheableShortcutInfo;
 import com.android.launcher3.icons.IconCache;
@@ -51,6 +53,7 @@ import com.android.launcher3.icons.cache.IconCacheUpdateHandler;
 import com.android.launcher3.icons.cache.LauncherActivityCachingLogic;
 import com.android.launcher3.logging.FileLog;
 import com.android.launcher3.model.data.AppInfo;
+import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.model.data.IconRequestInfo;
 import com.android.launcher3.model.data.ItemInfo;
 import com.android.launcher3.model.data.LauncherAppWidgetInfo;
@@ -71,6 +74,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CancellationException;
+
+import javax.inject.Provider;
 
 /**
  * Runnable for the thread that loads the contents of the launcher:
@@ -117,6 +122,7 @@ public class LoaderTask implements Runnable {
     private String mDbName;
 
     // CaretLauncher: what the app does in Launcher3's place.
+    private final Provider<FolderNameProvider> mFolderNameProviderFactory;
     private final Hooks mHooks;
 
     // CaretLauncher: no Dagger.
@@ -127,6 +133,7 @@ public class LoaderTask implements Runnable {
             IconCache iconCache,
             AllAppsList bgAllAppsList,
             BgDataModel bgModel,
+            Provider<FolderNameProvider> folderNameProviderFactory,
             @NonNull String callerName,
             @NonNull BaseLauncherBinder launcherBinder,
             Hooks hooks) {
@@ -136,6 +143,7 @@ public class LoaderTask implements Runnable {
         mModel = model;
         mBgAllAppsList = bgAllAppsList;
         mBgDataModel = bgModel;
+        mFolderNameProviderFactory = folderNameProviderFactory;
         mLauncherBinder = launcherBinder;
         mLauncherApps = mContext.getSystemService(LauncherApps.class);
         mUserCache = UserCache.INSTANCE.get(context);
@@ -223,7 +231,10 @@ public class LoaderTask implements Runnable {
         logASplit("step 3 loading all shortcuts complete");
         verifyNotStopped();
 
-        // CaretLauncher: no widgets model (fourth step) or folder names (fifth step).
+        // CaretLauncher: no widgets model (fourth step).
+
+        // fifth step
+        loadFolderNames();
 
         verifyNotStopped();
         updateHandler.finish();
@@ -482,7 +493,26 @@ public class LoaderTask implements Runnable {
         return allShortcuts;
     }
 
-    // CaretLauncher: no folder names (loadFolderNames) or widgets (isValidProvider).
+    private void loadFolderNames() {
+        FolderNameProvider provider = mFolderNameProviderFactory.get();
+        provider.load(mBgAllAppsList.data,
+                FolderNameProvider.getCollectionForSuggestions(mBgDataModel));
+
+        synchronized (mBgDataModel) {
+            mBgDataModel.itemsIdMap.stream()
+                    .filter(item ->
+                            item instanceof FolderInfo fi && fi.suggestedFolderNames == null)
+                    .forEach(info -> {
+                        FolderInfo fi = (FolderInfo) info;
+                        FolderNameInfos suggestionInfos = new FolderNameInfos();
+                        provider.getSuggestedFolderName(mContext, fi.getAppContents(),
+                                suggestionInfos);
+                        fi.suggestedFolderNames = suggestionInfos;
+                    });
+        }
+    }
+
+    // CaretLauncher: no widgets (isValidProvider).
 
     private static void logASplit(String label) {
         if (DEBUG) {
