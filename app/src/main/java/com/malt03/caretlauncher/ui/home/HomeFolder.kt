@@ -23,7 +23,6 @@ class HomeFolder(
     context: Context,
     activityContext: ActivityContext,
     launcherDelegate: LauncherDelegate,
-    private val iconSizePx: Int,
 ) : Folder(context, activityContext, launcherDelegate) {
 
     /**
@@ -78,10 +77,15 @@ class HomeFolder(
         FocusFinder.getInstance().findNextFocus(this, focused, direction)
 
     /**
-     * R.layout.folder_application: an icon, with its name unless the names are hidden, focusable
-     * like Launcher3's icons.
+     * R.layout.folder_application: an icon with its name (whether or not the home screen shows
+     * names) at the folder profile's size (BubbleTextView's DISPLAY_FOLDER), focusable like
+     * Launcher3's icons.
      */
-    override fun inflateIcon(): BubbleTextView = AppIconView(context, iconSizePx, BubbleTextView.DISPLAY_FOLDER).apply {
+    override fun inflateIcon(): BubbleTextView = AppIconView(
+        context,
+        mActivityContext.deviceProfile.folderProfile.childIconSizePx,
+        BubbleTextView.DISPLAY_FOLDER,
+    ).apply {
         isFocusable = true
         defaultFocusHighlightEnabled = false
     }

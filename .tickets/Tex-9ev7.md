@@ -47,3 +47,9 @@ tags: [launcher3, upstream, home]
 - [ ] 縮んだフォルダでも、タップ・ドラッグ・並べ替え・ページ送り・開閉のアニメーションが正しく動く
 - [ ] docs/spec.md が直っている
 
+
+## Notes
+
+**2026-12-19T14:26:18Z**
+
+フォルダの中の名前をホームのラベル設定によらず出すようにした（DeviceProfileBuilder の上書きを消し、上流どおり createFolderProfile のまま）。フォルダの中のアイコンの大きさを、上流の DISPLAY_FOLDER と同じく folderProfile.childIconSizePx から取るようにした。docs/spec.md 5.1・5.2 も直した。残り: キーボードの上に収まらないときの一律の縮小

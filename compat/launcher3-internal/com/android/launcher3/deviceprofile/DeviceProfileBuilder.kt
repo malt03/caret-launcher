@@ -342,19 +342,7 @@ class DeviceProfileBuilder(
                 workspaceProfile.edgeMarginPx,
                 workspaceProfile,
             )
-        val folderProfile =
-            createFolderProfile(res, workspaceProfile).let {
-                // CaretLauncher: the apps in a folder hide their names with the home screen's
-                // (docs/spec.md 5.1), in square cells as wide as the folder's.
-                if (!deviceProperties.deviceConfiguration.isWorkspaceItemsLabelHidden) it
-                else
-                    it.copy(
-                        childTextSizePx = 0,
-                        maxChildTextLineCount = 0,
-                        childDrawablePaddingPx = 0,
-                        cellHeightPx = it.cellWidthPx,
-                    )
-            }
+        val folderProfile = createFolderProfile(res, workspaceProfile)
         // CaretLauncher: no hotseat (createHotseatProfile).
         val dropTargetProfile = createDropTargetProfile(res, shouldApplyWidePortraitDimens)
         // CaretLauncher: no system UI profile (createSysuiProfile).
