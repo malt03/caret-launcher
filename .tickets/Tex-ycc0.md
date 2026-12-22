@@ -1,7 +1,7 @@
 ---
 id: Tex-ycc0
 status: open
-deps: [Tex-zlnr]
+deps: [Tex-zlnr, Tex-6l5b]
 links: []
 created: 2026-12-18T02:04:37Z
 type: task
@@ -27,3 +27,9 @@ tags: [launcher3, upstream, home]
 - [ ] 切り替えの前後で、検索欄の文字やホームのスクロール位置が保たれる
 - [ ] docs/launcher3-porting.md のグリッドの行（Activity を作り直す）が直っている
 
+
+## Notes
+
+**2026-12-22T09:18:29Z**
+
+Tex-6l5b に依存させた。画面ごとのプロファイルを InvariantDeviceProfile が持つようになるので、差し替えは上流の Launcher.initDeviceProfile と同じく idp.getDeviceProfile で選び直すだけになる。本文の「ホーム画面を作るときに1回だけ作り」は、その前の状態
