@@ -18,7 +18,6 @@ tags: [launcher3, upstream, home]
 
 - Launcher の互換クラスに onHandleConfigurationChanged の流れを上流から移す。rebindCallbacks は LauncherModel の互換クラスにもうある
 - CellLayout・Folder・全アプリ一覧・ドラッグなど、取り込んだ View の onDeviceProfileChanged を戻す。GridSpec から作るアプリ側の View（HomeScrollView など）も新しいプロファイルに追従させる
-- レスポンシブへの移行でデバイスプロファイルの作りが変わるので、その後にやる
 
 ## Acceptance Criteria
 
@@ -33,3 +32,7 @@ tags: [launcher3, upstream, home]
 **2026-12-22T09:18:29Z**
 
 Tex-6l5b に依存させた。画面ごとのプロファイルを InvariantDeviceProfile が持つようになるので、差し替えは上流の Launcher.initDeviceProfile と同じく idp.getDeviceProfile で選び直すだけになる。本文の「ホーム画面を作るときに1回だけ作り」は、その前の状態
+
+**2026-12-23T06:54:46Z**
+
+前提の Tex-zlnr と Tex-6l5b は済み、始められる。Tex-hs6f で入れた Workspace.updateWorkspaceWidgetsSizes は、Activity を作り直した後のバインド（HomeController.bindCompleteModel）で呼んでいる。差し替えに変えるときは、上流と同じく Workspace.setInsets から呼ぶ形に寄せられるか見る。行数が減ると配置が詰め直されるのは仕様（research/grid-rows-migration）で、このタスクでは変えない。
