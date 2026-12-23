@@ -24,7 +24,6 @@ package com.android.launcher3.widget.util
 
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
-import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY
 import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES
 import android.content.Context
 import android.graphics.Rect
@@ -82,15 +81,10 @@ constructor(
             }
             val sizeOptions = widgetSizeOptionsProvider.invoke()
             val widgetOptions = widgetManager.getAppWidgetOptions(widgetId)
-            if (
-                sizeOptions.isDifferentFrom(
-                    widgetOptions,
-                    { getWidgetSizeList() },
-                    { getBoolean(MONO_THEME_ENABLED) },
-                    { getBoolean(USE_DISABLED_PREVIEW_WHEN_MASKED) },
-                    { getInt(OPTION_APPWIDGET_HOST_CATEGORY) },
-                )
-            )
+            // CaretLauncher: only the sizes. The other options are the hotseat QSB widget's; the
+            // system sets the host category of every widget when it is bound, so comparing it with
+            // these options, which have none, would update the widget each time.
+            if (sizeOptions.isDifferentFrom(widgetOptions, { getWidgetSizeList() }))
                 widgetManager.updateAppWidgetOptions(widgetId, sizeOptions)
         }
     }
@@ -123,9 +117,6 @@ constructor(
     // CaretLauncher: no hotseat QSB widget (getHotseatQsbSizeOptions).
 
     companion object {
-        const val MONO_THEME_ENABLED = "monoThemeEnabled"
-        const val USE_DISABLED_PREVIEW_WHEN_MASKED = "useDisabledPreviewWhenMasked"
-
         fun Bundle.getWidgetSizeList() = getParcelableArrayList<SizeF>(OPTION_APPWIDGET_SIZES)
 
         private fun Bundle.isDifferentFrom(

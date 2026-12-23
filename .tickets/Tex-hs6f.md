@@ -1,6 +1,6 @@
 ---
 id: Tex-hs6f
-status: open
+status: closed
 deps: [Tex-6l5b]
 links: []
 created: 2026-12-22T09:18:29Z
@@ -27,9 +27,15 @@ Fold の内側の画面で、時計ウィジェットの円の左右が2〜3px �
 
 ## Acceptance Criteria
 
-- [ ] Fold の内側で、時計ウィジェットが切れない
-- [ ] Fold を開閉しても、どちらの画面でも切れない
-- [ ] 表示サイズを変えた後と、タブレットを回転した後も切れない
-- [ ] 伝えた大きさ（OPTION_APPWIDGET_SIZES）に、すべての画面の分が入っている
-- [ ] 大きさが変わらないときは、ウィジェットを更新しない
+- [x] Fold の内側で、時計ウィジェットが切れない
+- [x] Fold を開閉しても、どちらの画面でも切れない
+- [x] 表示サイズを変えた後と、タブレットを回転した後も切れない
+- [x] 伝えた大きさ（OPTION_APPWIDGET_SIZES）に、すべての画面の分が入っている
+- [x] 大きさが変わらないときは、ウィジェットを更新しない
 
+
+## Notes
+
+**2026-12-23T06:12:47Z**
+
+読み込み時（WorkspaceItemProcessor）と、アイテムを並べた後（Workspace.updateWorkspaceWidgetsSizes を HomeController.bindCompleteModel から）に伝え直すようにした。上流の WidgetSizeHandler は appWidgetCategory も比べるが、システムがどのウィジェットにも 1 を入れるので、大きさが同じでも毎回更新されていた。比較を大きさだけにした。確認: Fold（開く・閉じるを2往復）とタブレットの回転で時計は切れず、APPWIDGET_UPDATE_OPTIONS も増えない。伝えた大きさは Fold で5つ、タブレットで4つ。Fold の表示サイズの変更（390→370dpi）で新しい大きさが伝わり、左右は切れない。

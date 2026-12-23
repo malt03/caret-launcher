@@ -54,7 +54,6 @@ import com.android.launcher3.util.Themes
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
 import com.android.launcher3.util.PackageUserKey
-import com.android.launcher3.widget.util.WidgetSizeHandler.Companion.updateSizeRanges
 import com.malt03.caretlauncher.CaretLauncherApplication
 import com.malt03.caretlauncher.ui.GridSpec
 import com.malt03.caretlauncher.ui.LauncherRootLayout
@@ -198,6 +197,10 @@ class HomeController(
     private val modelCallbacks = object : BgDataModel.Callbacks {
         override fun bindCompleteModel(itemIdMap: WorkspaceData, isBindingSync: Boolean) {
             bindItems(itemIdMap.filter { it.container == LauncherSettings.Favorites.CONTAINER_DESKTOP })
+            // Workspace.setInsets, which upstream gets with the widgets on the page: a loaded model
+            // binds without loading again, for example after the activity is created for another
+            // display.
+            workspace.updateWorkspaceWidgetsSizes()
             isWorkspaceLoading = false
             // ModelCallbacks.finishBindingItems: the install queue may add its items.
             ItemInstallQueue.INSTANCE[context].resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)

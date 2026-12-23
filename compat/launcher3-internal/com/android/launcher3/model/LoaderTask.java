@@ -66,6 +66,7 @@ import com.android.launcher3.shortcuts.ShortcutRequest.QueryResult;
 import com.android.launcher3.util.IOUtils;
 import com.android.launcher3.util.IntSet;
 import com.android.launcher3.util.PackageUserKey;
+import com.android.launcher3.widget.util.WidgetSizeHandler;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -120,6 +121,7 @@ public class LoaderTask implements Runnable {
 
     private final Set<PackageUserKey> mPendingPackages = new HashSet<>();
     private String mDbName;
+    private final WidgetSizeHandler mWidgetSizeHandler;
 
     // CaretLauncher: what the app does in Launcher3's place.
     private final Provider<FolderNameProvider> mFolderNameProviderFactory;
@@ -136,6 +138,7 @@ public class LoaderTask implements Runnable {
             Provider<FolderNameProvider> folderNameProviderFactory,
             @NonNull String callerName,
             @NonNull BaseLauncherBinder launcherBinder,
+            WidgetSizeHandler widgetSizeHandler,
             Hooks hooks) {
         name = callerName;
         mContext = context;
@@ -149,6 +152,7 @@ public class LoaderTask implements Runnable {
         mUserCache = UserCache.INSTANCE.get(context);
         mIconCache = iconCache;
         mUserManagerState = mUserCache.getUserManagerState();
+        mWidgetSizeHandler = widgetSizeHandler;
         mHooks = hooks;
     }
 
@@ -317,7 +321,8 @@ public class LoaderTask implements Runnable {
                 itemProcessor = new WorkspaceItemProcessor(c, memoryLogger,
                         mUserManagerState, mLauncherApps, mPendingPackages,
                         mShortcutKeyToPinnedShortcuts, mContext, mIDP, mIconCache,
-                        isSdCardReady, mWorkspaceIconRequestInfos, unlockedUsers);
+                        isSdCardReady, mWorkspaceIconRequestInfos, unlockedUsers,
+                        mWidgetSizeHandler);
 
                 if (mStopped) {
                     Log.w(TAG, "loadWorkspaceImpl: Loader stopped, skipping item processing");

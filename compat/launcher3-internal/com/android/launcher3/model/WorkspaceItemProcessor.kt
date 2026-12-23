@@ -56,6 +56,7 @@ import com.android.launcher3.util.ApplicationInfoWrapper
 import com.android.launcher3.util.IntSparseArrayMap
 import com.android.launcher3.util.PackageUserKey
 import com.android.launcher3.widget.WidgetManagerHelper
+import com.android.launcher3.widget.util.WidgetSizeHandler
 
 /**
  * This items is used by LoaderTask to process items that have been loaded from the Launcher's DB.
@@ -85,8 +86,9 @@ class WorkspaceItemProcessor(
     private val isSdCardReady: Boolean,
     private val iconRequestInfos: MutableList<IconRequestInfo<WorkspaceItemInfo>>,
     private val unlockedUsers: LongSparseArray<Boolean>,
+    private val widgetSizeHandler: WidgetSizeHandler,
     // CaretLauncher: no safe mode, install sessions, widget inflater, package manager helper, deep
-    // shortcuts to cache, widget size handler, space finder, home screen files or automation.
+    // shortcuts to cache, space finder, home screen files or automation.
 ) {
 
     private val loadedItems = IntSparseArrayMap<ItemInfo>()
@@ -431,8 +433,8 @@ class WorkspaceItemProcessor(
             return
         }
         // CaretLauncher: no restored widgets (FLAG_DIRECT_CONFIG) or WidgetInflater; a widget whose
-        // provider is not found is deleted (WidgetInflater.TYPE_DELETE), and its size ranges are
-        // updated when its view is made.
+        // provider is not found is deleted (WidgetInflater.TYPE_DELETE), and any other is
+        // WidgetInflater.TYPE_REAL.
         val lapi = WidgetManagerHelper(context).getLauncherAppWidgetInfo(appWidgetInfo.appWidgetId, component)
         appWidgetInfo.contentDescription = lapi?.loadLabel(context.packageManager)
         if (lapi != null) {
@@ -452,6 +454,11 @@ class WorkspaceItemProcessor(
             )
             return
         }
+        widgetSizeHandler.updateSizeRangesAsync(
+            appWidgetInfo.appWidgetId,
+            appWidgetInfo.spanX,
+            appWidgetInfo.spanY,
+        )
         if (appWidgetInfo.spanX < lapi.minSpanX || appWidgetInfo.spanY < lapi.minSpanY) {
             FileLog.d(
                 TAG,

@@ -8,6 +8,7 @@ import com.android.launcher3.folder.FolderNameProvider
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherModel
+import com.android.launcher3.dagger.LauncherComponentProvider.appComponent
 import com.android.launcher3.graphics.GridCustomizationsProxy
 import com.android.launcher3.model.AllAppsList
 import com.android.launcher3.model.BgDataModel
@@ -92,7 +93,7 @@ class CaretLauncherApplication : Application() {
             { name, binder ->
                 LoaderTask(
                     this, LauncherAppState.getIDP(this), model, iconCache, allAppsList, bgDataModel,
-                    { FolderNameProvider() }, name, binder, hooks,
+                    { FolderNameProvider() }, name, binder, appComponent.widgetSizeHandler, hooks,
                 )
             },
             ModelDbController(this, database),
