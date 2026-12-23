@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.UserHandle
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -75,14 +74,8 @@ class SearchResults(
     private var autoFocusedResult: View? = null
 
     init {
-        // CaretLauncher: the cells are made like the A-Z list's (all_apps_icon.xml), in this list's
-        // text style.
-        adapter.setIconFactory { parent: ViewGroup ->
-            ResultIconView(parent.context, onSurface = inAllApps).apply {
-                // BaseAllAppsAdapter gives it the device profile's all apps cell height.
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
-        }
+        // CaretLauncher: over the wallpaper, the names are drawn as the home screen's.
+        if (!inAllApps) adapter.setIconLayout(R.layout.search_result_icon)
         appsList.setAdapter(adapter)
         view.adapter = adapter
         val focusedItemDecorator = FocusedItemDecorator(focusHelper)

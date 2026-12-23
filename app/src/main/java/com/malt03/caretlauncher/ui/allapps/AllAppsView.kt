@@ -6,7 +6,6 @@ import android.graphics.Point
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -21,7 +20,6 @@ import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.views.RecyclerViewFastScroller
 import com.android.launcher3.views.RecyclerViewFastScroller.FastScrollerLocation.ALL_APPS_SCROLLER
 import com.malt03.caretlauncher.R
-import com.malt03.caretlauncher.ui.search.ResultIconView
 
 /**
  * The all apps list (docs/spec.md 6.4): the main page of Launcher3's ActivityAllAppsContainerView
@@ -57,13 +55,6 @@ class AllAppsView(
         // ActivityAllAppsContainerView.onFinishInflate
         fastScroller.setPopupView(findViewById<TextView>(R.id.fast_scroller_popup))
 
-        // CaretLauncher: the cells are made like the search results' (all_apps_icon.xml).
-        adapter.setIconFactory { parent: ViewGroup ->
-            ResultIconView(parent.context, onSurface = true).apply {
-                // BaseAllAppsAdapter gives it the device profile's all apps cell height.
-                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
-        }
         // AdapterHolder: the adapter, its layout manager and the list.
         appsList.setAdapter(adapter)
         setup()

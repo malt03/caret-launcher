@@ -66,9 +66,6 @@ data class GridSpec(
     lateinit var deviceProfile: DeviceProfile
         private set
 
-    /** WorkspaceProfile.iconSizePx: the home items' icons. */
-    val iconSizePx: Int get() = workspace.iconSizePx
-
     /** WorkspaceProfile.isItemsLabelHidden. */
     val isItemsLabelHidden: Boolean get() = workspace.isItemsLabelHidden
 

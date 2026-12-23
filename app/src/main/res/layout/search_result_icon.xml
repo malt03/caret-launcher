@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An app in the search results over the wallpaper (docs/spec.md 2.5): the cell of Launcher3's
+     all_apps_icon.xml, with the name drawn as the home screen's (BaseIcon.Workspace), as the
+     results take the home screen's place. BaseAllAppsAdapter sets the height. -->
+<com.android.launcher3.views.DoubleShadowBubbleTextView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:launcher="http://schemas.android.com/apk/res-auto"
+    style="@style/BaseIcon.Workspace"
+    android:id="@+id/icon"
+    android:layout_height="wrap_content"
+    android:paddingLeft="@dimen/dynamic_grid_cell_padding_x"
+    android:paddingRight="@dimen/dynamic_grid_cell_padding_x"
+    android:fontFamily="variable-title-small"
+    launcher:iconDisplay="all_apps"
+    launcher:centerVertically="true" />

@@ -44,11 +44,13 @@ import android.text.TextUtils;
 import android.text.TextUtils.TruncateAt;
 import android.util.AttributeSet;
 import android.util.Property;
+import android.util.TypedValue;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewDebug;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.UiThread;
@@ -88,17 +90,15 @@ import java.util.Locale;
  * too aggressive.
  *
  * <p>Stand-in for Launcher3's BubbleTextView (android-17.0.0_r2), made from BubbleTextView.java
- * by deleting what CaretLauncher does not have (the device profile's sizes, the taskbar, two-line
- * labels, app title contrast tiles, archived, pending and automated icons, minimal popups, custom
- * touch handling and the long-press helper); changes are marked with "CaretLauncher:".
- *
- * <p>CaretLauncher: the home screen's icons (the app's AppIconView) have no label; the app says so
- * with getCellSpecMaxTextLineCount and applyLabel. The search results' icons and the long-press
- * menu's rows show their text.
+ * by deleting what CaretLauncher does not have (the taskbar, two-line labels, app title contrast
+ * tiles, archived, pending and automated icons, minimal popups, custom touch handling and the
+ * long-press helper); changes are marked with "CaretLauncher:".
  */
 public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         // CaretLauncher: no floating icon views, Poppable or custom touch delegates.
         DraggableView, Reorderable, IconViewController {
+
+    public static final String TAG = "BubbleTextView";
 
     public static final int DISPLAY_WORKSPACE = 0;
     public static final int DISPLAY_ALL_APPS = 1;
@@ -126,6 +126,8 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     };
 
     private final MultiTranslateDelegate mTranslateDelegate = new MultiTranslateDelegate(this);
+    private final ActivityContext mActivity;
+    private final DeviceProfile mDeviceProfile;
     private FastBitmapDrawable mIcon;
     private boolean mCenterVertically;
 
@@ -210,19 +212,43 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     public BubbleTextView(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
+        mActivity = ActivityContext.lookupContext(context);
 
         TypedArray a = context.obtainStyledAttributes(attrs,
                 R.styleable.BubbleTextView, defStyle, 0);
         mLayoutHorizontal = a.getBoolean(R.styleable.BubbleTextView_layoutHorizontal, false);
         mIsRtl = (getResources().getConfiguration().getLayoutDirection()
                 == View.LAYOUT_DIRECTION_RTL);
+        mDeviceProfile = mActivity.getDeviceProfile();
         mCenterVertically = a.getBoolean(R.styleable.BubbleTextView_centerVertically, false);
 
         mDisplay = a.getInteger(R.styleable.BubbleTextView_iconDisplay, DISPLAY_WORKSPACE);
-        // CaretLauncher: no device profile for the text size, the drawable padding and the
-        // default icon size; the views that draw an icon give its size (iconSizeOverride, or the
-        // constructor with the icon size).
-        final int defaultIconSize = 0;
+        final int defaultIconSize;
+        if (mDisplay == DISPLAY_WORKSPACE) {
+            setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    mDeviceProfile.getWorkspaceProfile().getIconTextSizePx());
+            setCompoundDrawablePadding(
+                    mDeviceProfile.getWorkspaceProfile().getIconDrawablePaddingPx());
+            defaultIconSize = mDeviceProfile.getWorkspaceProfile().getIconSizePx();
+            setCenterVertically(mDeviceProfile.getWorkspaceProfile().getIconCenterVertically());
+        // CaretLauncher: no prediction row or search result rows.
+        } else if (mDisplay == DISPLAY_ALL_APPS) {
+            setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    mDeviceProfile.getAllAppsProfile().getIconTextSizePx());
+            setCompoundDrawablePadding(
+                    mDeviceProfile.getAllAppsProfile().getIconDrawablePaddingPx());
+            defaultIconSize = mDeviceProfile.getAllAppsProfile().getIconSizePx();
+        } else if (mDisplay == DISPLAY_FOLDER) {
+            setTextSize(TypedValue.COMPLEX_UNIT_PX,
+                    mDeviceProfile.getFolderProfile().getChildTextSizePx());
+            setCompoundDrawablePadding(
+                    mDeviceProfile.getFolderProfile().getChildDrawablePaddingPx());
+            defaultIconSize = mDeviceProfile.getFolderProfile().getChildIconSizePx();
+        // CaretLauncher: no search result displays or taskbar.
+        } else {
+            // widget_selection or shortcut_popup
+            defaultIconSize = mDeviceProfile.getWorkspaceProfile().getIconSizePx();
+        }
 
 
         mIconSize = a.getDimensionPixelSize(R.styleable.BubbleTextView_iconSizeOverride,
@@ -240,20 +266,21 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         mDotParams.setOutlineColor(outlineColor);
 
         if (mDisplay == DISPLAY_ALL_APPS) {
-            // CaretLauncher: the view's icon size, which Launcher3 takes from the device profile.
-            mDotRenderer = new DotRenderer(mIconSize);
+            mDotRenderer = new DotRenderer(
+                    mActivity.getDeviceProfile().getAllAppsProfile().getIconSizePx()
+            );
 
             // Do not use normalized info, as we account for normalization in iconBounds
             mDotParams.shapeInfo = IconShapeInfo.DEFAULT;
         } else {
-            // CaretLauncher: the view's icon size, which Launcher3 takes from the device profile.
-            mDotRenderer = new DotRenderer(mIconSize);
+            mDotRenderer = new DotRenderer(
+                    mActivity.getDeviceProfile().getWorkspaceProfile().getIconSizePx()
+            );
             // CaretLauncher: ThemeManager gives the shape info itself (no IconState).
             mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
         }
 
-        // CaretLauncher: no mActivity field (getActivityAccessibilityDelegate).
-        setAccessibilityDelegate(getActivityAccessibilityDelegate(context));
+        setAccessibilityDelegate(mActivity.getAccessibilityDelegate());
         setContainerTextVisibility(mDisplay != DISPLAY_TASKBAR);
         updateEllipsizeBehavior();
     }
@@ -407,8 +434,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
      * @return The number of lines the that the cell spec associated with the BubbleTextView
      * declared it can support.
      */
-    // CaretLauncher: protected, so that a view without a label (the app's AppIconView) can say 0.
-    protected int getCellSpecMaxTextLineCount() {
+    private int getCellSpecMaxTextLineCount() {
         // CaretLauncher: enableScalabilityForDesktopExperience is disabled in the release config.
         return 1;
     }
@@ -464,11 +490,21 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         setPressed(false);
     }
 
+    protected void drawWithoutDot(Canvas canvas) {
+        super.onDraw(canvas);
+    }
+
     @Override
     public void onDraw(Canvas canvas) {
-        // CaretLauncher: no selection highlight (keyboard focus draws an outline) and no taskbar.
+        drawSelectedBackgroundIfNecessary(canvas);
+
         super.onDraw(canvas);
         drawDotIfNecessary(canvas);
+        drawRunningAppIndicatorIfNecessary(canvas);
+    }
+
+    protected void drawSelectedBackgroundIfNecessary(Canvas canvas) {
+        // CaretLauncher: no selection highlight (keyboard focus draws an outline).
     }
 
     /**
@@ -486,6 +522,15 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
             mDotRenderer.draw(canvas, mDotParams);
             canvas.translate(-scrollX, -scrollY);
         }
+    }
+
+    /** Draws a background behind the app title. */
+    public void drawAppContrastTile(Canvas canvas) {
+        // CaretLauncher: no app title contrast tiles (shouldDrawAppContrastTile).
+    }
+
+    protected void drawRunningAppIndicatorIfNecessary(Canvas canvas) {
+        // CaretLauncher: no taskbar.
     }
 
     @Override
@@ -563,6 +608,18 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         super.setTextColor(getModifiedColor());
     }
 
+    /**
+     * Uses a SpannableString to set text with a Drawable at the start of the TextView
+     * @param text text to use for TextView
+     * @param drawableId Drawable Resource to use for drawing image at start of text
+     */
+    @VisibleForTesting
+    public void setTextWithStartIcon(CharSequence text, @DrawableRes int drawableId) {
+        // CaretLauncher: no archived apps, so nothing calls this (DoubleShadowBubbleTextView
+        // overrides it).
+        setText(text);
+    }
+
     @Override
     public void setTextColor(ColorStateList colors) {
         // CaretLauncher: no app title contrast tiles.
@@ -575,6 +632,12 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
         } else {
             super.setTextColor(getModifiedColor());
         }
+    }
+
+    /** Whether the app title has a contrast tile behind it. */
+    public boolean shouldDrawAppContrastTile() {
+        // CaretLauncher: no app title contrast tiles.
+        return false;
     }
 
     @Override
@@ -598,8 +661,7 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
     public void applyDotState(ItemInfo itemInfo, boolean animate) {
         if (mIcon != null) {
             boolean wasDotted = mDotInfo != null;
-            // CaretLauncher: no mActivity field; the ActivityContext is looked up here.
-            mDotInfo = ActivityContext.lookupContext(getContext()).getDotInfoForItem(itemInfo);
+            mDotInfo = mActivity.getDotInfoForItem(itemInfo);
             boolean isDotted = mDotInfo != null;
             float newDotScale = isDotted ? 1f : 0;
             if (wasDotted || isDotted) {
@@ -821,57 +883,5 @@ public class BubbleTextView extends TextView implements ItemInfoUpdateReceiver,
 
     public boolean canShowLongPressPopup() {
         return getTag() instanceof ItemInfo && ShortcutUtil.supportsShortcuts((ItemInfo) getTag());
-    }
-
-    // CaretLauncher: members CaretLauncher adds.
-
-    /**
-     * The accessibility delegate of the view's ActivityContext (mActivity in Launcher3), or none
-     * for a view made outside a launcher context.
-     */
-    private static AccessibilityDelegate getActivityAccessibilityDelegate(Context context) {
-        ActivityContext activity = ActivityContext.lookupContextNoThrow(context);
-        return activity != null ? activity.getAccessibilityDelegate() : null;
-    }
-
-    /**
-     * The iconDisplay of the long-press menu's rows (shortcut_popup in the BubbleTextView
-     * attributes), which Launcher3 has no constant for.
-     */
-    public static final int DISPLAY_SHORTCUT_POPUP = 4;
-
-    /**
-     * For views created in code, which give their icon size; Launcher3 takes it from the device
-     * profile.
-     */
-    public BubbleTextView(Context context, int iconSize) {
-        this(context, iconSize, DISPLAY_WORKSPACE);
-    }
-
-    /**
-     * Also the display (iconDisplay in Launcher3's layouts). Sets up the view as the constructor
-     * with attributes does, with the given icon size and display and no layout attributes.
-     */
-    public BubbleTextView(Context context, int iconSize, int display) {
-        super(context, null, 0);
-        mIsRtl = (getResources().getConfiguration().getLayoutDirection()
-                == View.LAYOUT_DIRECTION_RTL);
-        mDisplay = display;
-        mIconSize = iconSize;
-
-        int outlineColor = ThemeManager.INSTANCE.get(context).isIconThemeEnabled()
-                && shouldUseTheme()
-                ? context.getColor(R.color.notification_dot_outline_themed) : Color.WHITE;
-        mDotParams = new DotRenderer.DrawParams();
-        mDotParams.setDotColor(Themes.getAttrColor(context, R.attr.notificationDotColor));
-        mDotParams.setOutlineColor(outlineColor);
-        mDotRenderer = new DotRenderer(mIconSize);
-        if (mDisplay == DISPLAY_ALL_APPS) {
-            // Do not use normalized info, as we account for normalization in iconBounds
-            mDotParams.shapeInfo = IconShapeInfo.DEFAULT;
-        } else {
-            mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
-        }
-        setAccessibilityDelegate(getActivityAccessibilityDelegate(context));
     }
 }

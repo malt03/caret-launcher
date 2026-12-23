@@ -26,12 +26,12 @@ import android.view.View.OnFocusChangeListener;
 import android.view.View.OnLongClickListener;
 import android.view.ViewGroup;
 
-import java.util.function.Function;
-
+import androidx.annotation.LayoutRes;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.launcher3.BubbleTextView;
+import com.android.launcher3.R;
 import com.android.launcher3.allapps.search.SearchAdapterProvider;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.views.ActivityContext;
@@ -158,7 +158,8 @@ public abstract class BaseAllAppsAdapter
     protected final OnClickListener mOnIconClickListener;
     protected final OnLongClickListener mOnIconLongClickListener;
     // CaretLauncher: no custom accessibility actions.
-    private Function<ViewGroup, BubbleTextView> mIconFactory;
+    // CaretLauncher: the search results over the wallpaper have a layout of their own.
+    private int mIconLayout = R.layout.all_apps_icon;
     protected OnFocusChangeListener mIconFocusListener;
 
     public BaseAllAppsAdapter(ActivityContext activityContext, LayoutInflater inflater,
@@ -193,9 +194,9 @@ public abstract class BaseAllAppsAdapter
         return isViewType(viewType, VIEW_TYPE_MASK_PRIVATE_SPACE_SYS_APPS_DIVIDER);
     }
 
-    /** CaretLauncher: makes the views of the icons (all_apps_icon.xml in Launcher3). */
-    public void setIconFactory(Function<ViewGroup, BubbleTextView> iconFactory) {
-        mIconFactory = iconFactory;
+    /** CaretLauncher: the layout of the icons, instead of all_apps_icon.xml. */
+    public void setIconLayout(@LayoutRes int iconLayout) {
+        mIconLayout = iconLayout;
     }
 
     public void setIconFocusListener(OnFocusChangeListener focusListener) {
@@ -248,9 +249,9 @@ public abstract class BaseAllAppsAdapter
     }
 
     private BubbleTextView getIconOnCreateSetup(ViewGroup parent) {
-        // CaretLauncher: the app makes the icon (all_apps_icon.xml), with one line of text; the long
-        // press timeout is the default one.
-        BubbleTextView icon = mIconFactory.apply(parent);
+        // CaretLauncher: one line of text; the long press timeout is the default one.
+        BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
+                mIconLayout, parent, false);
         icon.setOnFocusChangeListener(mIconFocusListener);
         icon.setOnClickListener(mOnIconClickListener);
         icon.setOnLongClickListener(mOnIconLongClickListener);

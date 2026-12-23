@@ -36,6 +36,7 @@ import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.dragndrop.DragController
 import com.android.launcher3.dragndrop.DragOptions
 import com.android.launcher3.folder.Folder
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.folder.LauncherDelegate
 import com.android.launcher3.graphics.DragPreviewProvider
 import com.android.launcher3.model.BgDataModel
@@ -252,7 +253,7 @@ class HomeController(
         }
 
         override fun replaceFolderWithFinalItem(folder: Folder): Boolean =
-            replaceFolderWithFinalItem(folder.folderIcon as FolderIconView)
+            replaceFolderWithFinalItem(folder.folderIcon)
     }
 
     init {
@@ -464,14 +465,14 @@ class HomeController(
     }
 
     /** Launcher.addFolder: an empty folder at the cell, written to the model and added to the page. */
-    internal fun addFolder(container: Int, screenId: Int, cellX: Int, cellY: Int): FolderIconView {
+    internal fun addFolder(container: Int, screenId: Int, cellX: Int, cellY: Int): FolderIcon {
         val folderInfo = FolderInfo()
 
         // Update the model
         modelWriter.addItemToDatabase(folderInfo, container, screenId, cellX, cellY)
 
         // Create the view
-        val newFolder = itemInflater.inflateItem(folderInfo) as FolderIconView
+        val newFolder = itemInflater.inflateItem(folderInfo) as FolderIcon
         workspace.addInScreen(newFolder, folderInfo)
         // Force measure the new folder icon
         val parent = workspace.getParentCellLayoutForView(newFolder)
@@ -613,7 +614,7 @@ class HomeController(
      * CaretLauncher: the new icon does not take the focus (the search field keeps it, docs/spec.md
      * 1).
      */
-    private fun replaceFolderWithFinalItem(folderView: FolderIconView): Boolean {
+    private fun replaceFolderWithFinalItem(folderView: FolderIcon): Boolean {
         // CaretLauncher: the folder may report again after it was already replaced, or after the
         // model dropped it and its view left the home screen (Tex-a8os).
         if (folderView.parent == null) return true

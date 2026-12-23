@@ -123,8 +123,7 @@ import java.util.stream.Stream;
  * and across pages (a drag held near the left or right edge scrolls to the next page) and dropped
  * back in, and an item held over its icon opens it and can be dropped in at a position.
  * CaretLauncher: the class is abstract; the
- * app makes it ({@link #Folder(Context, ActivityContext, LauncherDelegate)}) and its item views
- * ({@link #inflateIcon}).
+ * app makes it ({@link #Folder(Context, ActivityContext, LauncherDelegate)}).
  */
 // CaretLauncher: no custom touch handling (CustomTouchDelegate).
 public abstract class Folder extends AbstractFloatingView implements ClipPathView, DragSource,
@@ -1895,9 +1894,6 @@ public abstract class Folder extends AbstractFloatingView implements ClipPathVie
         setScaleY(mFitScale);
         requestLayout();
     }
-
-    /** The folder's item view (R.layout.folder_application in Launcher3), which the app makes. */
-    protected abstract BubbleTextView inflateIcon();
 
     /**
      * Binds this folder to its icon, which Launcher3's FolderIcon.inflateIcon does; here the app

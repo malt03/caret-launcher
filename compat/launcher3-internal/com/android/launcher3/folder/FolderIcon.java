@@ -21,6 +21,7 @@
 package com.android.launcher3.folder;
 
 import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.ICON_OVERLAP_FACTOR;
+import static com.android.launcher3.folder.PreviewItemManager.INITIAL_ITEM_ANIMATION_DURATION;
 import static com.android.launcher3.folder.ClippedFolderIconLayoutRule.MAX_NUM_ITEMS_IN_PREVIEW;
 import static com.android.launcher3.folder.FolderGridOrganizer.createFolderGridOrganizer;
 import static com.android.launcher3.model.data.FolderInfo.willAcceptItemType;
@@ -34,10 +35,12 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
+import android.util.AttributeSet;
 import android.util.Property;
-import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewDebug;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
@@ -88,13 +91,10 @@ import java.util.function.Predicate;
  * <p>Stand-in for Launcher3's FolderIcon (android-17.0.0_r2), made from FolderIcon.java by
  * deleting what CaretLauncher does not use (the folder name suggestions, touch handling, floating
  * icons, leave-behinds, accessibility titles); changes are marked with "CaretLauncher:".
- * CaretLauncher's folder icon view extends this and gives it the name view, which
- * folder_icon.xml inflates in Launcher3. As in Launcher3, a {@link Folder} is bound to the icon
- * ({@link Folder#bindToIcon}).
+ * As in Launcher3, a {@link Folder} is bound to the icon ({@link Folder#bindToIcon}).
  */
-// CaretLauncher: the app's folder icon view extends this; no floating icons or custom touch
-// handling.
-public abstract class FolderIcon extends FrameLayout implements DraggableView, Reorderable,
+// CaretLauncher: no floating icons or custom touch handling.
+public class FolderIcon extends FrameLayout implements DraggableView, Reorderable,
         Poppable, IconViewController {
 
     private final MultiTranslateDelegate mTranslateDelegate = new MultiTranslateDelegate(this);
@@ -151,13 +151,14 @@ public abstract class FolderIcon extends FrameLayout implements DraggableView, R
     };
 
 
-    // CaretLauncher: FolderIcon(Context, AttributeSet) and inflateIcon in one, since the app's view
-    // extends this instead of being inflated; the app gives the name view (folder_icon_name). The
-    // app sets the click listener; there is no custom actions listener.
-    public FolderIcon(Context context, ActivityContext activity, FolderInfo folderInfo,
-            BubbleTextView folderName) {
-        super(context);
+    public FolderIcon(Context context) {
+        this(context, null);
+    }
 
+    public FolderIcon(Context context, AttributeSet attrs) {
+        super(context, attrs);
+
+        // CaretLauncher: no custom touch handling or long-press helper.
         mPreviewLayoutRule = new ClippedFolderIconLayoutRule();
         mPreviewItemManager = new PreviewItemManager(this);
 
@@ -171,37 +172,58 @@ public abstract class FolderIcon extends FrameLayout implements DraggableView, R
         mDotParams.setOutlineColor(outlineColor);
         // CaretLauncher: the ThemeManager stand-in gives the shape info itself (no IconState).
         mDotParams.shapeInfo = ThemeManager.INSTANCE.get(context).getIconShapeInfo();
+    }
 
-        // CaretLauncher: from inflateIcon, and folder_icon.xml's name view (top, match_parent, not
-        // focusable).
+    // CaretLauncher: no inflateFolderAndIcon; the app makes the folder and binds it to the icon
+    // (Folder.bindToIcon).
+
+    /**
+     * Builds a FolderIcon to be added to the activity.
+     * This method doesn't add any listeners to the FolderInfo, and hence any changes to the info
+     * will not be reflected in the folder.
+     */
+    // CaretLauncher: the group is not null (there is no ActivityContext.getLayoutInflater).
+    public static FolderIcon inflateIcon(int resId, ActivityContext activity,
+            @NonNull ViewGroup group, FolderInfo folderInfo) {
+        @SuppressWarnings("all") // suppress dead code warning
+        final boolean error = INITIAL_ITEM_ANIMATION_DURATION >= DROP_IN_ANIMATION_DURATION;
+        if (error) {
+            throw new IllegalStateException("DROP_IN_ANIMATION_DURATION must be greater than " +
+                    "INITIAL_ITEM_ANIMATION_DURATION, as sequencing of adding first two items " +
+                    "is dependent on this");
+        }
+
         DeviceProfile grid = activity.getDeviceProfile();
+        LayoutInflater inflater = LayoutInflater.from(group.getContext());
+        FolderIcon icon = (FolderIcon) inflater.inflate(resId, group, false);
 
-        setClipToPadding(false);
-        mFolderName = folderName;
-        mFolderName.setFocusable(false);
-        mFolderName.applyLabel(folderInfo.title);
-        mFolderName.setCompoundDrawablePadding(0);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.TOP);
+        icon.setClipToPadding(false);
+        icon.mFolderName = icon.findViewById(R.id.folder_icon_name);
+        icon.mFolderName.applyLabel(folderInfo.title);
+        icon.mFolderName.setCompoundDrawablePadding(0);
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) icon.mFolderName.getLayoutParams();
         lp.topMargin = grid.getWorkspaceProfile().getIconSizePx()
                 + grid.getWorkspaceProfile().getIconDrawablePaddingPx();
-        addView(mFolderName, lp);
 
-        setTag(folderInfo);
-        mInfo = folderInfo;
-        mActivity = activity;
-        mDotRenderer = new DotRenderer(
+        icon.setTag(folderInfo);
+        icon.setOnClickListener(activity.getItemOnClickListener());
+        // CaretLauncher: no custom actions listener.
+        icon.mInfo = folderInfo;
+        icon.mActivity = activity;
+        icon.mDotRenderer = new DotRenderer(
                 grid.getWorkspaceProfile().getIconSizePx()
         );
 
-        updateDotInfo();
-        setContentDescription(getAccessiblityTitle(folderInfo.title));
+        icon.updateDotInfo();
+        icon.setContentDescription(icon.getAccessiblityTitle(folderInfo.title));
 
-        setAccessibilityDelegate(activity.getAccessibilityDelegate());
+        icon.setAccessibilityDelegate(activity.getAccessibilityDelegate());
 
-        mPreviewVerifier = createFolderGridOrganizer(activity.getDeviceProfile());
-        mPreviewVerifier.setFolderInfo(folderInfo);
-        updatePreviewItems(false);
+        icon.mPreviewVerifier = createFolderGridOrganizer(activity.getDeviceProfile());
+        icon.mPreviewVerifier.setFolderInfo(folderInfo);
+        icon.updatePreviewItems(false);
+
+        return icon;
     }
 
     public void animateBgShadowAndStroke() {

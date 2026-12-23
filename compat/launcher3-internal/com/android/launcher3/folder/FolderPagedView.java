@@ -255,10 +255,10 @@ public class FolderPagedView extends PagedView<View> implements ClipPathView {
         }
 
         final View icon;
-        // CaretLauncher: no app pairs, and no view cache: the folder makes its icon views
-        // (R.layout.folder_application).
+        // CaretLauncher: no app pairs, and no view cache.
         {
-            icon = mFolder.inflateIcon();
+            icon = LayoutInflater.from(getContext())
+                    .inflate(R.layout.folder_application, null);
             ((BubbleTextView) icon).applyFromWorkspaceItem((WorkspaceItemInfo) item);
         }
 

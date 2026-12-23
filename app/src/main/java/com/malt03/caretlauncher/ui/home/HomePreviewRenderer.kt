@@ -3,6 +3,7 @@ package com.malt03.caretlauncher.ui.home
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.util.AttributeSet
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
@@ -12,17 +13,18 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
+import com.android.launcher3.BubbleTextView
 import com.android.launcher3.CellLayout
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherModel
 import com.android.launcher3.LauncherSettings
-import com.android.launcher3.ShortcutAndWidgetContainer
 import com.android.launcher3.Workspace
 import com.android.launcher3.WorkspaceLayoutManager
 import com.android.launcher3.celllayout.CellPosMapper
 import com.android.launcher3.dot.DotInfo
 import com.android.launcher3.dragndrop.SimpleDragLayer
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.model.BgDataModel
 import com.android.launcher3.model.ItemInstallQueue
 import com.android.launcher3.model.data.FolderInfo
@@ -223,8 +225,11 @@ internal class HomePreviewRenderer(
      */
     private fun inflateItem(item: ItemInfo): View? = when {
         item is WorkspaceItemInfo && (item.isApp || item.isDeepShortcut) ->
-            AppIconView(this, gridSpec.iconSizePx).apply { applyFromWorkspaceItem(item) }
-        item is FolderInfo -> FolderIconView(this, this, item)
+            (LayoutInflater.from(cellLayout.context)
+                .inflate(com.android.launcher3.R.layout.app_icon, cellLayout, false) as BubbleTextView)
+                .apply { applyFromWorkspaceItem(item) }
+        item is FolderInfo ->
+            FolderIcon.inflateIcon(com.android.launcher3.R.layout.folder_icon, this, cellLayout, item)
         item is LauncherAppWidgetInfo -> {
             AppWidgetManager.getInstance(this).getAppWidgetInfo(item.appWidgetId)?.let { providerInfo ->
                 item.updateWidgetFeatures(LauncherAppWidgetProviderInfo.fromProviderInfo(this, providerInfo))

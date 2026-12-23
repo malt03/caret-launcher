@@ -6,7 +6,6 @@ import android.graphics.Rect
 import android.view.FocusFinder
 import android.view.View
 import android.view.ViewTreeObserver
-import com.android.launcher3.BubbleTextView
 import com.android.launcher3.folder.Folder
 import com.android.launcher3.folder.LauncherDelegate
 import com.android.launcher3.views.ActivityContext
@@ -15,7 +14,7 @@ import com.android.launcher3.views.ActivityContext
  * The folder of a folder icon on the home screen (docs/spec.md 5.2): the apps and shortcuts inside.
  * Launcher3's Folder (the stand-in) opens, closes, pages, drags, reorders and takes
  * drops with the copied code and its expressive folder animation; this class gives it
- * CaretLauncher's look, its item views, its focus rules and places it again as the keyboard comes
+ * CaretLauncher's look, its focus rules and places it again as the keyboard comes
  * back.
  */
 @SuppressLint("ViewConstructor")
@@ -92,18 +91,4 @@ class HomeFolder(
      */
     override fun focusSearch(focused: View?, direction: Int): View? =
         FocusFinder.getInstance().findNextFocus(this, focused, direction)
-
-    /**
-     * R.layout.folder_application: an icon with its name (whether or not the home screen shows
-     * names) at the folder profile's size (BubbleTextView's DISPLAY_FOLDER), focusable like
-     * Launcher3's icons.
-     */
-    override fun inflateIcon(): BubbleTextView = AppIconView(
-        context,
-        mActivityContext.deviceProfile.folderProfile.childIconSizePx,
-        BubbleTextView.DISPLAY_FOLDER,
-    ).apply {
-        isFocusable = true
-        defaultFocusHighlightEnabled = false
-    }
 }

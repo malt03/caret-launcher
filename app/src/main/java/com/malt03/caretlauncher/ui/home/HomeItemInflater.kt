@@ -2,13 +2,15 @@ package com.malt03.caretlauncher.ui.home
 
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
+import android.view.LayoutInflater
 import android.view.View
+import com.android.launcher3.BubbleTextView
 import com.android.launcher3.LauncherSettings.Favorites.DESKTOP_ICON_FLAG
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.WorkspaceItemInfo
 import com.android.launcher3.touch.ItemClickHandler
-import com.android.launcher3.widget.LauncherAppWidgetHostView
 import com.android.launcher3.widget.LauncherAppWidgetProviderInfo
 import com.android.launcher3.model.data.LauncherAppWidgetInfo
 import com.malt03.caretlauncher.data.isApp
@@ -40,7 +42,7 @@ internal class HomeItemInflater(private val home: HomeController) {
      * BubbleTextView.applyFromWorkspaceItem: the icon, now or once it is loaded, drawn disabled
      * when the item is.
      */
-    fun bindIcon(info: WorkspaceItemInfo, view: AppIconView) {
+    fun bindIcon(info: WorkspaceItemInfo, view: BubbleTextView) {
         view.applyFromWorkspaceItem(info)
         loadIcon(info) { view.applyFromWorkspaceItem(info) }
     }
@@ -75,23 +77,28 @@ internal class HomeItemInflater(private val home: HomeController) {
         hostView.onFocusChangeListener = scrollView.focusIndicatorHelper
     }
 
-    private fun createItemView(info: WorkspaceItemInfo): AppIconView =
-        AppIconView(context, home.gridSpec.iconSizePx).apply {
-            bindIcon(info, this)
-            // ItemInflater: the item's focus listener is Launcher.getFocusHandler.
-            setFocusableAsLauncher3Icon(scrollView.focusIndicatorHelper)
-            setOnClickListener(ItemClickHandler.INSTANCE)
-        }
+    /** ItemInflater.createShortcut */
+    private fun createItemView(info: WorkspaceItemInfo): BubbleTextView {
+        val parent = home.cellLayout
+        val favorite = LayoutInflater.from(parent.context)
+            .inflate(com.android.launcher3.R.layout.app_icon, parent, false) as BubbleTextView
+        bindIcon(info, favorite)
+        favorite.setOnClickListener(ItemClickHandler.INSTANCE)
+        // ItemInflater: the item's focus listener is Launcher.getFocusHandler.
+        favorite.onFocusChangeListener = scrollView.focusIndicatorHelper
+        return favorite
+    }
 
-    /** FolderIcon.inflateIcon */
-    private fun createFolderView(folderInfo: FolderInfo): FolderIconView =
-        FolderIconView(context, home.activityContext, folderInfo).apply {
+    /** FolderIcon.inflateFolderAndIcon */
+    private fun createFolderView(folderInfo: FolderInfo): FolderIcon =
+        FolderIcon.inflateIcon(
+            com.android.launcher3.R.layout.folder_icon, home.activityContext, home.cellLayout, folderInfo,
+        ).apply {
             HomeFolder(context, home.activityContext, home.launcherDelegate, home.host::onFolderNameEditingEnded)
                 .bindToIcon(this)
-            setFocusableAsLauncher3Icon(scrollView.focusIndicatorHelper)
-            for (item in contents) {
+            onFocusChangeListener = scrollView.focusIndicatorHelper
+            for (item in folderInfo.getAppContents()) {
                 loadIcon(item) { updatePreviewItems { it === item } }
             }
-            setOnClickListener(ItemClickHandler.INSTANCE)
         }
 }

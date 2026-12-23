@@ -186,6 +186,16 @@
         </attr>
         <attr name="centerVertically" format="boolean" />
     </declare-styleable>
+    <!-- views/ShadowInfo.kt, views/DoubleShadowBubbleTextView.java -->
+    <declare-styleable name="ShadowInfo">
+        <attr name="ambientShadowColor" format="color" />
+        <attr name="ambientShadowBlur" format="dimension" />
+        <attr name="keyShadowColor" format="color" />
+        <attr name="keyShadowBlur" format="dimension" />
+        <attr name="keyShadowOffsetX" format="dimension" />
+        <attr name="keyShadowOffsetY" format="dimension" />
+    </declare-styleable>
+    <dimen name="app_title_icon_shadow_inset">0.5dp</dimen>
     <declare-styleable name="InsettableFrameLayout_Layout">
         <attr name="layout_ignoreInsets" format="boolean" />
     </declare-styleable>
@@ -255,6 +265,30 @@
     <style name="BaseIcon" parent="BaseIconUnBounded">
         <item name="android:lines">1</item>
     </style>
+    <!-- The icons of the all apps list (layout/all_apps_icon.xml) and the home screen
+         (layout/app_icon.xml, layout/folder_icon.xml). -->
+    <style name="BaseIcon.AllApps" parent="BaseIcon">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:stateListAnimator">@animator/all_apps_fastscroll_icon_anim</item>
+        <item name="android:paddingLeft">@dimen/dynamic_grid_cell_padding_x</item>
+        <item name="android:paddingRight">@dimen/dynamic_grid_cell_padding_x</item>
+        <item name="android:textColor">@color/materialColorOnSurface</item>
+        <item name="android:fontFamily">variable-title-small</item>
+    </style>
+    <style name="BaseIcon.Workspace.Shadows" parent="BaseIcon">
+        <item name="android:textColor">?attr/workspaceTextColor</item>
+        <item name="android:shadowRadius">2.0</item>
+        <item name="android:shadowColor">?attr/workspaceShadowColor</item>
+        <item name="ambientShadowColor">?attr/workspaceAmbientShadowColor</item>
+        <item name="ambientShadowBlur">1.5dp</item>
+        <item name="keyShadowColor">?attr/workspaceKeyShadowColor</item>
+        <item name="keyShadowBlur">.5dp</item>
+        <item name="keyShadowOffsetX">.5dp</item>
+        <item name="keyShadowOffsetY">.5dp</item>
+    </style>
+    <style name="BaseIcon.Workspace" parent="BaseIcon.Workspace.Shadows">
+    </style>
     <style name="PopupItemIconOnly">
         <item name="android:colorControlHighlight">?attr/popupColorTertiary</item>
         <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
@@ -306,6 +340,8 @@
     <attr name="isWorkspaceDarkText" format="boolean" />
     <attr name="workspaceTextColor" format="color" />
     <attr name="workspaceShadowColor" format="color" />
+    <attr name="workspaceAmbientShadowColor" format="color" />
+    <attr name="workspaceKeyShadowColor" format="color" />
     <color name="workspace_text_color_dark">#FF000000</color>
     <!-- CaretLauncher: declared without a parent for R.style; the app's res/values/themes.xml
          defines them (Launcher3's styles.xml makes them LauncherTheme). -->
