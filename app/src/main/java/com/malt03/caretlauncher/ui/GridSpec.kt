@@ -76,9 +76,9 @@ data class GridSpec(
         /**
          * [itemsLabelHidden] is the preview's (the "Wallpaper & style" app's request); otherwise
          * the setting is read. The grid is set up on [idp]: the home screen passes the app's
-         * (LauncherAppState.getIDP), so that, as in Launcher3, the profile's IDP is the one the
-         * copied code reads (the widget sizes, WidgetSizeHandler); the preview and the checks for
-         * a changed grid use one of their own, which leaves the app's as it is.
+         * (LauncherAppState.getIDP), which, as in Launcher3, then holds the profiles of all the
+         * displays for the copied code (the widget sizes, WidgetSizeHandler); the preview and the
+         * checks for a changed grid use one of their own, which leaves the app's as it is.
          */
         fun from(
             context: Context,
@@ -94,28 +94,33 @@ data class GridSpec(
                 wmProxy,
                 perDisplayBoundsCache = wmProxy.estimateInternalDisplayBounds(windowContext),
             )
-            idp.initGrid(displayInfo, GridSizeMigration.getColumns(context), ::countRows)
-
-            // CaretLauncher: the window's width, and the height of the window it has without the
-            // split screen on this display in this orientation (realBounds, the maximum window), so
-            // that in the split screen the cells keep their full screen height and the page
-            // scrolls, as under the keyboard; Launcher3 fits the rows in the window. In full screen
-            // the two are the same.
-            val real = displayInfo.realBounds
-            val currentWidth = windowContext.getSystemService(WindowManager::class.java)
-                .currentWindowMetrics.bounds.width()
-            val windowBounds = WindowBounds(
-                Rect(0, 0, currentWidth, real.bounds.height()), Rect(real.insets), real.rotationHint,
-            )
             val labelsHidden = itemsLabelHidden
                 ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden
             val searchBarHeight = searchBarHeight(windowContext)
-            val deviceProfile = DeviceProfileBuilder(idp, displayInfo, wmProxy)
-                .setWindowBounds(windowBounds)
-                .setIsMultiDisplay(idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY)
-                .setIsWorkspaceItemsLabelHidden(labelsHidden)
-                .setHotseatBarSize(searchBarHeight + windowBounds.insets.bottom)
-                .build()
+            val homeGrid = HomeGrid(labelsHidden, searchBarHeight)
+            idp.initGrid(displayInfo, GridSizeMigration.getColumns(context), homeGrid)
+
+            val real = displayInfo.realBounds
+            val currentWidth = windowContext.getSystemService(WindowManager::class.java)
+                .currentWindowMetrics.bounds.width()
+            val deviceProfile = if (currentWidth == real.bounds.width() && homeGrid.isShownIn(displayInfo, real)) {
+                // InvariantDeviceProfile.getDeviceProfile
+                idp.getBestMatch(real.bounds.width().toFloat(), real.bounds.height().toFloat(), real.rotationHint)
+            } else {
+                // CaretLauncher: the split screen (Launcher3's multi-window profile). The window's
+                // width, and the height of the window it has without the split screen on this
+                // display in this orientation (realBounds, the maximum window), so that the cells
+                // keep their full screen height and the page scrolls, as under the keyboard;
+                // Launcher3 fits the rows in the window.
+                val windowBounds = WindowBounds(
+                    Rect(0, 0, currentWidth, real.bounds.height()), Rect(real.insets), real.rotationHint,
+                )
+                idp.newDPBuilder(displayInfo)
+                    .setWindowBounds(windowBounds)
+                    .setIsMultiDisplay(idp.deviceType == InvariantDeviceProfile.TYPE_MULTI_DISPLAY)
+                    .also { homeGrid.setUpBuilder(it, windowBounds) }
+                    .build()
+            }
             val workspace = deviceProfile.workspaceProfile
             val properties = deviceProfile.deviceProperties
             // The page is below the status bar and above the search field; the workspace's
@@ -199,15 +204,39 @@ data class GridSpec(
         /**
          * The window with the smallest available height of those the home screen is shown in
          * (docs/spec.md 5.1), as DisplayOption.determineGridSizeInDPs takes the smallest size over
-         * the displays' windows: a large screen in each rotation; a phone only upright, as
-         * RotationHelper keeps the home there (SCREEN_ORIENTATION_NOSENSOR). Upside down, a phone's
+         * the displays' windows. A phone's are only the upright one ([isShownIn]): upside down, its
          * cutout is at the bottom and its window is smaller (817dp, not 845dp, on a Pixel 10),
          * which would cost it a row it never shows. The rows depend on the height only, so the
          * half width of a panel on two panels does not matter here.
          */
         private fun smallestWindow(displayInfo: LauncherDisplayInfo): WindowBounds =
             displayInfo.supportedBounds
-                .filter { displayInfo.isLargeScreen(it) || it.rotationHint == Surface.ROTATION_0 }
+                .filter { isShownIn(displayInfo, it) }
                 .minBy { it.availableSize.y }
+
+        /**
+         * Whether the home screen is shown in the window (docs/spec.md 5.1): a large screen's in
+         * each rotation; a phone's only upright, as RotationHelper keeps the home there
+         * (SCREEN_ORIENTATION_NOSENSOR).
+         */
+        private fun isShownIn(displayInfo: LauncherDisplayInfo, bounds: WindowBounds): Boolean =
+            displayInfo.isLargeScreen(bounds) || bounds.rotationHint == Surface.ROTATION_0
+    }
+
+    /** What InvariantDeviceProfile.initGrid asks the app: the rows, the windows and the search field. */
+    private class HomeGrid(
+        private val labelsHidden: Boolean,
+        private val searchBarHeight: Int,
+    ) : InvariantDeviceProfile.HomeGrid {
+        override fun countRows(displayInfo: LauncherDisplayInfo, idp: InvariantDeviceProfile): Int =
+            GridSpec.countRows(displayInfo, idp)
+
+        override fun isShownIn(displayInfo: LauncherDisplayInfo, bounds: WindowBounds): Boolean =
+            GridSpec.isShownIn(displayInfo, bounds)
+
+        override fun setUpBuilder(builder: DeviceProfileBuilder, bounds: WindowBounds) {
+            builder.setIsWorkspaceItemsLabelHidden(labelsHidden)
+                .setHotseatBarSize(searchBarHeight + bounds.insets.bottom)
+        }
     }
 }

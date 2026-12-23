@@ -27,6 +27,7 @@ import static com.android.launcher3.testing.shared.ResourceUtils.INVALID_RESOURC
 
 import android.content.Context;
 import android.graphics.Point;
+import android.graphics.Rect;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 
@@ -37,6 +38,7 @@ import androidx.annotation.StyleRes;
 import androidx.annotation.XmlRes;
 
 import com.android.launcher3.dagger.LauncherAppComponent;
+import com.android.launcher3.deviceprofile.DeviceProfileBuilder;
 import com.android.launcher3.deviceprofile.parser.DisplayOption;
 import com.android.launcher3.deviceprofile.parser.DisplayOptionSpec;
 import com.android.launcher3.deviceprofile.parser.GridOption;
@@ -44,6 +46,7 @@ import com.android.launcher3.display.LauncherDisplayInfo;
 import com.android.launcher3.testing.shared.ResourceUtils;
 import com.android.launcher3.util.DaggerSingletonObject;
 import com.android.launcher3.util.WindowBounds;
+import com.android.launcher3.util.window.WindowManagerProxy;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -54,15 +57,14 @@ import java.util.List;
 /**
  * Stand-in for Launcher3's InvariantDeviceProfile (android-17.0.0_r2), made from
  * InvariantDeviceProfile.java by deleting Dagger, the preferences (the grid name, the fixed
- * landscape mode, the two line all apps labels), the change listeners, the partner overrides and
- * the device profiles of the supported bounds; changes are marked with "CaretLauncher:". The app
- * works its grid out with {@link #initGrid} (GridSpec) and sets the home screen's one profile
- * ({@link #setDeviceProfile}).
+ * landscape mode, the two line all apps labels), the change listeners and the partner overrides;
+ * changes are marked with "CaretLauncher:". The app works its grid out with {@link #initGrid}
+ * (GridSpec).
  */
 public class InvariantDeviceProfile {
 
     public static final String TAG = "IDP";
-    // CaretLauncher: the Dagger singleton is the app's one profile (LauncherAppState.getIDP,
+    // CaretLauncher: the Dagger singleton is the app's one IDP (LauncherAppState.getIDP,
     // through LauncherAppModule.provideIDP).
     public static final DaggerSingletonObject<InvariantDeviceProfile> INSTANCE =
             new DaggerSingletonObject<>(LauncherAppComponent::getIDP);
@@ -171,7 +173,7 @@ public class InvariantDeviceProfile {
      * are in (DeviceGridState) from the app, and no grid name (GRID_NAME), fixed landscape mode or
      * logs.
      */
-    public void initGrid(LauncherDisplayInfo displayInfo, int gridColumns, RowCounter rowCounter) {
+    public void initGrid(LauncherDisplayInfo displayInfo, int gridColumns, HomeGrid homeGrid) {
         DisplayOption displayOption = parseWeightedPredefinedDisplayOption(
                 displayInfo,
                 /* gridName= */ null,
@@ -180,20 +182,20 @@ public class InvariantDeviceProfile {
                 gridColumns
         );
 
-        initGridForDisplayOption(displayInfo, displayOption, rowCounter);
+        initGridForDisplayOption(displayInfo, displayOption, homeGrid);
     }
 
     // CaretLauncher: no backup and restore (reset).
 
     private void initGridForDisplayOption(
-            LauncherDisplayInfo displayInfo, DisplayOption displayOption, RowCounter rowCounter) {
+            LauncherDisplayInfo displayInfo, DisplayOption displayOption, HomeGrid homeGrid) {
         Context context = displayInfo.context;
         // CaretLauncher: no ENABLE_TWOLINE_ALLAPPS_TOGGLE preference (enableTwoLinesInAllApps).
         mLocale = context.getResources().getConfiguration().locale.toString();
 
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         GridOption closestProfile = displayOption.grid;
-        // CaretLauncher: the rows are counted by the app (rowCounter, below), once the display
+        // CaretLauncher: the rows are counted by the app (homeGrid, below), once the display
         // option's specs are known.
         numColumns = closestProfile.numColumns;
         numSearchContainerColumns = closestProfile.numSearchContainerColumns;
@@ -214,7 +216,7 @@ public class InvariantDeviceProfile {
         // CaretLauncher: as many rows as fit at the home screen's row pitch in the smallest window
         // of the displays, in place of the display option's (closestProfile.numRows).
         this.deviceType = displayInfo.getDeviceType();
-        numRows = rowCounter.countRows(displayInfo, this);
+        numRows = homeGrid.countRows(displayInfo, this);
 
         numAllAppsRowsForCellHeightCalculation =
                 closestProfile.numAllAppsRowsForCellHeightCalculation;
@@ -250,10 +252,19 @@ public class InvariantDeviceProfile {
 
         // CaretLauncher: no partner overrides (applyPartnerDeviceProfileOverrides).
 
-        // CaretLauncher: no device profiles of the supported bounds; the home screen sets its one
-        // profile (setDeviceProfile).
+        final List<DeviceProfile> localSupportedProfiles = new ArrayList<>();
         defaultWallpaperSize = new Point(displayInfo.currentSize);
         for (WindowBounds bounds : displayInfo.supportedBounds) {
+            // CaretLauncher: only the windows the home screen is shown in, which a phone's
+            // landscape is not. The grid's rows are counted for these; in a lower window they give
+            // cells no widget is ever shown in, and WidgetSizeHandler would tell the widgets those.
+            if (homeGrid.isShownIn(displayInfo, bounds)) {
+                DeviceProfileBuilder builder = newDPBuilder(displayInfo)
+                        .setIsMultiDisplay(deviceType == TYPE_MULTI_DISPLAY)
+                        .setWindowBounds(bounds);
+                homeGrid.setUpBuilder(builder, bounds);
+                localSupportedProfiles.add(builder.build());
+            }
 
             // Wallpaper size should be the maximum of the all possible sizes Launcher expects
             int displayWidth = bounds.bounds.width();
@@ -270,10 +281,16 @@ public class InvariantDeviceProfile {
             defaultWallpaperSize.x =
                     Math.max(defaultWallpaperSize.x, Math.round(parallaxFactor * displayWidth));
         }
+        supportedProfiles = Collections.unmodifiableList(localSupportedProfiles);
     }
 
-    // CaretLauncher: no DeviceProfile.Builder (newDPBuilder), change listeners
-    // (add/removeOnChangeListener, setCurrentGrid, toModelState, onConfigChanged).
+    // CaretLauncher: public, for the split screen's profile (GridSpec).
+    public DeviceProfileBuilder newDPBuilder(LauncherDisplayInfo info) {
+        return new DeviceProfileBuilder(this, info, WindowManagerProxy.INSTANCE);
+    }
+
+    // CaretLauncher: no change listeners (add/removeOnChangeListener, setCurrentGrid, toModelState,
+    // onConfigChanged).
 
     /**
      * @return all the grid options that can be shown on the device
@@ -313,8 +330,37 @@ public class InvariantDeviceProfile {
 
     // CaretLauncher: no partner overrides (applyPartnerDeviceProfileOverrides).
 
-    // CaretLauncher: no secondary displays (createDeviceProfileForSecondaryDisplay), and one
-    // device profile (getDeviceProfile and getBestMatch are at the end).
+    // CaretLauncher: no secondary displays (createDeviceProfileForSecondaryDisplay).
+
+    public DeviceProfile getDeviceProfile(Context context) {
+        // CaretLauncher: the grid is not inited in the constructor.
+        if (supportedProfiles.isEmpty() && sGridInitializer != null) {
+            sGridInitializer.initGrid(context, this);
+        }
+        Rect bounds = WindowManagerProxy.INSTANCE.getCurrentBounds(context);
+        int rotation = WindowManagerProxy.INSTANCE.getRotation(context);
+        return getBestMatch(bounds.width(), bounds.height(), rotation);
+    }
+
+    /**
+     * Returns the device profile matching the provided screen configuration
+     */
+    public DeviceProfile getBestMatch(float screenWidth, float screenHeight, int rotation) {
+        DeviceProfile bestMatch = supportedProfiles.get(0);
+        float minDiff = Float.MAX_VALUE;
+
+        for (DeviceProfile profile : supportedProfiles) {
+            float diff = Math.abs(profile.getDeviceProperties().getWidthPx() - screenWidth)
+                    + Math.abs(profile.getDeviceProperties().getHeightPx() - screenHeight);
+            if (diff < minDiff) {
+                minDiff = diff;
+                bestMatch = profile;
+            } else if (diff == minDiff && profile.getDeviceProperties().getRotationHint() == rotation) {
+                bestMatch = profile;
+            }
+        }
+        return bestMatch;
+    }
 
     /**
      * As a ratio of screen height, the total distance we want the parallax effect to span
@@ -359,32 +405,6 @@ public class InvariantDeviceProfile {
 
     // ---- CaretLauncher ----
 
-    private DeviceProfile mDeviceProfile;
-
-    /**
-     * CaretLauncher: getDeviceProfile with the home screen's one profile, or until the home screen
-     * sets it (the widget picker can be made again before the home screen, after the process
-     * ended), the profile the app's {@link GridInitializer} works out from the device.
-     */
-    public DeviceProfile getDeviceProfile(Context context) {
-        if (mDeviceProfile == null && sGridInitializer != null) {
-            sGridInitializer.initGrid(context, this);
-        }
-        return mDeviceProfile;
-    }
-
-    /**
-     * CaretLauncher: set by the home screen with its profile, which DeviceProfileBuilder built on
-     * this IDP after initGrid (GridSpec), as Launcher3's one IDP holds the grid of its profiles.
-     */
-    public void setDeviceProfile(DeviceProfile deviceProfile) {
-        if (deviceProfile.inv != this) {
-            throw new IllegalArgumentException("The profile is of another InvariantDeviceProfile");
-        }
-        mDeviceProfile = deviceProfile;
-        supportedProfiles = Collections.singletonList(deviceProfile);
-    }
-
     @Nullable
     private static GridInitializer sGridInitializer;
 
@@ -394,19 +414,29 @@ public class InvariantDeviceProfile {
     }
 
     /**
-     * CaretLauncher: the app's grid for the context's display, which it sets with
-     * {@link #setDeviceProfile}.
+     * CaretLauncher: inits the grid of the context's displays with {@link #initGrid}, when it is
+     * asked for before the home screen has (the widget picker can be made again before the home
+     * screen, after the process ended). Launcher3's constructor does.
      */
     public interface GridInitializer {
         void initGrid(Context context, InvariantDeviceProfile idp);
     }
 
-    /**
-     * CaretLauncher: counts the home grid's rows for the displays (docs/spec.md 5.2), in place of
-     * the display option's; {@link #initGrid} calls it with {@link #displayOptionSpec} and
-     * {@link #deviceType} set.
-     */
-    public interface RowCounter {
+    /** CaretLauncher: what the app decides of the home grid (docs/spec.md 5.1). */
+    public interface HomeGrid {
+        /**
+         * Counts the home grid's rows for the displays, in place of the display option's;
+         * {@link #initGrid} calls it with {@link #displayOptionSpec} and {@link #deviceType} set.
+         */
         int countRows(LauncherDisplayInfo displayInfo, InvariantDeviceProfile idp);
+
+        /** Whether the home screen is ever shown in the window {@code bounds} of a display. */
+        boolean isShownIn(LauncherDisplayInfo displayInfo, WindowBounds bounds);
+
+        /**
+         * Sets what Launcher3 reads from its preferences (WORKSPACE_ITEMS_LABEL_HIDDEN), and the
+         * search field's bar in place of the hotseat.
+         */
+        void setUpBuilder(DeviceProfileBuilder builder, WindowBounds bounds);
     }
 }

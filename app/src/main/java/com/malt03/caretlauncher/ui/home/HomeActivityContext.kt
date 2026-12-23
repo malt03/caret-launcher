@@ -15,7 +15,6 @@ import com.android.launcher3.BubbleTextView
 import com.android.launcher3.DeviceProfile
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Launcher
-import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherModel
 import com.android.launcher3.PendingAddItemInfo
 import com.android.launcher3.ShortcutAndWidgetContainer
@@ -70,11 +69,8 @@ internal class HomeActivityContext(private val home: HomeController) :
     private val context = home.context
     private val gridSpec = home.gridSpec
 
-    private val deviceProfile = gridSpec.deviceProfile.also {
-        // InvariantDeviceProfile: the profile of the grid GridSpec set up on the app's IDP, for
-        // the widget picker and the widget sizes (LauncherAppWidgetProviderInfo.initSpans).
-        LauncherAppState.getIDP(context).setDeviceProfile(it)
-    }
+    /** Launcher.initDeviceProfile: of the app's IDP, which GridSpec inits. */
+    private val deviceProfile = gridSpec.deviceProfile
     private val activityComponent = ActivityComponent().apply {
         // PopupDataProvider: the long-press menu's app shortcuts and the notification dots
         // (NotificationRepository, filled by NotificationListener).
@@ -279,13 +275,13 @@ internal class HomeActivityContext(private val home: HomeController) :
 }
 
 /**
- * InvariantDeviceProfile's grid before the home screen sets its own, e.g. for a widget picker made
- * again before the home screen after the process ended: the grid and profile for the context's
- * display (GridSpec).
+ * InvariantDeviceProfile's grid before the home screen inits it, e.g. for a widget picker made
+ * again before the home screen after the process ended: the grid and the profiles of the device's
+ * displays (GridSpec).
  */
 internal object HomeGridInitializer : InvariantDeviceProfile.GridInitializer {
     override fun initGrid(context: Context, idp: InvariantDeviceProfile) {
-        idp.setDeviceProfile(GridSpec.from(context, idp = idp).deviceProfile)
+        GridSpec.from(context, idp = idp)
     }
 }
 

@@ -113,7 +113,7 @@ class CaretLauncherApplication : Application() {
         // icon settings or the locale change (refreshAndReloadLauncher).
         getSystemService(LauncherApps::class.java).registerCallback(model.newModelCallbacks())
         iconLoader.addChangeListener { model.forceReload("icons changed") }
-        // InvariantDeviceProfile: the grid from the device, until the home screen sets its own.
+        // InvariantDeviceProfile: the grid from the device, until the home screen inits it.
         InvariantDeviceProfile.setGridInitializer(HomeGridInitializer)
 
         // ModelInitializer: when notification dots are turned back on, the listener (which unbinds

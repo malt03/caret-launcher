@@ -36,7 +36,7 @@ internal class HomeLoaderHooks(
 
     override fun migrateGridIfNeeded(dbController: ModelDbController) {
         // LoaderCursor.checkItemPlacement reads the grid from InvariantDeviceProfile, which the
-        // home screen sets; until then, the grid from the device (HomeGridInitializer).
+        // home screen inits; until then, the grid from the device (HomeGridInitializer).
         LauncherAppState.getIDP(context).getDeviceProfile(context)
 
         val items = readDesktopItems(dbController)
