@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
@@ -77,7 +78,9 @@ class AllAppsSheet(context: Context, private val isPanel: Boolean = false) : Fra
         addUnderHandleArea(results)
     }
 
+    /** CaretLauncher: the view leaves the sheet or panel it was on (docs/spec.md 5.5). */
     private fun addUnderHandleArea(view: View) {
+        (view.parent as? ViewGroup)?.removeView(view)
         addView(view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
             topMargin = handleAreaHeight
         })

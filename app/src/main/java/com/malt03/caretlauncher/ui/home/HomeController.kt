@@ -18,6 +18,7 @@ import java.util.function.Predicate
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.AppWidgetResizeFrame
 import com.android.launcher3.CellLayout
+import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherState
 import com.android.launcher3.statemanager.StateManager.StateHandler
@@ -52,6 +53,7 @@ import com.android.launcher3.popup.PopupContainer
 import com.android.launcher3.states.RotationHelper
 import com.android.launcher3.touch.WorkspaceTouchListener
 import com.android.launcher3.util.Themes
+import com.android.launcher3.util.TouchController
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetHostView
 import com.android.launcher3.util.PackageUserKey
@@ -118,6 +120,8 @@ class HomeController(
         val openAllApps: (() -> Unit)?
         /** Whether the empty space's long press may show its menu (Launcher3's NORMAL state). */
         fun canShowOptions(): Boolean
+        /** Launcher.createTouchControllers */
+        fun createTouchControllers(): Array<TouchController>
         /** Launcher.getRotationHelper, for a drag from the widget picker (BaseItemDragListener). */
         val rotationHelper: RotationHelper
         /** Launcher.getDepthController */
@@ -131,7 +135,10 @@ class HomeController(
 
     internal val context = root.context
     internal val model = app.model
-    internal val gridSpec = GridSpec.from(context, idp = LauncherAppState.getIDP(context))
+
+    /** Launcher.mDeviceProfile with the home screen's grid ([initDeviceProfile]). */
+    internal var gridSpec = GridSpec.from(context, idp = LauncherAppState.getIDP(context))
+        private set
 
     /** The home screen's page in its vertical scroll container (docs/spec.md 5.1). */
     val scrollView = HomeScrollView(context, gridSpec).apply {
@@ -198,10 +205,6 @@ class HomeController(
     private val modelCallbacks = object : BgDataModel.Callbacks {
         override fun bindCompleteModel(itemIdMap: WorkspaceData, isBindingSync: Boolean) {
             bindItems(itemIdMap.filter { it.container == LauncherSettings.Favorites.CONTAINER_DESKTOP })
-            // Workspace.setInsets, which upstream gets with the widgets on the page: a loaded model
-            // binds without loading again, for example after the activity is created for another
-            // display.
-            workspace.updateWorkspaceWidgetsSizes()
             isWorkspaceLoading = false
             // ModelCallbacks.finishBindingItems: the install queue may add its items.
             ItemInstallQueue.INSTANCE[context].resumeModelPush(ItemInstallQueue.FLAG_LOADER_RUNNING)
@@ -257,15 +260,7 @@ class HomeController(
     }
 
     init {
-        // Workspace.setInsets and CellLayout's padding: the workspace's padding (DeviceProfile).
-        gridSpec.pagePadding.let { cellLayout.setPadding(it.left, it.top, it.right, it.bottom) }
-        // DeviceProfile's page height, spring-loaded scale and shrunk top, from the home screen's
-        // layout (SpringLoadedState.getWorkspaceScaleAndTranslation).
-        launcher.deviceProfile.setCellLayoutHeight { editCellLayoutHeight().toInt() }
-        launcher.deviceProfile.setWorkspaceSpringLoadScale(::workspaceSpringLoadScale)
-        launcher.deviceProfile.setCellLayoutSpringLoadShrunkTop {
-            root.statusBarTop + root.dropTargetBarShrunkHeight - root.contentArea.top.toFloat()
-        }
+        setUpDeviceProfile()
 
         // Launcher.setupViews
         root.overlay.setDragController(dragController)
@@ -274,17 +269,49 @@ class HomeController(
         dragController.addDragSessionListener(workspace)
         root.attachDropTargetBar(dropTargetBar)
         dropTargetBar.setup(dragController)
-        // DragLayer.recreateControllers: the activity sets them (Launcher.createTouchControllers).
         // Launcher.setupViews: the workspace's touch listener, for the long press on empty space.
         scrollView.setOnTouchListener(WorkspaceTouchListener(launcher, scrollView))
+        // Launcher.onCreate
+        LauncherAppState.getIDP(context).addOnChangeListener(launcher)
+    }
 
+    /**
+     * Launcher.initDeviceProfile: the profile of [idp] for the window the home screen is in now.
+     * Returns false when the home screen would look the same with it, and keeps the one it has.
+     *
+     * CaretLauncher: the page is kept, with the new profile's grid and cells, where Launcher3 makes
+     * its pages again as the items are bound (Launcher.onHandleConfigurationChanged binds them
+     * next); so the home screen stays scrolled where it was.
+     */
+    internal fun initDeviceProfile(idp: InvariantDeviceProfile): Boolean {
+        val newSpec = GridSpec.choose(context, idp)
+        if (newSpec == gridSpec) return false
+        gridSpec = newSpec
+        setUpDeviceProfile()
+        scrollView.grid = newSpec
+        cellLayout.resetCellSize(newSpec.deviceProfile)
+        cellLayout.setGridSize(newSpec.columns, newSpec.rows)
+        return true
+    }
+
+    /**
+     * DeviceProfile's page height, spring-loaded scale and shrunk top, from the home screen's
+     * layout (SpringLoadedState.getWorkspaceScaleAndTranslation).
+     */
+    private fun setUpDeviceProfile() {
+        gridSpec.deviceProfile.setCellLayoutHeight { editCellLayoutHeight().toInt() }
+        gridSpec.deviceProfile.setWorkspaceSpringLoadScale(::workspaceSpringLoadScale)
+        gridSpec.deviceProfile.setCellLayoutSpringLoadShrunkTop {
+            root.statusBarTop + root.dropTargetBarShrunkHeight - root.contentArea.top.toFloat()
+        }
     }
 
     /**
      * Launcher.onCreate: LauncherModel.addCallbacksAndLoad, after the activity's views are set up
      * (Launcher.setupViews). A loaded model binds right away, so the activity calls this once it
-     * holds this controller. CaretLauncher: a new grid (the activity was created again for it)
-     * loads the model again, which migrates the items (Launcher.onIdpChanged).
+     * holds this controller. CaretLauncher: a grid that changed while there was no home screen to
+     * follow it (the activity was created again with a new display size) loads the model again,
+     * which migrates the items.
      * LauncherModel.forceReload is marked @VisibleForTesting upstream, where ModelInitializer calls
      * it as well (refreshAndReloadLauncher).
      */
@@ -310,7 +337,9 @@ class HomeController(
     }
 
     fun destroy() {
-        // Launcher.onDestroy: LauncherModel.removeCallbacks
+        // Launcher.onDestroy
+        LauncherAppState.getIDP(context).removeOnChangeListener(launcher)
+        // LauncherModel.removeCallbacks
         model.removeCallbacks(modelCallbacks)
         // ActivityContext.closeOnDestroy: PopupDataProvider stops listening for notification dots.
         launcher.activityComponent.popupDataProvider.close()

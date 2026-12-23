@@ -90,6 +90,7 @@ import com.android.launcher3.statemanager.StateManager.StateHandler;
 import com.android.launcher3.statemanager.StatefulContainer;
 import com.android.launcher3.states.RotationHelper;
 import com.android.launcher3.touch.ItemLongClickListener;
+import com.android.launcher3.util.TouchController;
 import com.android.launcher3.util.MultiPropertyFactory;
 import com.android.launcher3.util.ContextTracker;
 import com.android.launcher3.util.RunnableList;
@@ -98,6 +99,7 @@ import com.android.launcher3.views.ActivityContext;
 import com.android.launcher3.views.ScrimView;
 import com.android.launcher3.widget.LauncherAppWidgetProviderInfo;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -109,7 +111,8 @@ import java.util.stream.Stream;
  * {@code instanceof Launcher}. CaretLauncher's home screen extends this; the launcher is not an
  * Activity here, and only the members copied code uses are declared.
  */
-public abstract class Launcher implements StatefulContainer<LauncherState> {
+public abstract class Launcher implements StatefulContainer<LauncherState>,
+        InvariantDeviceProfile.OnIDPChangeListener {
     private static final String TAG = "Launcher";
 
     @VisibleForTesting public static final int NEW_APPS_ANIMATION_DELAY = 500;
@@ -144,6 +147,10 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
     private final ScrimView mScrimView;
     private final StatsLogManager mStatsLogManager = new StatsLogManager();
 
+    // BaseActivity
+    private final ArrayList<DeviceProfile.OnDeviceProfileChangeListener> mDPChangeListeners =
+            new ArrayList<>();
+
     // CaretLauncher: made here, as the launcher is not an Activity (Launcher.onCreate).
     private final StateManager<LauncherState, Launcher> mStateManager =
             new StateManager<>(this, NORMAL);
@@ -157,6 +164,54 @@ public abstract class Launcher implements StatefulContainer<LauncherState> {
     public static Launcher getLauncher(Context context) {
         return (Launcher) ActivityContext.lookupContext(context);
     }
+
+    @Override
+    public List<DeviceProfile.OnDeviceProfileChangeListener> getOnDeviceProfileChangeListeners() {
+        return mDPChangeListeners;
+    }
+
+    @Override
+    public void onIdpChanged(boolean modelPropertiesChanged) {
+        onHandleConfigurationChanged();
+    }
+
+    protected void onHandleConfigurationChanged() {
+        if (!initDeviceProfile(getDeviceProfile().inv)) {
+            return;
+        }
+        dispatchDeviceProfileChanged();
+        reapplyUi();
+        mDragLayer.recreateControllers();
+
+        // CaretLauncher: in place of onSaveInstanceState(new Bundle()), what it closes: any open
+        // folders and shortcut containers that are not safe for rebind.
+        AbstractFloatingView.closeAllOpenViewsExcept(
+                this, isStarted(), AbstractFloatingView.TYPE_REBIND_SAFE);
+        getModel().rebindCallbacks("rebinding-due-to-config-change");
+        // CaretLauncher: no disallowed back gesture (updateDisallowBack).
+    }
+
+    /**
+     * Loads the configuration-specific DeviceProfile, and returns whether it is another one.
+     * CaretLauncher: the home screen chooses it (GridSpec), as it has one of its own in the split
+     * screen, and compares what it says.
+     */
+    protected abstract boolean initDeviceProfile(InvariantDeviceProfile idp);
+
+    /**
+     * StatefulActivity.reapplyUi. CaretLauncher: the home screen's root view, which is not the drag
+     * layer, dispatches its insets.
+     */
+    public void reapplyUi() {
+        dispatchInsets();
+        getStateManager().reapplyState(true /* cancelCurrentAnimation */);
+    }
+
+    /** CaretLauncher: LauncherRootView.dispatchInsets of the home screen's root view. */
+    protected abstract void dispatchInsets();
+
+    /** CaretLauncher: the home screen gives the controllers. */
+    public abstract TouchController[] createTouchControllers();
 
     @Override
     public DragLayer getDragLayer() {

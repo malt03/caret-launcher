@@ -1,20 +1,23 @@
 package com.malt03.caretlauncher.ui
 
 import android.graphics.Insets
+import android.graphics.Rect
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowInsets
+import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
+import androidx.core.view.updateLayoutParams
 import com.android.launcher3.anim.KeyboardInsetAnimationCallback
 import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.ui.allapps.AllAppsSheet
-import com.malt03.caretlauncher.ui.allapps.AllAppsView
 import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.Hotseat
+import com.android.launcher3.InsettableFrameLayout
 import com.android.launcher3.dragndrop.DragLayer
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.views.BaseDragLayer
@@ -35,8 +38,14 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
     val contentArea = FrameLayout(context)
     val searchBar = SearchBarView(context)
 
-    /** Called when the keyboard went from visible to hidden. */
+    /** Called when the keyboard went from visible to hidden in the same window size: it was closed. */
     var onKeyboardHidden: (() -> Unit)? = null
+
+    /**
+     * Called when the keyboard went with another window size (a rotation, a foldable's other
+     * display): the system takes it away for a moment, and nobody closed it.
+     */
+    var onKeyboardLostInResize: (() -> Unit)? = null
 
     /** Full-size layer on top of everything: drag views, open folders (Launcher3's drag layer). */
     val overlay = DragLayer(context)
@@ -54,37 +63,30 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
         alpha = 0f
     }
     private var dropTargetBar: View? = null
-    private val dropTargetBarSize = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.dynamic_grid_drop_target_size)
-    private val dropTargetBarMarginH = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.drop_target_bar_margin_horizontal)
-    private val dropTargetBarTopMargin = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.drop_target_top_margin)
+
+    // Read each time: they are others for another display or orientation.
+    private val dropTargetBarSize get() = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.dynamic_grid_drop_target_size)
+    private val dropTargetBarMarginH get() = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.drop_target_bar_margin_horizontal)
+    private val dropTargetBarTopMargin get() = resources.getDimensionPixelSize(com.android.launcher3.R.dimen.drop_target_top_margin)
 
     /**
      * DeviceProfile.getCellLayoutSpringLoadShrunkTop without the top inset: the drop target bar
      * with its top and bottom margins, below which the home screen shrinks while editing.
      */
-    val dropTargetBarShrunkHeight = dropTargetBarTopMargin + dropTargetBarSize +
+    val dropTargetBarShrunkHeight get() = dropTargetBarTopMargin + dropTargetBarSize +
         resources.getDimensionPixelSize(com.android.launcher3.R.dimen.drop_target_bottom_margin)
 
     /**
-     * The all apps list (docs/spec.md 6), set by the activity. It is on [allAppsSheet], which
-     * AllAppsTransitionController keeps right under the search field as the field goes from above
-     * the keyboard to the top of the screen, so it comes out from behind the keyboard
-     * (docs/spec.md 6.4).
+     * The all apps bottom sheet with its handle, on which the activity puts the all apps list
+     * (docs/spec.md 6). AllAppsTransitionController keeps it right under the search field as the
+     * field goes from above the keyboard to the top of the screen, so it comes out from behind the
+     * keyboard (docs/spec.md 6.4). With two panels, it is not shown.
      */
-    var allAppsView: AllAppsView? = null
-        set(value) {
-            check(field == null)
-            field = value
-            value?.let(allAppsSheet::setList)
-            onAllAppsLayoutChanged?.invoke()
-        }
-
-    /** The all apps bottom sheet with its handle. */
     val allAppsSheet = AllAppsSheet(context)
 
     /**
      * docs/spec.md 5.5: with two panels (DeviceProfile.isTwoPanels), the all apps list is always
-     * shown on the left half ([enableTwoPanels]), and the home screen ([contentArea]) is on the right.
+     * shown on the left half ([setTwoPanels]), and the home screen ([contentArea]) is on the right.
      */
     var allAppsPanel: AllAppsSheet? = null
         private set
@@ -97,14 +99,20 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
     var onAllAppsPanelBottomInsetChanged: ((Int) -> Unit)? = null
     private var allAppsPanelBottomInset = -1
 
-    /** Lays out two panels: the all apps list on the left, returned, and the home screen on the right. */
-    fun enableTwoPanels(): AllAppsSheet {
-        check(allAppsPanel == null)
-        return AllAppsSheet(context, isPanel = true).also {
-            allAppsPanel = it
-            addView(it, indexOfChild(contentArea) + 1)
-            requestLayout()
+    /**
+     * Lays out two panels, the all apps list on the left ([allAppsPanel]) and the home screen on the
+     * right, or only the home screen.
+     */
+    fun setTwoPanels(twoPanels: Boolean) {
+        if (twoPanels == (allAppsPanel != null)) return
+        if (twoPanels) {
+            allAppsPanel = AllAppsSheet(context, isPanel = true).also { addView(it, indexOfChild(contentArea) + 1) }
+            allAppsPanelBottomInset = -1
+        } else {
+            removeView(allAppsPanel)
+            allAppsPanel = null
         }
+        requestLayout()
     }
 
     /** The left edge of [contentArea]: the right panel's with two panels. */
@@ -184,6 +192,12 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
     var holdFieldAboveKeyboard = false
     var statusBarTop = 0
         private set
+
+    /** LauncherRootView.mInsets: the system bars', without the keyboard. */
+    private val systemInsets = Rect()
+
+    /** The drag layer's insets, which end at the keyboard. */
+    private val overlayInsets = Rect()
     private var navBottom = 0
     private var imeBottom = 0
 
@@ -192,10 +206,12 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
     var isKeyboardVisible = false
         private set
 
+    /** The window's bounds the last time the keyboard was up. */
+    private var keyboardWindowBounds: Rect? = null
+
     init {
         clipChildren = false
         addView(wallpaperScrim)
-        overlay.workspaceDragScrim = wallpaperScrim
         overlay.workspaceDragScrim = wallpaperScrim
         addView(contentArea)
         addView(allAppsSheet)
@@ -285,7 +301,6 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
         statusBarTop = insets.getInsets(WindowInsets.Type.statusBars()).top
-        (dropTargetBar?.layoutParams as? MarginLayoutParams)?.topMargin = statusBarTop + dropTargetBarTopMargin
         navBottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom
         imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom
         // Launcher3's DragLayer gets the system bar insets; floating views such as the long-press
@@ -294,7 +309,13 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
         // views placed or centered in it stay above it.
         overlayBottomCut = imeBottom
         onBottomInsetsChanged?.invoke(navBottom, imeBottom)
-        overlay.setInsets(android.graphics.Rect(0, statusBarTop, 0, if (imeBottom > 0) 0 else navBottom))
+        overlayInsets.set(0, statusBarTop, 0, if (imeBottom > 0) 0 else navBottom)
+        overlay.setInsets(overlayInsets)
+        // LauncherRootView.setInsets: only when they change.
+        if (systemInsets.top != statusBarTop || systemInsets.bottom != navBottom) {
+            systemInsets.set(0, statusBarTop, 0, navBottom)
+            dispatchInsets()
+        }
         // BaseDragLayer.dispatchApplyWindowInsets: the edges where the system's mandatory gestures
         // start (an open folder does not take them while its name is edited). The bottom one is
         // the overlay's only when it reaches the screen's bottom.
@@ -315,9 +336,36 @@ class LauncherRootLayout(context: Context) : FrameLayout(context) {
         val visible = insets.isVisible(WindowInsets.Type.ime())
         val wasVisible = isKeyboardVisible
         isKeyboardVisible = visible
-        if (wasVisible && !visible) post { onKeyboardHidden?.invoke() }
+        val windowBounds = context.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
+        if (visible) {
+            keyboardWindowBounds = windowBounds
+        } else if (wasVisible) {
+            val resized = windowBounds != keyboardWindowBounds
+            post { (if (resized) onKeyboardLostInResize else onKeyboardHidden)?.invoke() }
+        }
         requestLayout()
         return WindowInsets.CONSUMED
+    }
+
+    /**
+     * LauncherRootView.dispatchInsets: the views that take the insets (the workspace, the drag
+     * layer's drop target bar) set themselves up for them and for the device profile.
+     */
+    fun dispatchInsets() {
+        overlay.setInsets(overlayInsets)
+        InsettableFrameLayout.dispatchInsets(contentArea, systemInsets)
+        updateDropTargetBarLayout()
+    }
+
+    /** DropTargetBar.setInsets's layout params. */
+    private fun updateDropTargetBarLayout() {
+        val bar = dropTargetBar ?: return
+        bar.updateLayoutParams<BaseDragLayer.LayoutParams> {
+            height = dropTargetBarSize
+            topMargin = statusBarTop + dropTargetBarTopMargin
+            leftMargin = dropTargetBarMarginH
+            rightMargin = dropTargetBarMarginH
+        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

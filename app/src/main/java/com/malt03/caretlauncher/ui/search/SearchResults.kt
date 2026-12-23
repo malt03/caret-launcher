@@ -4,9 +4,12 @@ import android.content.Context
 import android.os.UserHandle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.annotation.LayoutRes
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.android.launcher3.DeviceProfile
+import com.android.launcher3.R as L3R
 import com.android.launcher3.allapps.AllAppsGridAdapter
 import com.android.launcher3.allapps.AlphabeticalAppsList
 import com.android.launcher3.allapps.BaseAllAppsAdapter.AdapterItem
@@ -45,9 +48,9 @@ class SearchResults(
     context: Context,
     activityContext: ActivityContext,
     private val searchStore: SearchStore,
-    private val inAllApps: Boolean = false,
+    inAllApps: Boolean = false,
     fromBottom: Boolean = !inAllApps,
-) {
+) : DeviceProfile.OnDeviceProfileChangeListener {
     /** AdapterHolder.SEARCH's AlphabeticalAppsList: no apps of its own, only search results. */
     private val appsList = AlphabeticalAppsList(activityContext, null)
     private val adapter = AllAppsGridAdapter(
@@ -75,12 +78,37 @@ class SearchResults(
 
     init {
         // CaretLauncher: over the wallpaper, the names are drawn as the home screen's.
-        if (!inAllApps) adapter.setIconLayout(R.layout.search_result_icon)
+        adapter.setIconLayout(iconLayout(inAllApps))
         appsList.setAdapter(adapter)
         view.adapter = adapter
         val focusedItemDecorator = FocusedItemDecorator(focusHelper)
         view.addItemDecoration(focusedItemDecorator)
         adapter.setIconFocusListener(focusedItemDecorator.focusListener)
+    }
+
+    /**
+     * [inAllApps] of the constructor, when the results go between the home screen and the all apps
+     * panel (docs/spec.md 5.5).
+     */
+    fun setInAllApps(inAllApps: Boolean) {
+        adapter.setIconLayout(iconLayout(inAllApps))
+        recreateCells()
+    }
+
+    @LayoutRes
+    private fun iconLayout(inAllApps: Boolean): Int =
+        if (inAllApps) L3R.layout.all_apps_icon else R.layout.search_result_icon
+
+    /** ActivityAllAppsContainerView.onDeviceProfileChanged, for this list. */
+    override fun onDeviceProfileChanged(dp: DeviceProfile) {
+        adapter.setAppsPerRow(dp.allAppsProfile.numShownAllAppsColumns)
+        appsList.setNumAppsPerRowAllApps(dp.allAppsProfile.numShownAllAppsColumns)
+        recreateCells()
+    }
+
+    private fun recreateCells() {
+        view.swapAdapter(view.adapter, true)
+        view.recycledViewPool.clear()
     }
 
     /** The space under the results that the keyboard or the navigation bar covers. */

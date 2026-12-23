@@ -2,6 +2,7 @@ package com.malt03.caretlauncher.ui.home
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import com.android.launcher3.DropTarget.DragObject
@@ -30,6 +31,8 @@ class HomeWorkspace internal constructor(
         pivotX = width / 2f
         pivotY = home.launcher.deviceProfile.cellLayoutHeight / 2f
     }
+
+    override fun getCellLayoutPadding(): Rect = home.gridSpec.pagePadding
 
     // ---- auto scroll (CaretLauncher) ----
 

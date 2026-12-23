@@ -116,6 +116,10 @@ class CaretLauncherApplication : Application() {
         iconLoader.addChangeListener { model.forceReload("icons changed") }
         // InvariantDeviceProfile: the grid from the device, until the home screen inits it.
         InvariantDeviceProfile.setGridInitializer(HomeGridInitializer)
+        // ModelInitializer: another grid loads the model again, which migrates the items.
+        idp.addOnChangeListener { modelPropertiesChanged ->
+            if (modelPropertiesChanged) model.reloadIfActive("grid changed")
+        }
 
         // ModelInitializer: when notification dots are turned back on, the listener (which unbinds
         // itself when they are turned off) is bound again.

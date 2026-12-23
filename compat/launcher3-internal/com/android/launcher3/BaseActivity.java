@@ -35,12 +35,14 @@ import androidx.savedstate.SavedStateRegistry;
 import androidx.savedstate.SavedStateRegistryController;
 import androidx.savedstate.SavedStateRegistryOwner;
 
+import com.android.launcher3.DeviceProfile.OnDeviceProfileChangeListener;
 import com.android.launcher3.logging.StatsLogManager;
 import com.android.launcher3.util.LifecycleHelper;
 import com.android.launcher3.util.SystemUiController;
 import com.android.launcher3.views.ActivityContext;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Launcher BaseActivity
@@ -52,6 +54,8 @@ import java.util.ArrayList;
 // CaretLauncher: ActivityContext is not a SavedStateRegistryOwner here, so this activity is one.
 public abstract class BaseActivity extends Activity
         implements ActivityContext, SavedStateRegistryOwner {
+
+    private final ArrayList<OnDeviceProfileChangeListener> mDPChangeListeners = new ArrayList<>();
 
     private final SavedStateRegistryController mSavedStateRegistryController =
             SavedStateRegistryController.create(this);
@@ -93,6 +97,11 @@ public abstract class BaseActivity extends Activity
     @Override
     public DeviceProfile getDeviceProfile() {
         return mDeviceProfile;
+    }
+
+    @Override
+    public List<OnDeviceProfileChangeListener> getOnDeviceProfileChangeListeners() {
+        return mDPChangeListeners;
     }
 
     /**

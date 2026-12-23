@@ -82,6 +82,15 @@ data class GridSpec(
             itemsLabelHidden: Boolean? = null,
             idp: InvariantDeviceProfile = InvariantDeviceProfile(),
         ): GridSpec {
+            initGrid(context, idp, itemsLabelHidden)
+            return choose(context, idp)
+        }
+
+        /**
+         * InvariantDeviceProfile.initGrid: the grid and the profiles of all the displays, for
+         * [context]'s displays and the label setting (or [itemsLabelHidden]).
+         */
+        fun initGrid(context: Context, idp: InvariantDeviceProfile, itemsLabelHidden: Boolean? = null) {
             // DisplayInfoContainer.getNewInfo: the display info of a window context, with the
             // estimated bounds of the internal displays.
             val windowContext = windowContext(context)
@@ -93,9 +102,21 @@ data class GridSpec(
             )
             val labelsHidden = itemsLabelHidden
                 ?: (context.applicationContext as CaretLauncherApplication).workspaceLabels.isHidden
-            val searchBarHeight = searchBarHeight(windowContext)
-            val homeGrid = HomeGrid(labelsHidden, searchBarHeight)
+            val homeGrid = HomeGrid(labelsHidden, searchBarHeight(windowContext))
             idp.initGrid(displayInfo, GridSizeMigration.getColumns(context), homeGrid)
+        }
+
+        /**
+         * InvariantDeviceProfile.getDeviceProfile: the profile of [idp] (inited) for [context]'s
+         * window, as Launcher.initDeviceProfile chooses it.
+         */
+        fun choose(context: Context, idp: InvariantDeviceProfile): GridSpec {
+            val windowContext = windowContext(context)
+            val displayInfo = idp.displayInfo
+            val searchBarHeight = searchBarHeight(windowContext)
+            // The same for all the windows.
+            val labelsHidden = idp.supportedProfiles.first().workspaceProfile.isItemsLabelHidden
+            val homeGrid = HomeGrid(labelsHidden, searchBarHeight)
 
             val real = displayInfo.realBounds
             val currentWidth = windowContext.getSystemService(WindowManager::class.java)

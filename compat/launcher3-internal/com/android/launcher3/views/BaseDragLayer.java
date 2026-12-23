@@ -89,11 +89,6 @@ public class BaseDragLayer<T> extends InsettableFrameLayout {
         super(context, attrs);
     }
 
-    /** CaretLauncher: set where Launcher3's DragLayer.recreateControllers builds its controllers. */
-    public void setControllers(TouchController... controllers) {
-        mControllers = controllers;
-    }
-
     public void recreateControllers() {
         if (mControllers != null) {
             for (TouchController controller : mControllers) {

@@ -141,6 +141,11 @@ internal class HomePreviewRenderer(
 
     override fun getDeviceProfile(): DeviceProfile = deviceProfile
 
+    private val deviceProfileChangeListeners = mutableListOf<DeviceProfile.OnDeviceProfileChangeListener>()
+
+    /** CaretLauncher: the preview is made again for another device profile. */
+    override fun getOnDeviceProfileChangeListeners() = deviceProfileChangeListeners
+
     override fun getContent(): LauncherBindableItemsContainer = this
 
     /** CaretLauncher: the preview shows no notification dots. */

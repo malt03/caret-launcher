@@ -17,6 +17,8 @@ import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
+import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.Toast
 import android.window.OnBackInvokedDispatcher
 import androidx.lifecycle.Lifecycle
@@ -36,7 +38,9 @@ import com.malt03.caretlauncher.data.AppKey
 import com.malt03.caretlauncher.data.ShareTarget
 import com.malt03.caretlauncher.data.ShareTargetStore
 import com.malt03.caretlauncher.search.Normalizer
+import com.android.launcher3.DeviceProfile
 import com.android.launcher3.Launcher
+import com.android.launcher3.LauncherAppState
 import com.android.launcher3.folder.FolderNameEditText
 import com.android.launcher3.Utilities
 import com.android.launcher3.states.RotationHelper
@@ -93,7 +97,7 @@ class LauncherActivity :
     private lateinit var allAppsResults: SearchResults
     private lateinit var allAppsTransition: AllAppsTransitionController
 
-    /** The all apps swipe; none with two panels (docs/spec.md 5.5). */
+    /** The all apps swipe; none with two panels (docs/spec.md 5.5), and of [createTouchControllers]. */
     private var allAppsSwipe: AllAppsSwipeController? = null
 
     /**
@@ -122,7 +126,7 @@ class LauncherActivity :
      * InvariantDeviceProfile's preference listener: WORKSPACE_ITEMS_LABEL_HIDDEN changed from the
      * "Wallpaper & style" app makes another device profile (onConfigChanged), as a new grid does.
      */
-    private val workspaceLabelsListener: () -> Unit = { recreateIfGridChanged() }
+    private val workspaceLabelsListener: () -> Unit = { LauncherAppState.getIDP(this).onConfigChanged(this) }
 
     /** The "Share text" dialog while it is open, which gets the app the system picker returns. */
     private var shareTextDialog: ShareTextDialog? = null
@@ -137,10 +141,7 @@ class LauncherActivity :
     /** Launcher.mRotationHelper */
     override val rotationHelper = RotationHelper(this)
 
-    /**
-     * DeviceProfile.isTwoPanels of the home screen's device profile (Launcher.getDeviceProfile),
-     * which is made from the grid of the display the activity was created on.
-     */
+    /** DeviceProfile.isTwoPanels of the home screen's device profile (Launcher.getDeviceProfile). */
     private val isTwoPanels: Boolean get() = home.activityContext.deviceProfile.deviceProperties.isTwoPanels
 
     /**
@@ -192,23 +193,21 @@ class LauncherActivity :
             fromBottom = true,
         )
         allApps = AllAppsView(this, home.activityContext)
-        if (isTwoPanels) {
-            // docs/spec.md 5.5: the all apps list is always shown on the left panel, and there is
-            // no all apps sheet to open.
-            root.enableTwoPanels().apply {
-                setList(allApps)
-                setSearchResults(results.view)
-            }
-            // The list and the results end at the search field's top; the panel goes on behind it.
-            root.onAllAppsPanelBottomInsetChanged = { inset ->
-                allApps.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = inset }
-                results.view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = inset }
-            }
-        } else {
-            root.contentArea.addView(results.view)
-            root.allAppsView = allApps
-        }
         allAppsResults = SearchResults(this, home.activityContext, app.searchStore, inAllApps = true)
+        root.allAppsSheet.setSearchResults(allAppsResults.view)
+        setUpPanels()
+        // The list and the results end at the search field's top; the panel goes on behind it.
+        root.onAllAppsPanelBottomInsetChanged = { inset ->
+            allApps.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = inset }
+            results.view.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = inset }
+        }
+        // ActivityAllAppsContainerView.setInsets: the list and the search results on the sheet
+        // leave the space at the bottom that the system covers (AdapterHolder.applyPadding); the
+        // keyboard can be up for the search.
+        root.onBottomInsetsChanged = { navBottom, imeBottom ->
+            allApps.setBottomInset(if (isTwoPanels) 0 else navBottom)
+            allAppsResults.setBottomInset(maxOf(imeBottom, navBottom))
+        }
         // ActivityAllAppsContainerView.setupHeader: the search results' icons (AdapterHolder.SEARCH)
         // get notification dot updates too.
         home.activityContext.activityComponent.appsStore.apply {
@@ -217,20 +216,10 @@ class LauncherActivity :
             addUpdateListener(appsStoreListener)
         }
         allAppsTransition = AllAppsTransitionController(home.launcher, AllAppsTransitionHost(root))
-        if (!isTwoPanels) {
-            root.allAppsSheet.setSearchResults(allAppsResults.view)
-            // ActivityAllAppsContainerView.setInsets: the list and the search results on the sheet
-            // leave the space at the bottom that the system covers (AdapterHolder.applyPadding);
-            // the keyboard can be up for the search.
-            root.onBottomInsetsChanged = { navBottom, imeBottom ->
-                allApps.setBottomInset(navBottom)
-                allAppsResults.setBottomInset(maxOf(imeBottom, navBottom))
-            }
-            allAppsSwipe = AllAppsSwipeController(home.launcher, allAppsTransition, allAppsSwipeCallbacks)
-        }
-        // DragLayer.recreateControllers; open floating views (the long-press menu, folders) are
-        // asked first. CaretLauncher: the drag layer is an overlay, which sees the touches first.
-        root.overlay.setControllers(*createTouchControllers())
+        home.activityContext.addOnDeviceProfileChangeListener(deviceProfileListener)
+        // DragLayer.setup; open floating views (the long-press menu, folders) are asked first.
+        // CaretLauncher: the drag layer is an overlay, which sees the touches first.
+        root.overlay.recreateControllers()
         root.touchInterceptor = root.overlay::dispatchTouchEventFromParent
 
         val editText = root.searchBar.editText
@@ -261,6 +250,14 @@ class LauncherActivity :
             }
         }
         root.onKeyboardHidden = ::onKeyboardHidden
+        // The query stays; the system brings the keyboard back for the focused field, which is
+        // asked for here in case it does not.
+        root.onKeyboardLostInResize = {
+            val focused = currentFocus
+            if (isResumedState && focused is EditText) {
+                WindowCompat.getInsetsController(window, focused).show(WindowInsets.Type.ime())
+            }
+        }
 
         // docs/spec.md 1.4: the back gesture itself does nothing on the home screen.
         // Launcher.getOnBackAnimationCallback: a drag is canceled first (docs/spec.md 5.4).
@@ -299,14 +296,55 @@ class LauncherActivity :
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         rotationHelper.onConfigurationChanged(newConfig)
-        // InvariantDeviceProfile.onConfigChanged: another display (a foldable's) or a new display
-        // size has another grid; Launcher.onIdpChanged reloads with it. CaretLauncher: the activity
-        // is created again, and loading migrates the items into the new grid.
-        recreateIfGridChanged()
+        // DisplayController's display info changes: another display (a foldable's), orientation or
+        // window size has another device profile (Launcher.onIdpChanged).
+        LauncherAppState.getIDP(this).onConfigChanged(this)
     }
 
-    private fun recreateIfGridChanged() {
-        if (GridSpec.from(this) != home.gridSpec) recreate()
+    /**
+     * The home screen's device profile changed (Launcher.dispatchDeviceProfileChanged): the lists'
+     * columns and cells (ActivityAllAppsContainerView.onDeviceProfileChanged). CaretLauncher: and
+     * the panels, when it is another number of them.
+     */
+    private val deviceProfileListener = DeviceProfile.OnDeviceProfileChangeListener { dp ->
+        if (isTwoPanels != (root.allAppsPanel != null)) {
+            // docs/spec.md 5.5: with two panels, there is no all apps sheet to be open. A search in
+            // it goes on in the panel.
+            if (isTwoPanels && (stateManager.state == ALL_APPS || allAppsTransition.isAllAppsShown())) {
+                val query = currentQuery()
+                closeAllApps(animate = false)
+                root.searchBar.setQuery(query)
+            }
+            setUpPanels()
+        }
+        allApps.onDeviceProfileChanged(dp)
+        results.onDeviceProfileChanged(dp)
+        allAppsResults.onDeviceProfileChanged(dp)
+        refreshResults()
+    }
+
+    /** Puts the all apps list and the search results where they are with one panel or two. */
+    private fun setUpPanels() {
+        root.setTwoPanels(isTwoPanels)
+        val panel = root.allAppsPanel
+        if (panel != null) {
+            // docs/spec.md 5.5: the all apps list is always shown on the left panel, and there is
+            // no all apps sheet to open. The panel ends at the search field (its bottom inset).
+            panel.setList(allApps)
+            panel.setSearchResults(results.view)
+            allApps.setBottomInset(0)
+        } else {
+            root.allAppsSheet.setList(allApps)
+            (results.view.parent as? ViewGroup)?.removeView(results.view)
+            root.contentArea.addView(
+                results.view,
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
+            )
+        }
+        results.setInAllApps(isTwoPanels)
+        // Shown as with no query; refreshResults shows the results where they are now.
+        allAppsResults.hide()
+        home.scrollView.visibility = View.VISIBLE
     }
 
     override fun onDestroy() {
@@ -482,11 +520,18 @@ class LauncherActivity :
      * Launcher.createTouchControllers (QuickstepLauncher's): the drag controller, the all apps
      * swipe, then the status bar's swipe down (isEnabledCheck: the NORMAL state; HomeController).
      */
-    private fun createTouchControllers(): Array<TouchController> = listOfNotNull(
-        home.dragController,
-        allAppsSwipe,
-        StatusBarTouchController(home.launcher, home::canSwipeDownToStatusBar),
-    ).toTypedArray()
+    override fun createTouchControllers(): Array<TouchController> {
+        allAppsSwipe = if (isTwoPanels) {
+            null
+        } else {
+            AllAppsSwipeController(home.launcher, allAppsTransition, allAppsSwipeCallbacks)
+        }
+        return listOfNotNull(
+            home.dragController,
+            allAppsSwipe,
+            StatusBarTouchController(home.launcher, home::canSwipeDownToStatusBar),
+        ).toTypedArray()
+    }
 
     /** CaretLauncher: a state animation of the all apps list, with a gesture or without, is running. */
     private val isAllAppsAnimating: Boolean

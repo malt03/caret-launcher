@@ -184,6 +184,12 @@ class SearchBarView(context: Context) : FrameLayout(context) {
     /** The query in the field. */
     val query: String get() = editText.text?.toString().orEmpty()
 
+    /** Puts [query] in the field, with the cursor at its end. */
+    fun setQuery(query: String) {
+        editText.setText(query)
+        editText.setSelection(editText.length())
+    }
+
     /**
      * AppsSearchContainerLayout.preDispatchKeyEvent: typing while a search result has keyboard focus
      * focuses the search field first, so that it gets the key.

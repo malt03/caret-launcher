@@ -171,10 +171,10 @@ import java.util.function.Predicate;
  * page are added at the end of the class.
  */
 // CaretLauncher: a FrameLayout that holds the page's scroll container instead of a PagedView of
-// CellLayouts; not a touch listener, Insettable, state handler or overlay callback. Abstract: the
+// CellLayouts; not a touch listener or overlay callback. Abstract: the
 // home screen's subclass gives the long-click listener, the page and its scroll container.
 public abstract class Workspace<T> extends FrameLayout
-        implements DropTarget, DragSource, CellLayoutContainer,
+        implements Insettable, DropTarget, DragSource, CellLayoutContainer,
         DragController.DragListener, DragController.DragSessionListener,
         StateHandler<LauncherState>, WorkspaceLayoutManager, LauncherBindableItemsContainer {
 
@@ -367,9 +367,22 @@ public abstract class Workspace<T> extends FrameLayout
         mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context);
     }
 
-    // CaretLauncher: public, as the app calls it once the items are bound. The page's padding is set
-    // before there are items, where upstream calls this from setInsets.
-    public void updateWorkspaceWidgetsSizes() {
+    @Override
+    public void setInsets(Rect insets) {
+        // CaretLauncher: the workspace has no padding of its own (the home screen's page has it,
+        // getCellLayoutPadding), page spacing, adjacent screens or page indicator.
+        updateCellLayoutMeasures();
+        updateWorkspaceWidgetsSizes();
+    }
+
+    private void updateCellLayoutMeasures() {
+        // CaretLauncher: the page's padding from the home screen; no space between pages.
+        Rect padding = getCellLayoutPadding();
+        mWorkspaceScreens.forEach(cellLayout ->
+                cellLayout.setPadding(padding.left, padding.top, padding.right, padding.bottom));
+    }
+
+    private void updateWorkspaceWidgetsSizes() {
         int numberOfScreens = mScreenOrder.size();
         for (int i = 0; i < numberOfScreens; i++) {
             ShortcutAndWidgetContainer shortcutAndWidgetContainer =
@@ -2324,9 +2337,16 @@ public abstract class Workspace<T> extends FrameLayout
         mPageScrollContainer = scrollContainer;
         addView(scrollContainer, new LayoutParams(LayoutParams.MATCH_PARENT,
                 LayoutParams.MATCH_PARENT));
+        updateCellLayoutMeasures();
         mStateTransitionAnimation.applyChildState(
                 mLauncher.getStateManager().getState(), page, 0);
     }
+
+    /**
+     * The padding of the page around its cells: the workspace's and the CellLayout's of the device
+     * profile (WorkspaceProfile), less the hotseat's.
+     */
+    protected abstract Rect getCellLayoutPadding();
 
     /** The page's scroll container, in which the page is visible. */
     public View getPageScrollContainer() {

@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.android.launcher3.DeviceProfile
 import com.android.launcher3.allapps.AllAppsGridAdapter
 import com.android.launcher3.allapps.AllAppsRecyclerView
 import com.android.launcher3.allapps.AllAppsStore
@@ -33,7 +34,7 @@ import com.malt03.caretlauncher.R
 class AllAppsView(
     context: Context,
     activityContext: ActivityContext,
-) : FrameLayout(context) {
+) : FrameLayout(context), DeviceProfile.OnDeviceProfileChangeListener {
     /** The activity's AllAppsStore, which also updates the icons' notification dots. */
     private val appsStore: AllAppsStore = activityContext.activityComponent.appsStore
     private val appsList = AlphabeticalAppsList(activityContext, appsStore)
@@ -78,6 +79,16 @@ class AllAppsView(
         // CaretLauncher: the side padding of the search results.
         val sidePadding = resources.getDimensionPixelSize(R.dimen.search_bar_margin_horizontal)
         recyclerView.setPadding(sidePadding, 0, sidePadding, 0)
+    }
+
+    /** ActivityAllAppsContainerView.onDeviceProfileChanged, for this list. */
+    override fun onDeviceProfileChanged(dp: DeviceProfile) {
+        adapter.setAppsPerRow(dp.allAppsProfile.numShownAllAppsColumns)
+        appsList.setNumAppsPerRowAllApps(dp.allAppsProfile.numShownAllAppsColumns)
+        // Remove all views and clear the pool, while keeping the data same. After this call, all
+        // the viewHolders will be recreated.
+        recyclerView.swapAdapter(recyclerView.adapter, true)
+        recyclerView.recycledViewPool.clear()
     }
 
     /** The space under the list that the navigation bar covers (ActivityAllAppsContainerView.setInsets). */

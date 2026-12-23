@@ -51,13 +51,15 @@ import com.android.launcher3.util.window.WindowManagerProxy;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Stand-in for Launcher3's InvariantDeviceProfile (android-17.0.0_r2), made from
  * InvariantDeviceProfile.java by deleting Dagger, the preferences (the grid name, the fixed
- * landscape mode, the two line all apps labels), the change listeners and the partner overrides;
+ * landscape mode, the two line all apps labels) and the partner overrides;
  * changes are marked with "CaretLauncher:". The app works its grid out with {@link #initGrid}
  * (GridSpec).
  */
@@ -162,7 +164,9 @@ public class InvariantDeviceProfile {
 
     public Point defaultWallpaperSize;
 
-    // CaretLauncher: no change listeners (mChangeListeners) or taskbar (taskbarModeUtil).
+    // CaretLauncher: no taskbar (taskbarModeUtil).
+
+    private final List<OnIDPChangeListener> mChangeListeners = new CopyOnWriteArrayList<>();
 
     // CaretLauncher: no Dagger; the app inits the grid (initGrid).
     public InvariantDeviceProfile() {
@@ -289,8 +293,43 @@ public class InvariantDeviceProfile {
         return new DeviceProfileBuilder(this, info, WindowManagerProxy.INSTANCE);
     }
 
-    // CaretLauncher: no change listeners (add/removeOnChangeListener, setCurrentGrid, toModelState,
-    // onConfigChanged).
+    public void addOnChangeListener(OnIDPChangeListener listener) {
+        mChangeListeners.add(listener);
+    }
+
+    public void removeOnChangeListener(OnIDPChangeListener listener) {
+        mChangeListeners.remove(listener);
+    }
+
+    // CaretLauncher: no grid settings (setCurrentGrid).
+
+    private Object[] toModelState() {
+        return new Object[]{
+                numColumns, numRows, numSearchContainerColumns, numDatabaseHotseatIcons,
+                iconBitmapSize, fillResIconDpi, numDatabaseAllAppsColumns, dbFile, mLocale};
+    }
+
+    /**
+     * CaretLauncher: public, with the context whose displays the grid is for. The home activity
+     * calls it on its configuration changes, in place of DisplayController, and when the label
+     * setting changes, in place of the preference listener.
+     */
+    public void onConfigChanged(Context context) {
+        Object[] oldState = toModelState();
+
+        // Re-init grid
+        // CaretLauncher: through the app (GridInitializer), without a grid name.
+        if (sGridInitializer != null) {
+            sGridInitializer.initGrid(context, this);
+        }
+
+        boolean modelPropsChanged = !Arrays.equals(oldState, toModelState());
+        for (OnIDPChangeListener listener : mChangeListeners) {
+            listener.onIdpChanged(modelPropsChanged);
+        }
+
+        // CaretLauncher: no icon shape to make again (ThemeManager.generateIconShape).
+    }
 
     /**
      * @return all the grid options that can be shown on the device

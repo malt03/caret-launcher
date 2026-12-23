@@ -96,6 +96,13 @@ public class DragLayer extends BaseDragLayer<Launcher> {
         setChildrenDrawingOrderEnabled(true);
     }
 
+    @Override
+    public void recreateControllers() {
+        super.recreateControllers();
+        // CaretLauncher: no mContainer field (getLauncher).
+        mControllers = getLauncher().createTouchControllers();
+    }
+
     private boolean isEventOverAccessibleDropTargetBar(MotionEvent ev) {
         return isInAccessibleDrag() && isEventOverView(getLauncher().getDropTargetBar(), ev);
     }

@@ -1,6 +1,6 @@
 ---
 id: Tex-ycc0
-status: open
+status: closed
 deps: [Tex-zlnr, Tex-6l5b]
 links: []
 created: 2026-12-18T02:04:37Z
@@ -21,10 +21,10 @@ tags: [launcher3, upstream, home]
 
 ## Acceptance Criteria
 
-- [ ] ラベルの設定を切り替えても Activity が作り直されず、ホームの見た目が切り替わる
-- [ ] 回転・折りたたみなどでグリッドが変わっても Activity が作り直されない
-- [ ] 切り替えの前後で、検索欄の文字やホームのスクロール位置が保たれる
-- [ ] docs/launcher3-porting.md のグリッドの行（Activity を作り直す）が直っている
+- [x] ラベルの設定を切り替えても Activity が作り直されず、ホームの見た目が切り替わる
+- [x] 回転・折りたたみなどでグリッドが変わっても Activity が作り直されない
+- [x] 切り替えの前後で、検索欄の文字やホームのスクロール位置が保たれる
+- [x] docs/launcher3-porting.md のグリッドの行（Activity を作り直す）が直っている
 
 
 ## Notes
@@ -36,3 +36,7 @@ Tex-6l5b に依存させた。画面ごとのプロファイルを InvariantDevi
 **2026-12-23T06:54:46Z**
 
 前提の Tex-zlnr と Tex-6l5b は済み、始められる。Tex-hs6f で入れた Workspace.updateWorkspaceWidgetsSizes は、Activity を作り直した後のバインド（HomeController.bindCompleteModel）で呼んでいる。差し替えに変えるときは、上流と同じく Workspace.setInsets から呼ぶ形に寄せられるか見る。行数が減ると配置が詰め直されるのは仕様（research/grid-rows-migration）で、このタスクでは変えない。
+
+**2026-12-23T08:48:04Z**
+
+済み。上流の onIdpChanged → onHandleConfigurationChanged を互換の Launcher に移した。updateWorkspaceWidgetsSizes は上流と同じく Workspace.setInsets から呼ぶ。Activity を作り直さなくしても、画面の大きさが変わるときにシステムがキーボードを一瞬外すため、検索文字が消え、スクロール位置も切り詰められた。前者は LauncherRootLayout（ウィンドウの大きさが変わっていれば閉じたとみなさない）、後者は HomeScrollView（keptScrollY）で直した。RotationHelper と AllAppsTransitionController には onDeviceProfileChanged は要らなかった（構成の変化と Host で足りる）。Fold と Tablet のエミュレータで確認。分割画面は未確認

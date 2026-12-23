@@ -52,7 +52,7 @@ The back gesture cannot be fully blocked. It is effectively disabled in the foll
 1. **The Activity's back handling**
    Consumed with `OnBackPressedCallback`, doing nothing.
 2. **The keyboard closing**
-   While the keyboard is shown, the keyboard (IME) receives back navigation first and closes itself, so the app cannot stop it. Instead, when the launcher detects that the keyboard was closed while the home screen is in front, it clears the input and shows the keyboard again at once. As a result, back navigation works as "clear the input". If a long-press menu or a folder is open, that is closed too, as with Launcher3's back handling (the long-press menu takes priority, and only one of them is closed at a time). The closing animation may be visible for a moment.
+   While the keyboard is shown, the keyboard (IME) receives back navigation first and closes itself, so the app cannot stop it. Instead, when the launcher detects that the keyboard was closed while the home screen is in front, it clears the input and shows the keyboard again at once. As a result, back navigation works as "clear the input". If a long-press menu or a folder is open, that is closed too, as with Launcher3's back handling (the long-press menu takes priority, and only one of them is closed at a time). The closing animation may be visible for a moment. When the window changes its size (rotation, folding), the system takes the keyboard away for a moment by itself; that is not the user closing it, and the input stays.
 3. **Gesture exclusion rects** (`setSystemGestureExclusionRects`)
    Not used. Only up to 200dp vertically per edge can be excluded, and only for the app's own window, so it has no effect on the keyboard area.
 
@@ -339,7 +339,7 @@ As in Launcher3, on a device with both a phone-sized display and a large-screen 
 - When there is input, search results are shown in place of the all apps list on the left (bottom-aligned as in [2.5](#25-search-result-display), with the first result closest to the search field). The home screen stays shown on the right
 - There are no gestures to open or close the all apps list ([6.1](#61-opening), [6.6](#66-closing))
 - An icon can be long-pressed in the list or search results on the left and dragged to the home screen on the right (unlike [6.4](#64-open-state), the list does not close)
-- When folding, unfolding, entering split screen and so on changes whether two panels are used, the Activity is recreated
+- When folding, unfolding, entering split screen and so on changes whether two panels are used, the home screen switches in place, as Launcher3's does. The text in the search field and the home screen's scroll position stay (a search in the open all apps list goes on in the left panel); an open folder or menu closes. The text is still cleared if the launcher goes to the background on the way, as when folding turns the screen off ([1.2](#12-clearing-the-input))
 
 ### 5.6 Swipe down for the notification shade
 

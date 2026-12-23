@@ -40,6 +40,7 @@ import com.android.launcher3.states.RotationHelper
 import com.android.launcher3.touch.ItemClickHandler
 import com.android.launcher3.util.LauncherBindableItemsContainer
 import com.android.launcher3.util.RunnableList
+import com.android.launcher3.util.TouchController
 import com.android.launcher3.views.ActivityContext
 import com.android.launcher3.widget.LauncherAppWidgetProviderInfo
 import com.malt03.caretlauncher.data.isApp
@@ -67,10 +68,6 @@ import kotlin.math.max
 internal class HomeActivityContext(private val home: HomeController) :
     Launcher(home.root.overlay, home.root.hotseat, home.root.scrim) {
     private val context = home.context
-    private val gridSpec = home.gridSpec
-
-    /** Launcher.initDeviceProfile: of the app's IDP, which GridSpec inits. */
-    private val deviceProfile = gridSpec.deviceProfile
     private val activityComponent = ActivityComponent().apply {
         // PopupDataProvider: the long-press menu's app shortcuts and the notification dots
         // (NotificationRepository, filled by NotificationListener).
@@ -87,7 +84,16 @@ internal class HomeActivityContext(private val home: HomeController) :
     /** Launcher.getContent (Workspace): the home screen's items, for the notification dots. */
     override fun getContent(): LauncherBindableItemsContainer =
         LauncherBindableItemsContainer { op -> home.mapOverItems(op) }
-    override fun getDeviceProfile(): DeviceProfile = deviceProfile
+
+    /** Launcher.mDeviceProfile: of the app's IDP, which GridSpec inits. */
+    override fun getDeviceProfile(): DeviceProfile = home.gridSpec.deviceProfile
+
+    override fun initDeviceProfile(idp: InvariantDeviceProfile): Boolean = home.initDeviceProfile(idp)
+
+    override fun dispatchInsets() = home.root.dispatchInsets()
+
+    override fun createTouchControllers(): Array<TouchController> = home.host.createTouchControllers()
+
     override fun getActivityComponent(): ActivityComponent = activityComponent
 
     /** ItemClickHandler, for the items in folders and the long-press menu's app shortcuts. */
@@ -277,11 +283,11 @@ internal class HomeActivityContext(private val home: HomeController) :
 /**
  * InvariantDeviceProfile's grid before the home screen inits it, e.g. for a widget picker made
  * again before the home screen after the process ended: the grid and the profiles of the device's
- * displays (GridSpec).
+ * displays (GridSpec). InvariantDeviceProfile.onConfigChanged inits it again with it.
  */
 internal object HomeGridInitializer : InvariantDeviceProfile.GridInitializer {
     override fun initGrid(context: Context, idp: InvariantDeviceProfile) {
-        GridSpec.from(context, idp = idp)
+        GridSpec.initGrid(context, idp)
     }
 }
 

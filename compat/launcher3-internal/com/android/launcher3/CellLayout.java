@@ -207,7 +207,9 @@ public class CellLayout extends ViewGroup {
 
     public static final float REORDER_PREVIEW_MAGNITUDE = 0.12f;
     public static final int REORDER_ANIMATION_DURATION = 150;
-    @Thunk final float mReorderPreviewAnimationMagnitude;
+    // CaretLauncher: not final, as the home page is kept when the device profile changes
+    // (resetCellSize), where Launcher3 makes the pages again.
+    @Thunk float mReorderPreviewAnimationMagnitude;
 
     public final int[] mDirectionVector = new int[2];
 
@@ -436,6 +438,8 @@ public class CellLayout extends ViewGroup {
      */
     public void resetCellSize(DeviceProfile deviceProfile) {
         resetCellSizeInternal(deviceProfile);
+        mReorderPreviewAnimationMagnitude = (REORDER_PREVIEW_MAGNITUDE
+                * deviceProfile.getWorkspaceProfile().getIconSizePx());
         requestLayout();
     }
 
