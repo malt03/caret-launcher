@@ -22,4 +22,5 @@
     <string name="default_home_title">Queres establecer %1$s como aplicación de inicio predeterminada?</string>
     <string name="default_home_set">Establecer</string>
     <string name="default_home_try">Só probar</string>
+    <string name="custom_icons_unsupported">As iconas personalizadas só funcionan con Pixel Launcher</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$sক আপোনাৰ ডিফ’ল্ট গৃহ এপ্ হিচাপে ছেট কৰিবনে?</string>
     <string name="default_home_set">ডিফ’ল্ট হিচাপে ছেট কৰক</string>
     <string name="default_home_try">চেষ্টা কৰি চাওক</string>
+    <string name="custom_icons_unsupported">কাষ্টম আইকনসমূহে কেৱল Pixel Launcherৰ সৈতে কাম কৰে</string>
 </resources>

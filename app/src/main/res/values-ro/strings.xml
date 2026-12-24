@@ -22,4 +22,5 @@
     <string name="default_home_title">Setezi %1$s ca aplicație prestabilită de ecran de pornire?</string>
     <string name="default_home_set">Setează</string>
     <string name="default_home_try">Doar încerc</string>
+    <string name="custom_icons_unsupported">Pictogramele personalizate funcționează numai cu Pixel Launcher</string>
 </resources>

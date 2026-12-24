@@ -22,4 +22,5 @@
     <string name="default_home_title">Viltu stilla %1$s sem sjálfgefið heimaforrit?</string>
     <string name="default_home_set">Stilla sem sjálfgefið</string>
     <string name="default_home_try">Bara prófa</string>
+    <string name="custom_icons_unsupported">Sérsniðin tákn virka aðeins með Pixel Launcher</string>
 </resources>

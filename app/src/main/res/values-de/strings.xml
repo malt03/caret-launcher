@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s als Standard-App für den Startbildschirm festlegen?</string>
     <string name="default_home_set">Festlegen</string>
     <string name="default_home_try">Nur ausprobieren</string>
+    <string name="custom_icons_unsupported">Benutzerdefinierte Symbole funktionieren nur mit Pixel Launcher</string>
 </resources>

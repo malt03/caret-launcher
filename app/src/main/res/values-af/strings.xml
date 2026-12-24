@@ -22,4 +22,5 @@
     <string name="default_home_title">Stel %1$s as jou verstektuisprogram?</string>
     <string name="default_home_set">Stel as verstek</string>
     <string name="default_home_try">Probeer net</string>
+    <string name="custom_icons_unsupported">Gepasmaakte ikone werk net met Pixel Launcher</string>
 </resources>

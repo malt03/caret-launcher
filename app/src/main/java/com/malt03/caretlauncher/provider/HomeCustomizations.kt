@@ -1,9 +1,11 @@
 package com.malt03.caretlauncher.provider
 
 import android.content.Context
+import android.widget.Toast
 import com.android.launcher3.LauncherModel
 import com.android.launcher3.graphics.GridCustomizationsProxy
 import com.android.launcher3.preview.LauncherPreviewRenderer
+import com.malt03.caretlauncher.R
 import com.malt03.caretlauncher.icons.IconSettings
 import com.malt03.caretlauncher.ui.home.HomePreviewRenderer
 import com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting
@@ -15,6 +17,7 @@ import com.malt03.caretlauncher.ui.home.WorkspaceLabelSetting
  * ([HomePreviewRenderer]).
  */
 internal class HomeCustomizations(
+    private val context: Context,
     private val settings: IconSettings,
     private val labels: WorkspaceLabelSetting,
 ) : GridCustomizationsProxy.Delegate {
@@ -31,6 +34,10 @@ internal class HomeCustomizations(
 
     override fun setIconThemed(themed: Boolean) {
         settings.isThemed = themed
+    }
+
+    override fun onCustomIconsApplied() {
+        Toast.makeText(context, R.string.custom_icons_unsupported, Toast.LENGTH_LONG).show()
     }
 
     override fun isWorkspaceItemsLabelHidden(): Boolean = labels.isHidden

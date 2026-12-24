@@ -22,4 +22,5 @@
     <string name="default_home_title">Të caktohet %1$s si aplikacioni yt bazë i parazgjedhur?</string>
     <string name="default_home_set">Cakto si të parazgjedhur</string>
     <string name="default_home_try">Thjesht provoje</string>
+    <string name="custom_icons_unsupported">Ikonat e personalizuara funksionojnë vetëm me Pixel Launcher</string>
 </resources>

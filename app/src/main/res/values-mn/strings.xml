@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s-г өгөгдмөл нүүр апп болгох уу?</string>
     <string name="default_home_set">Тохируулах</string>
     <string name="default_home_try">Зөвхөн турших</string>
+    <string name="custom_icons_unsupported">Захиалгат дүрс тэмдгүүд зөвхөн Pixel Launcher-тэй ажиллана</string>
 </resources>

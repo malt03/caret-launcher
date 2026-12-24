@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s को अपने डिफ़ॉल्ट होम ऐप्लिकेशन के तौर पर सेट करें?</string>
     <string name="default_home_set">सेट करें</string>
     <string name="default_home_try">सिर्फ़ आज़माएं</string>
+    <string name="custom_icons_unsupported">कस्टम आइकॉन सिर्फ़ Pixel Launcher के साथ काम करते हैं</string>
 </resources>

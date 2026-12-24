@@ -22,4 +22,5 @@
     <string name="default_home_title">გსურთ, %1$s დააყენოთ ნაგულისხმევ მთავარ აპად?</string>
     <string name="default_home_set">დაყენება</string>
     <string name="default_home_try">მხოლოდ მოსინჯვა</string>
+    <string name="custom_icons_unsupported">მორგებული ხატულები მხოლოდ Pixel Launcher-თან მუშაობს</string>
 </resources>

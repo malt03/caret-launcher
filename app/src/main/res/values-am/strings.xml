@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s የእርስዎ ነባሪ የመነሻ መተግበሪያ ይሁን?</string>
     <string name="default_home_set">እንደ ነባሪ አቀናብር</string>
     <string name="default_home_try">ለመሞከር ብቻ</string>
+    <string name="custom_icons_unsupported">ብጁ አዶዎች የሚሠሩት ከPixel Launcher ጋር ብቻ ነው</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">Itakda ang %1$s bilang iyong default na home app?</string>
     <string name="default_home_set">Itakda bilang default</string>
     <string name="default_home_try">Subukan lang</string>
+    <string name="custom_icons_unsupported">Sa Pixel Launcher lang gumagana ang mga custom na icon</string>
 </resources>

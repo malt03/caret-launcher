@@ -22,4 +22,5 @@
     <string name="default_home_title">Asetetaanko %1$s oletusaloitusnäyttösovellukseksi?</string>
     <string name="default_home_set">Aseta oletukseksi</string>
     <string name="default_home_try">Kokeile vain</string>
+    <string name="custom_icons_unsupported">Omat kuvakkeet toimivat vain Pixel Launcherissa</string>
 </resources>

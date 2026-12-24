@@ -22,4 +22,5 @@
     <string name="default_home_title">Želite %1$s nastaviti kot privzeto aplikacijo za začetni zaslon?</string>
     <string name="default_home_set">Nastavi kot privzeto</string>
     <string name="default_home_try">Samo preizkusi</string>
+    <string name="custom_icons_unsupported">Ikone po meri delujejo samo s Pixel Launcherjem</string>
 </resources>

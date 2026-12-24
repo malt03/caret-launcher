@@ -22,4 +22,5 @@
     <string name="default_home_title">Nustatyti „%1$s“ kaip numatytąją pagrindinio ekrano programą?</string>
     <string name="default_home_set">Nustatyti</string>
     <string name="default_home_try">Tik išbandyti</string>
+    <string name="custom_icons_unsupported">Tinkintos piktogramos veikia tik su „Pixel Launcher“</string>
 </resources>

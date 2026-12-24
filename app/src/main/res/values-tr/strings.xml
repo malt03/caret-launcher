@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s, varsayılan ana ekran uygulamanız olsun mu?</string>
     <string name="default_home_set">Varsayılan yap</string>
     <string name="default_home_try">Sadece dene</string>
+    <string name="custom_icons_unsupported">Özel simgeler yalnızca Pixel Launcher ile çalışır</string>
 </resources>

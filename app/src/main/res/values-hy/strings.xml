@@ -22,4 +22,5 @@
     <string name="default_home_title">Սահմանե՞լ %1$s-ը որպես գլխավոր էկրանի կանխադրված հավելված</string>
     <string name="default_home_set">Սահմանել</string>
     <string name="default_home_try">Պարզապես փորձել</string>
+    <string name="custom_icons_unsupported">Հատուկ պատկերակները միայն Pixel Launcher-ի համար են</string>
 </resources>

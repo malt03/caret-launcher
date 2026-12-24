@@ -22,4 +22,5 @@
     <string name="default_home_title">‏%1$s به‌عنوان برنامه صفحه اصلی پیش‌فرض تنظیم شود؟</string>
     <string name="default_home_set">تنظیم</string>
     <string name="default_home_try">فقط امتحان کردن</string>
+    <string name="custom_icons_unsupported">نمادهای سفارشی فقط با Pixel Launcher کار می‌کنند</string>
 </resources>

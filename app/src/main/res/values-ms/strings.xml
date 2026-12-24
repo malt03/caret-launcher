@@ -22,4 +22,5 @@
     <string name="default_home_title">Jadikan %1$s apl skrin utama lalai anda?</string>
     <string name="default_home_set">Tetapkan lalai</string>
     <string name="default_home_try">Cuba sahaja</string>
+    <string name="custom_icons_unsupported">Ikon tersuai hanya berfungsi dengan Pixel Launcher</string>
 </resources>

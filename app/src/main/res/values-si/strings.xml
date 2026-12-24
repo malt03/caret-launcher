@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s ඔබේ පෙරනිමි මුල් පිටු යෙදුම ලෙස සකසන්නද?</string>
     <string name="default_home_set">පෙරනිමි ලෙස සකසන්න</string>
     <string name="default_home_try">අත්හදා බලන්න</string>
+    <string name="custom_icons_unsupported">අභිරුචි අයිකන ක්‍රියා කරන්නේ Pixel Launcher සමග පමණි</string>
 </resources>

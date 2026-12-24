@@ -22,4 +22,5 @@
     <string name="default_home_title">Nastaviť %1$s ako predvolenú aplikáciu domovskej obrazovky?</string>
     <string name="default_home_set">Nastaviť</string>
     <string name="default_home_try">Len vyskúšať</string>
+    <string name="custom_icons_unsupported">Vlastné ikony fungujú iba s Pixel Launcherom</string>
 </resources>

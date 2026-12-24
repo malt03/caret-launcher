@@ -66,7 +66,7 @@ class CaretLauncherApplication : Application() {
      * the requests to.
      */
     val customizationsProxy: GridCustomizationsProxy by lazy {
-        GridCustomizationsProxy(this, HomeCustomizations(iconSettings, workspaceLabels))
+        GridCustomizationsProxy(this, HomeCustomizations(this, iconSettings, workspaceLabels))
     }
 
     // LauncherModel.forceReload is marked @VisibleForTesting upstream, where ModelInitializer calls

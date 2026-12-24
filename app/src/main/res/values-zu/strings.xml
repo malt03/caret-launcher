@@ -22,4 +22,5 @@
     <string name="default_home_title">Setha i-%1$s njengohlelo lwakho lokusebenza lwasekhaya oluzenzakalelayo?</string>
     <string name="default_home_set">Setha</string>
     <string name="default_home_try">Zama nje</string>
+    <string name="custom_icons_unsupported">Izithonjana ezenziwe ngokwezifiso zisebenza ne-Pixel Launcher kuphela</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">Kas määrata %1$s vaikimisi avakuva rakenduseks?</string>
     <string name="default_home_set">Määra vaikeseadeks</string>
     <string name="default_home_try">Ainult proovin</string>
+    <string name="custom_icons_unsupported">Kohandatud ikoonid töötavad ainult Pixel Launcheriga</string>
 </resources>

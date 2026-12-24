@@ -22,4 +22,5 @@
     <string name="default_home_title">להגדיר את %1$s כאפליקציית ברירת המחדל לדף הבית?</string>
     <string name="default_home_set">הגדרה כברירת מחדל</string>
     <string name="default_home_try">רק לנסות</string>
+    <string name="custom_icons_unsupported">סמלים מותאמים אישית פועלים רק עם Pixel Launcher</string>
 </resources>

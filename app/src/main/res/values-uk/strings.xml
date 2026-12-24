@@ -22,4 +22,5 @@
     <string name="default_home_title">Зробити %1$s головним додатком за умовчанням?</string>
     <string name="default_home_set">Налаштувати</string>
     <string name="default_home_try">Лише спробувати</string>
+    <string name="custom_icons_unsupported">Власні значки працюють лише з Pixel Launcher</string>
 </resources>

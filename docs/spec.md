@@ -439,6 +439,7 @@ Appearance settings are left to the OS as much as possible, and the launcher kee
   - **Apps without a monochrome icon**: when themed icons are on, a monochrome icon is generated automatically and tinted the same way (the same behavior as Pixel Launcher)
   - **Icon shape**: icons on the home screen and in folders are clipped to the chosen shape. It applies to both themed and regular icons. The default is a circle
   - **App names** ("Show app names"): shows the names of the home screen's items ([5.1](#51-grid)). Off by default (Launcher3 shows them)
+- **Custom icons** (Pixel's AI-made icons) are not supported. "Wallpaper & style" on Pixel offers them whatever the home app is, so when they are applied, a toast says that they only work with Pixel Launcher (details in the Appendix)
 - **Implementation baseline**: icon generation and display follow the AOSP Launcher3 implementation at the baseline tag ([Launcher3 porting policy](launcher3-porting.md))
   - Covers: themed icons, automatic monochrome icon generation, clipping to a shape
   - References: Launcher3 and its icon library `frameworks/libs/systemui/iconloaderlib` (`MonochromeIconFactory` and others)
@@ -535,6 +536,7 @@ None at this time.
     - `/icon_themed`, `/set_icon_themed`: save `boolean_value`
     - `/shape`: save `shape_key`
     - `/set_workspace_items_label_hidden`: save `boolean_value`
+    - `/icon_theme_id` (Pixel's custom icons, not in AOSP; checked on a Pixel 6a with Android 17 QPR2, 2026-12-24): show the toast when `string_value` (the theme's id) is not empty, and return 0. Pixel Launcher saves the id and gets each icon from the app that makes them (`com.google.android.apps.ai.icons`, gRPC over Binder), but that app answers only callers that are on its list of Google packages and signed by Google, so this launcher cannot get the icons
     - `/default_grid`: return 0 (the grid cannot be changed)
   - **Shape options** (`ShapesProvider.kt`): five, `circle` (the default), `square`, `four_sided_cookie`, `seven_sided_cookie` and `arch`. The SVG paths are ported as is when brought over
   - **Preview** (`get_preview` via `call`): as in Launcher3, draw a preview of the home screen into a `SurfaceControlViewHost` and return the `SurfacePackage` and a `Messenger` that receives notices of new selections. What is drawn is the home screen with the keyboard hidden (the home screen page and the search field); the keyboard is not drawn. "Wallpaper & style" draws the wallpaper underneath. When the shape or themed icons are chosen again, the setting changes at the moment of the choice, as upstream, and the preview is redrawn. The names follow the request's `workspace_items_label_hidden` (the saved setting when it is missing), and the preview is redrawn when the setting changes. The still image `get_preview_bitmap` is not returned

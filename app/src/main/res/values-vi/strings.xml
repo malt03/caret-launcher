@@ -22,4 +22,5 @@
     <string name="default_home_title">Đặt %1$s làm ứng dụng màn hình chính mặc định?</string>
     <string name="default_home_set">Đặt làm mặc định</string>
     <string name="default_home_try">Chỉ dùng thử</string>
+    <string name="custom_icons_unsupported">Biểu tượng tuỳ chỉnh chỉ hoạt động với Pixel Launcher</string>
 </resources>

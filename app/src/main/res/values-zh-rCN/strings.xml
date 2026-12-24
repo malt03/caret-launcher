@@ -23,4 +23,5 @@
     <string name="default_home_title">要将 %1$s设为默认主屏幕应用吗？</string>
     <string name="default_home_set">设为默认</string>
     <string name="default_home_try">仅试用</string>
+    <string name="custom_icons_unsupported">自定义图标仅适用于 Pixel Launcher</string>
 </resources>

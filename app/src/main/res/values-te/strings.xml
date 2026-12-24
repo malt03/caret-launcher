@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s‌ను మీ ఆటోమేటిక్ హోమ్ యాప్‌గా సెట్ చేయాలా?</string>
     <string name="default_home_set">సెట్ చేయండి</string>
     <string name="default_home_try">ట్రై చేసి చూస్తాను</string>
+    <string name="custom_icons_unsupported">అనుకూల చిహ్నాలు Pixel Launcherతో మాత్రమే పని చేస్తాయి</string>
 </resources>

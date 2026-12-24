@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s लाई आफ्नो डिफल्ट होम एप बनाउने हो?</string>
     <string name="default_home_set">डिफल्ट बनाउनुहोस्</string>
     <string name="default_home_try">चलाएर हेर्नुहोस्</string>
+    <string name="custom_icons_unsupported">कस्टम आइकनहरू Pixel Launcher मा मात्र काम गर्छन्</string>
 </resources>

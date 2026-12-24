@@ -22,4 +22,5 @@
     <string name="default_home_title">Make %1$s your default home app?</string>
     <string name="default_home_set">Set as default</string>
     <string name="default_home_try">Just try it</string>
+    <string name="custom_icons_unsupported">Custom icons only work with Pixel Launcher</string>
 </resources>

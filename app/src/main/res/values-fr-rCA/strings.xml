@@ -22,4 +22,5 @@
     <string name="default_home_title">Définir %1$s comme application d\'accueil par défaut?</string>
     <string name="default_home_set">Définir par défaut</string>
     <string name="default_home_try">Juste essayer</string>
+    <string name="custom_icons_unsupported">Les icônes personnalisées fonctionnent uniquement avec Pixel Launcher</string>
 </resources>

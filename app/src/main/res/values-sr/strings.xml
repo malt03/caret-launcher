@@ -22,4 +22,5 @@
     <string name="default_home_title">Желите ли да подесите %1$s као подразумевану апликацију почетног екрана?</string>
     <string name="default_home_set">Подеси</string>
     <string name="default_home_try">Само пробај</string>
+    <string name="custom_icons_unsupported">Прилагођене иконе раде само уз Pixel Launcher</string>
 </resources>

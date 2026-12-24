@@ -22,4 +22,5 @@
     <string name="default_home_title">Vill du ange %1$s som standardstartapp?</string>
     <string name="default_home_set">Ange som standard</string>
     <string name="default_home_try">Bara testa</string>
+    <string name="custom_icons_unsupported">Anpassade ikoner fungerar bara med Pixel Launcher</string>
 </resources>

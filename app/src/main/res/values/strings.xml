@@ -29,4 +29,7 @@
     <string name="default_home_title">Make %1$s your default home app?</string>
     <string name="default_home_set">Set as default</string>
     <string name="default_home_try">Just try it</string>
+    <!-- docs/spec.md 7.3: the toast shown when Pixel's custom icons are applied in "Wallpaper &
+         style". It has at most two lines. -->
+    <string name="custom_icons_unsupported">Custom icons only work with Pixel Launcher</string>
 </resources>

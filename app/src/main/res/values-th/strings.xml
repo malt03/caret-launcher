@@ -22,4 +22,5 @@
     <string name="default_home_title">ตั้งให้ %1$s เป็นแอปหน้าแรกเริ่มต้นไหม</string>
     <string name="default_home_set">ตั้งเป็นค่าเริ่มต้น</string>
     <string name="default_home_try">แค่ลองใช้</string>
+    <string name="custom_icons_unsupported">ไอคอนที่กำหนดเองใช้ได้กับ Pixel Launcher เท่านั้น</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s എന്നതിനെ നിങ്ങളുടെ ഡിഫോൾട്ട് ഹോം ആപ്പായി സജ്ജീകരിക്കണോ?</string>
     <string name="default_home_set">ഡിഫോൾട്ടാക്കുക</string>
     <string name="default_home_try">പരീക്ഷിച്ചുനോക്കുക</string>
+    <string name="custom_icons_unsupported">ഇഷ്ടാനുസൃത ഐക്കണുകൾ Pixel Launcher-ൽ മാത്രമേ പ്രവർത്തിക്കൂ</string>
 </resources>

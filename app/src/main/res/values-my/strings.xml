@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s ကို မူရင်း ပင်မအက်ပ်အဖြစ် သတ်မှတ်မလား။</string>
     <string name="default_home_set">မူရင်းအဖြစ် သတ်မှတ်ရန်</string>
     <string name="default_home_try">စမ်းသုံးရုံသာ</string>
+    <string name="custom_icons_unsupported">စိတ်ကြိုက်သင်္ကေတများသည် Pixel Launcher ဖြင့်သာ အလုပ်လုပ်သည်</string>
 </resources>

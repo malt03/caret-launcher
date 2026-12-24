@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$sକୁ ଆପଣଙ୍କ ଡିଫଲ୍ଟ ହୋମ ଆପ ଭାବେ ସେଟ କରିବେ?</string>
     <string name="default_home_set">ସେଟ କରନ୍ତୁ</string>
     <string name="default_home_try">ଚେଷ୍ଟା କରି ଦେଖନ୍ତୁ</string>
+    <string name="custom_icons_unsupported">କଷ୍ଟମ ଆଇକନଗୁଡ଼ିକ କେବଳ Pixel Launcher ସହ କାମ କରେ</string>
 </resources>

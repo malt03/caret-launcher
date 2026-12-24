@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s ಅನ್ನು ನಿಮ್ಮ ಡೀಫಾಲ್ಟ್ ಹೋಮ್ ಆ್ಯಪ್ ಆಗಿ ಸೆಟ್ ಮಾಡಬೇಕೇ?</string>
     <string name="default_home_set">ಡೀಫಾಲ್ಟ್ ಆಗಿ ಸೆಟ್ ಮಾಡಿ</string>
     <string name="default_home_try">ಪ್ರಯತ್ನಿಸಿ ನೋಡಿ</string>
+    <string name="custom_icons_unsupported">ಕಸ್ಟಮ್ ಐಕಾನ್‌ಗಳು Pixel Launcher ಜೊತೆಗೆ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತವೆ</string>
 </resources>

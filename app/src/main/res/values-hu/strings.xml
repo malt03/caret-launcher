@@ -22,4 +22,5 @@
     <string name="default_home_title">Beállítja a %1$s alkalmazást alapértelmezett kezdőalkalmazásként?</string>
     <string name="default_home_set">Beállítás</string>
     <string name="default_home_try">Csak kipróbálom</string>
+    <string name="custom_icons_unsupported">Az egyéni ikonok csak a Pixel Launcherrel működnek</string>
 </resources>

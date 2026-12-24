@@ -64,7 +64,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * CaretLauncher: no grid options (/list_options, /default_grid); the icon shape, themed icons and
  * hidden labels are the app's settings ({@link Delegate}), and the preview is the app's home screen
- * ({@link Delegate#newPreviewRenderer}).
+ * ({@link Delegate#newPreviewRenderer}). Pixel's custom icons (/icon_theme_id) are refused with a
+ * toast.
  */
 public class GridCustomizationsProxy {
 
@@ -91,6 +92,10 @@ public class GridCustomizationsProxy {
     private static final String GET_ICON_THEMED = "/get_icon_themed";
     private static final String SET_ICON_THEMED = "/set_icon_themed";
     public static final String ICON_THEMED = "/icon_themed";
+
+    // CaretLauncher: Pixel's custom (AI) icons, which are written here when applied.
+    private static final String ICON_THEME_ID = "/icon_theme_id";
+    private static final String STRING_VALUE = "string_value";
 
     private static final String GET_WORKSPACE_ITEMS_LABEL_HIDDEN =
             "/get_workspace_items_label_hidden";
@@ -226,6 +231,14 @@ public class GridCustomizationsProxy {
                 mDelegate.setIconThemed(values.getAsBoolean(BOOLEAN_VALUE));
                 return UPDATE_SETTING_SUCCESS;
             }
+            case ICON_THEME_ID: {
+                // CaretLauncher: the app that makes the custom icons gives them only to Google's
+                // apps, so they cannot be shown here.
+                if (!TextUtils.isEmpty(values.getAsString(STRING_VALUE))) {
+                    MAIN_EXECUTOR.execute(mDelegate::onCustomIconsApplied);
+                }
+                return UPDATE_SETTING_FAILURE;
+            }
             case SET_WORKSPACE_ITEMS_LABEL_HIDDEN: {
                 // CaretLauncher: the app's setting (LauncherPrefs.WORKSPACE_ITEMS_LABEL_HIDDEN).
                 mDelegate.setWorkspaceItemsLabelHidden(values.getAsBoolean(BOOLEAN_VALUE));
@@ -338,6 +351,12 @@ public class GridCustomizationsProxy {
 
         /** Themes the icons or not (ThemePreference). */
         void setIconThemed(boolean themed);
+
+        /**
+         * Called on the main thread when Pixel's custom icons are applied, which the launcher
+         * cannot show.
+         */
+        void onCustomIconsApplied();
 
         /**
          * Whether the home screen's items hide their names

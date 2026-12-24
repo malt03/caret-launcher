@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s کو اپنی ڈیفالٹ ہوم ایپ بنائیں؟</string>
     <string name="default_home_set">بطور ڈیفالٹ سیٹ کریں</string>
     <string name="default_home_try">صرف آزمائیں</string>
+    <string name="custom_icons_unsupported">حسب ضرورت آئیکنز صرف Pixel Launcher کے ساتھ کام کرتے ہیں</string>
 </resources>

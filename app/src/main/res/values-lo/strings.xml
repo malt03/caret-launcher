@@ -22,4 +22,5 @@
     <string name="default_home_title">ຕັ້ງ %1$s ເປັນແອັບໜ້າຫຼັກເລີ່ມຕົ້ນຂອງທ່ານບໍ?</string>
     <string name="default_home_set">ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນ</string>
     <string name="default_home_try">ພຽງແຕ່ລອງໃຊ້</string>
+    <string name="custom_icons_unsupported">ໄອຄອນທີ່ກຳນົດເອງໃຊ້ໄດ້ກັບ Pixel Launcher ເທົ່ານັ້ນ</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">Сделать %1$s главным экраном по умолчанию?</string>
     <string name="default_home_set">Сделать</string>
     <string name="default_home_try">Просто попробовать</string>
+    <string name="custom_icons_unsupported">Пользовательские значки работают только с Pixel Launcher</string>
 </resources>

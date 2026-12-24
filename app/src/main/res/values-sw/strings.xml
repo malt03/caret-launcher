@@ -22,4 +22,5 @@
     <string name="default_home_title">Ungependa kuweka %1$s iwe programu yako chaguomsingi ya skrini ya kwanza?</string>
     <string name="default_home_set">Weka iwe chaguomsingi</string>
     <string name="default_home_try">Jaribu tu</string>
+    <string name="custom_icons_unsupported">Aikoni maalum hufanya kazi kwenye Pixel Launcher pekee</string>
 </resources>

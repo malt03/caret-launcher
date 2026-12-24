@@ -22,4 +22,5 @@
     <string name="default_home_title">Да се зададе ли %1$s като приложение за начален екран по подразбиране?</string>
     <string name="default_home_set">Задаване</string>
     <string name="default_home_try">Само за проба</string>
+    <string name="custom_icons_unsupported">Персонализираните икони работят само с Pixel Launcher</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">កំណត់ %1$s ជាកម្មវិធីទំព័រដើមលំនាំដើមរបស់អ្នកឬ?</string>
     <string name="default_home_set">កំណត់ជាលំនាំដើម</string>
     <string name="default_home_try">សាកល្បងសិន</string>
+    <string name="custom_icons_unsupported">រូបតំណាង​ផ្ទាល់ខ្លួន​ដំណើរការ​តែជាមួយ Pixel Launcher ប៉ុណ្ណោះ</string>
 </resources>

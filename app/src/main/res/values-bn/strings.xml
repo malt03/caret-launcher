@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s-কে আপনার ডিফল্ট হোম অ্যাপ হিসেবে সেট করবেন?</string>
     <string name="default_home_set">সেট করুন</string>
     <string name="default_home_try">শুধু ট্রাই করুন</string>
+    <string name="custom_icons_unsupported">কাস্টম আইকন শুধু Pixel Launcher-এ কাজ করে</string>
 </resources>

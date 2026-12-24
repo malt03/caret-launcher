@@ -22,4 +22,5 @@
     <string name="default_home_title">Setel %1$s sebagai aplikasi layar utama default?</string>
     <string name="default_home_set">Setel sebagai default</string>
     <string name="default_home_try">Coba saja</string>
+    <string name="custom_icons_unsupported">Ikon kustom hanya berfungsi dengan Pixel Launcher</string>
 </resources>

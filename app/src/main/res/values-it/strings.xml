@@ -22,4 +22,5 @@
     <string name="default_home_title">Impostare %1$s come app Home predefinita?</string>
     <string name="default_home_set">Imposta</string>
     <string name="default_home_try">Solo per provare</string>
+    <string name="custom_icons_unsupported">Le icone personalizzate funzionano solo con Pixel Launcher</string>
 </resources>

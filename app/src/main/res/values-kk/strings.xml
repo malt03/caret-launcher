@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s әдепкі негізгі экран қолданбасы болсын ба?</string>
     <string name="default_home_set">Әдепкі ету</string>
     <string name="default_home_try">Тек сынап көру</string>
+    <string name="custom_icons_unsupported">Арнаулы белгішелер тек Pixel Launcher-де істейді</string>
 </resources>

@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s ezarri nahi duzu hasierako pantailako aplikazio lehenetsi gisa?</string>
     <string name="default_home_set">Ezarri lehenetsi gisa</string>
     <string name="default_home_try">Probatu soilik</string>
+    <string name="custom_icons_unsupported">Ikono pertsonalizatuak Pixel Launcher-en soilik dabiltza</string>
 </resources>

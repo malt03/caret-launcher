@@ -22,4 +22,5 @@
     <string name="default_home_title">Vai iestatīt %1$s kā noklusējuma sākuma lietotni?</string>
     <string name="default_home_set">Iestatīt</string>
     <string name="default_home_try">Tikai izmēģināt</string>
+    <string name="custom_icons_unsupported">Pielāgotās ikonas darbojas tikai ar Pixel Launcher</string>
 </resources>

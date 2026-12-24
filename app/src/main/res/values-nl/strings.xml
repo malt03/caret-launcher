@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s instellen als je standaard startscherm-app?</string>
     <string name="default_home_set">Instellen</string>
     <string name="default_home_try">Alleen proberen</string>
+    <string name="custom_icons_unsupported">Aangepaste iconen werken alleen met Pixel Launcher</string>
 </resources>

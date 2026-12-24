@@ -21,4 +21,5 @@
     <string name="default_home_title">Definir %1$s sco app da partenza standard?</string>
     <string name="default_home_set">Definir sco standard</string>
     <string name="default_home_try">Mo empruvar</string>
+    <string name="custom_icons_unsupported">Icons persunalisads funcziunan mo cun Pixel Launcher</string>
 </resources>

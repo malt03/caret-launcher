@@ -22,4 +22,5 @@
     <string name="default_home_title">Зрабіць %1$s праграмай галоўнага экрана па змаўчанні?</string>
     <string name="default_home_set">Прызначыць</string>
     <string name="default_home_try">Толькі паспрабаваць</string>
+    <string name="custom_icons_unsupported">Карыстальніцкія значкі працуюць толькі з Pixel Launcher</string>
 </resources>

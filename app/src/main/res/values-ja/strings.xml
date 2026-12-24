@@ -22,4 +22,5 @@
     <string name="default_home_title">%1$s をデフォルトのホームアプリにしますか？</string>
     <string name="default_home_set">設定する</string>
     <string name="default_home_try">試すだけ</string>
+    <string name="custom_icons_unsupported">カスタム アイコンは Pixel Launcher でのみ使えます</string>
 </resources>
