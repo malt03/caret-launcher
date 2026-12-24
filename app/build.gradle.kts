@@ -104,6 +104,8 @@ dependencies {
     // javax.inject.Provider, which LoaderTask takes (the folder name suggestions).
     implementation(libs.dagger)
     implementation(project(":intentresolver"))
+    // docs/spec.md 1.6: Google Play's in-app review, which is not open source (otherLicenses below).
+    implementation(libs.google.play.review)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
@@ -135,7 +137,8 @@ tasks.matching { it.name in setOf("packageRelease", "signReleaseBundle", "packag
  *   in their Java resources
  *
  * A library whose POM declares no license, or one that is not the Apache License 2.0, stops the
- * build: its license has to be checked, and the app's LICENSE and NOTICE may need more.
+ * build: its license has to be checked, and the app's LICENSE and NOTICE may need more. The ones
+ * that were checked are in [otherLicenses]; NOTICE names their license.
  */
 abstract class LicenseAssetsTask : DefaultTask() {
     @get:InputFile
@@ -163,6 +166,10 @@ abstract class LicenseAssetsTask : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val javaResourceFiles: ConfigurableFileCollection
+
+    /** The libraries under another license that was checked: group:name to the license in the POM. */
+    @get:Input
+    abstract val otherLicenses: MapProperty<String, String>
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -203,6 +210,8 @@ abstract class LicenseAssetsTask : DefaultTask() {
 
         val lines = libraries.get().map { library ->
             val licenses = licensesOf(library)
+            val other = otherLicenses.get()[library.substringBeforeLast(':')]
+            if (other != null && licenses == listOf(other)) return@map "  $library ($other)"
             if (licenses.isEmpty() || !licenses.all(::isApache2)) {
                 throw GradleException(
                     "$library is not under the Apache License 2.0 as far as its POM says " +
@@ -290,6 +299,18 @@ androidComponents {
             license.set(rootProject.file("LICENSE"))
             notice.set(rootProject.file("NOTICE"))
             thirdPartyNotice.set(rootProject.file("third_party/NOTICE"))
+            // Google Play's in-app review and what it brings: Google's own terms, which allow
+            // bundling the libraries in an app.
+            val playCore = "Play Core Software Development Kit Terms of Service https://developer.android.com/guide/playcore/license"
+            val androidSdk = "Android Software Development Kit License https://developer.android.com/studio/terms.html"
+            otherLicenses.set(
+                mapOf(
+                    "com.google.android.play:review" to playCore,
+                    "com.google.android.play:core-common" to playCore,
+                    "com.google.android.gms:play-services-basement" to androidSdk,
+                    "com.google.android.gms:play-services-tasks" to androidSdk,
+                ),
+            )
             this.libraries.set(libraries)
             poms.from(poms0, poms1, poms2, poms3)
             this.javaResources.set(

@@ -66,6 +66,16 @@ The app has an icon in other launchers' app lists (an `activity-alias` with `MAI
 - While the dialog is open, the search field has no focus and the keyboard is hidden. When it closes, the field gets focus and the keyboard is shown again ([1.1](#11-always-focused)); after "Set as default", that happens when the home screen comes back from the system's dialog or settings
 - When the app is already the default home app, the icon only brings the home screen to the front, as the home button does
 
+### 1.6 Asking for a review
+
+The home screen asks for a review once, with Google Play's in-app review (`com.google.android.play:review`), whose card takes the stars and the text over the home screen.
+
+- It asks from the 7th day the app is used as the default home app. A day counts when the home screen is shown on it while the app holds `RoleManager.ROLE_HOME`, so the days another launcher is the default are left out, and the days need not follow each other. The count starts with the first version that has it, also for those who already used the app
+- It asks when the user comes back from an app opened from the launcher, not when the home screen is opened to look for something. Google Play takes a moment to answer; if by then something is typed, open or edited, or another app is opened, it asks the next time instead
+- Google Play decides whether the card shows (it has a quota) and does not tell the app, so handing it the request counts as having asked, and the launcher does not ask again. When Google Play does not answer (such as when it is not installed), the launcher tries again on another day
+- No question comes before the card (such as whether the user likes the app), as Google Play's guidelines do not allow it, and no button opens it
+- The library adds no permission: Google Play does the communication, so the app still has no access to the internet. It is under Google's own terms, not an open source license, and NOTICE names them
+
 ---
 
 ## 2. App search
