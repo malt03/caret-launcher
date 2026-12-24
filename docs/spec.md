@@ -241,7 +241,6 @@ The user can place any apps, widgets and folders. The basics follow the standard
   - After loading, the ids of widgets not on the home screen (such as ones removed by migration or by the placement check) are deleted from the widget host (Launcher3's `removeGhostWidgets`). Widgets in the middle of being added (while a permission or configuration screen is shown) are not deleted
 - Screen orientation is the same as Launcher3's `RotationHelper`. On phones, the home screen stays portrait (the device's natural orientation) even with auto-rotate on. On large-screen devices (shortest side 600dp or more) it rotates. The orientation is locked during a drag
 - When the home screen can scroll vertically, a scrollbar stays shown at the right edge. Its color and thickness match the all apps list's scrollbar (in place of Launcher3's page indicator)
-- The keyboard makes the layout area smaller, but the initial implementation does nothing about it. This will be decided after it is actually built
 - The home screen starts with one app in the top-left cell, so that it is seen that apps can be placed there. It is placed once, when the database is created empty (a new install), as Launcher3 places its default layout (`loadDefaultFavoritesIfNecessary`); an app the user removes does not come back. The browser's share button is set at the same time ([2.7](#27-text-sharing)). No app is on every device, so it is the first of these roles that the device has an app for, found by its intent as Launcher3's default layout finds its apps (`AutoInstallsLayout`): the browser (`CATEGORY_APP_BROWSER`), the camera (`STILL_IMAGE_CAMERA`), the phone (`ACTION_DIAL`) and Settings (`ACTION_SETTINGS`, which the CDD requires). The role's default app is used; when there is no default, the one system app among the choices, or the next role. The app's launcher activity is placed
 
 ### 5.2 What can be placed
@@ -481,7 +480,7 @@ As in Launcher3, a dot is shown at the top right of the icon of an app that has 
 | Fixed assignments for exact matches | Exact matches on search keywords already come first, so registering one does the same thing |
 | Searching anything other than apps (shortcuts, contacts, the web and so on) | Not included by policy. Handing the typed text to a web search or LLM app is done with the share buttons in [2.7](#27-text-sharing) |
 | Searching folders | Not included by policy |
-| Dealing with the layout area made smaller by the keyboard | To be decided after building it |
+| Fitting the home screen layout above the keyboard (fewer rows or smaller icons) | The rows behind the keyboard are reached by scrolling vertically ([5.1](#51-grid)). Fewer rows would leave much less room for items, and smaller icons would change size as the keyboard comes and goes and differ from Launcher3's sizes |
 | Scrolling inside widgets | Not considered |
 | Showing app names in the home screen layout | Not shown by default; rows are made shorter instead. They can be turned on in "Wallpaper & style" ([5.1](#51-grid)) |
 | Work profile | Not supported for now. Records are keyed by the app and `UserHandle` pair, so it can be added later |

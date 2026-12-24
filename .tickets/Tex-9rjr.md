@@ -1,6 +1,6 @@
 ---
 id: Tex-9rjr
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-24T11:08:06Z
@@ -15,6 +15,12 @@ docs/spec.md の 5.1 と 8 に「The keyboard makes the layout area smaller …T
 
 ## Acceptance Criteria
 
-- [ ] 方針が決まっている
-- [ ] docs/spec.md に「あとで決める」が残っていない
+- [x] 方針が決まっている
+- [x] docs/spec.md に「あとで決める」が残っていない
 
+
+## Notes
+
+**2026-12-24T11:16:58Z**
+
+2026-12-24: 今のまま（隠れる行は縦スクロールで見せる）で確定（ユーザーの判断）。docs/spec.md の 5.1 の古い文を消し、8 に理由を書いた
