@@ -40,3 +40,7 @@ Tex-6l5b に依存させた。画面ごとのプロファイルを InvariantDevi
 **2026-12-23T08:48:04Z**
 
 済み。上流の onIdpChanged → onHandleConfigurationChanged を互換の Launcher に移した。updateWorkspaceWidgetsSizes は上流と同じく Workspace.setInsets から呼ぶ。Activity を作り直さなくしても、画面の大きさが変わるときにシステムがキーボードを一瞬外すため、検索文字が消え、スクロール位置も切り詰められた。前者は LauncherRootLayout（ウィンドウの大きさが変わっていれば閉じたとみなさない）、後者は HomeScrollView（keptScrollY）で直した。RotationHelper と AllAppsTransitionController には onDeviceProfileChanged は要らなかった（構成の変化と Host で足りる）。Fold と Tablet のエミュレータで確認。分割画面は未確認
+
+**2026-12-24T06:43:23Z**
+
+分割画面と、メニュー・リサイズ枠を出したままの切り替えも Fold のエミュレータで確認した（問題なし。コードの変更なし）。既定のホームのときは分割に入らないので、別のホームを既定にし、アイコンから開いて確認した。3分の1の幅では時計ウィジェットの左右が切れるが、Activity を作り直しても同じ
