@@ -21,8 +21,8 @@ plugins {
  * name changes (a bundle may be uploaded again under the same name). The code started out as
  * 1000000, so it goes on from there.
  */
-val appVersionName = "1.0.0"
-val appVersionCode = 1000005
+val appVersionName = "1.1.0"
+val appVersionCode = 1010000
 
 /**
  * The release signing key: the upload key of Google Play App Signing, kept outside the repository.
