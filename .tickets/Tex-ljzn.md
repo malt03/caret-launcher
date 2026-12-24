@@ -1,6 +1,6 @@
 ---
 id: Tex-ljzn
-status: open
+status: closed
 deps: []
 links: []
 created: 2026-12-24T11:08:06Z
@@ -23,3 +23,9 @@ tags: [search]
 - [ ] 空白だけのときの動きを決め、docs/spec.md 2.2 に書いてある
 - [ ] 単体テストがある
 
+
+## Notes
+
+**2026-12-24T11:11:31Z**
+
+2026-12-24: 対応不要と判断して閉じる（ユーザーの判断）。直していない
