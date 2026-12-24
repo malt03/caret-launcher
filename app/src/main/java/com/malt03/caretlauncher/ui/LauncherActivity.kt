@@ -27,6 +27,7 @@ import androidx.lifecycle.LifecycleRegistry
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
+import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.util.LifecycleHelper
 import androidx.core.view.WindowCompat
 import com.malt03.caretlauncher.CaretLauncherApplication
@@ -156,6 +157,17 @@ class LauncherActivity :
      * screen (a translucent activity), until its result comes back.
      */
     private var isRequestingHomeRole = false
+
+    /** docs/spec.md 1.6 */
+    private val reviewRequest by lazy { ReviewRequest(this) }
+
+    /**
+     * docs/spec.md 1.6: an app was opened from here, and then it hid the home screen. [isLaunching]
+     * does not tell, as the home screen resumes for a moment while an app that opens through
+     * another activity (as Chrome does) comes up.
+     */
+    private var hasOpenedApp = false
+    private var isHiddenByApp = false
 
     /** True between launching an app and coming back; keyboard changes are expected then. */
     private var isLaunching = false
@@ -416,7 +428,17 @@ class LauncherActivity :
         refreshShareButtons()
         showDefaultHomeDialogIfAsked()
         focusSearch()
+        if (DefaultHomeDialog.isDefaultHome(this)) {
+            reviewRequest.countToday()
+            if (isHiddenByApp) reviewRequest.askIfTime(canShow = ::isIdle)
+        }
+        isHiddenByApp = false
     }
+
+    /** Nothing is typed, open or edited on the home screen. */
+    private fun isIdle(): Boolean = isResumedState && !isLaunching && currentQuery().isEmpty() && !isEditMode &&
+        !allAppsTransition.isAllAppsShown() && defaultHomeDialog == null && shareTextDialog == null &&
+        AbstractFloatingView.getTopOpenView(home.activityContext) == null
 
     override fun onPause() {
         isResumedState = false
@@ -448,6 +470,8 @@ class LauncherActivity :
 
     override fun onStop() {
         super.onStop()
+        isHiddenByApp = hasOpenedApp
+        hasOpenedApp = false
         home.onStop()
         // docs/spec.md 1.2: the query is cleared every time the launcher comes back.
         home.cancelDrag()
@@ -792,6 +816,7 @@ class LauncherActivity :
         try {
             getSystemService(LauncherApps::class.java)
                 .startShortcut(packageName, id, Utilities.getViewBounds(view), launchOptions(view), user)
+            hasOpenedApp = true
         } catch (e: Exception) {
             isLaunching = false
         }
@@ -806,6 +831,7 @@ class LauncherActivity :
             launcherApps.startMainActivity(
                 component, info.user, view?.let(Utilities::getViewBounds), view?.let(::launchOptions),
             )
+            hasOpenedApp = true
         } catch (e: Exception) {
             isLaunching = false
         }
@@ -842,6 +868,7 @@ class LauncherActivity :
         isLaunching = true
         try {
             startActivity(intent, launchOptions(view))
+            hasOpenedApp = true
         } catch (e: Exception) {
             // ActivityNotFoundException, or a SecurityException from an activity that stopped
             // taking it.
