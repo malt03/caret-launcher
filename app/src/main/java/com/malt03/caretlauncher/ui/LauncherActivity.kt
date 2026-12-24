@@ -428,16 +428,27 @@ class LauncherActivity :
         refreshShareButtons()
         showDefaultHomeDialogIfAsked()
         focusSearch()
-        if (DefaultHomeDialog.isDefaultHome(this)) {
-            reviewRequest.countToday()
-            if (isHiddenByApp) reviewRequest.askIfTime(canShow = ::isIdle)
-        }
-        isHiddenByApp = false
+        if (DefaultHomeDialog.isDefaultHome(this)) reviewRequest.countToday()
     }
 
-    /** Nothing is typed, open or edited on the home screen. */
-    private fun isIdle(): Boolean = isResumedState && !isLaunching && currentQuery().isEmpty() && !isEditMode &&
-        !allAppsTransition.isAllAppsShown() && defaultHomeDialog == null && shareTextDialog == null &&
+    /**
+     * docs/spec.md 1.6: back from an app. It waits for the window's focus, which comes after
+     * onResume and which [isIdle] looks at.
+     */
+    private fun askForReviewIfBack() {
+        if (!isHiddenByApp) return
+        isHiddenByApp = false
+        if (DefaultHomeDialog.isDefaultHome(this)) reviewRequest.askIfTime(canShow = ::isIdle)
+    }
+
+    /**
+     * Nothing is typed, open or edited on the home screen, and no app is opening. A dialog, such as
+     * the search keywords', takes the window's focus. [hasOpenedApp] stays while the home screen
+     * resumes for a moment as an app comes up.
+     */
+    private fun isIdle(): Boolean = isResumedState && hasWindowFocus() && !isLaunching && !hasOpenedApp &&
+        currentQuery().isEmpty() && !isEditMode && !allAppsTransition.isAllAppsShown() &&
+        defaultHomeDialog == null && shareTextDialog == null &&
         AbstractFloatingView.getTopOpenView(home.activityContext) == null
 
     override fun onPause() {
@@ -484,6 +495,7 @@ class LauncherActivity :
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus && !isEditMode) focusSearch()
+        if (hasFocus) askForReviewIfBack()
     }
 
     /**
